@@ -14,7 +14,7 @@ Everything in 2048 Universe is either original work made for this project or a p
 | App icon + splash | Original SVG (`public/icon.svg`), rendered to PNG | Project-owned | Yes | — |
 | Share cards | Rendered on-device with canvas (`src/lib/share-card.ts`) | Project-owned | Yes | — |
 
-Fonts are self-hosted at build time by `next/font`, so the web build and the Android/iOS apps work fully offline.
+Fonts (latin subset woff2 from Google Fonts) are committed in `src/fonts/` and self-hosted at build time by `next/font/local`, so the web build and the Android/iOS apps work fully offline.
 
 ## Libraries (runtime)
 Next.js (MIT), React (MIT), Framer Motion (MIT), Supabase JS (MIT), Capacitor + plugins (MIT), Tailwind CSS (MIT).

@@ -1,13 +1,21 @@
 import type { Metadata, Viewport } from 'next';
-import { Orbitron, Rajdhani, Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { Shell } from '@/components/Shell';
 import { ToastProvider } from '@/components/ui';
 
-// Google Fonts (SIL OFL) — self-hosted at build time, so they work offline in the apps.
-const orbitron = Orbitron({ subsets: ['latin'], weight: ['500', '700', '900'], variable: '--font-orbitron', display: 'swap' });
-const rajdhani = Rajdhani({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-rajdhani', display: 'swap' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+// Google Fonts (SIL OFL), latin subset, committed in src/fonts and self-hosted at build time,
+// so builds never depend on fetching Google Fonts and the apps work offline.
+const orbitron = localFont({ src: '../fonts/orbitron-latin-var.woff2', weight: '400 900', variable: '--font-orbitron', display: 'swap' });
+const rajdhani = localFont({
+  src: [
+    { path: '../fonts/rajdhani-500.woff2', weight: '500' },
+    { path: '../fonts/rajdhani-600.woff2', weight: '600' },
+    { path: '../fonts/rajdhani-700.woff2', weight: '700' },
+  ],
+  variable: '--font-rajdhani', display: 'swap',
+});
+const inter = localFont({ src: '../fonts/inter-latin-var.woff2', weight: '100 900', variable: '--font-inter', display: 'swap' });
 
 export const metadata: Metadata = {
   title: '2048 Universe — Merge. Compete. Conquer.',
