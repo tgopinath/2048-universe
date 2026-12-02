@@ -1,0 +1,219 @@
+import { describe, expect, it } from 'vitest';
+import {
+  move, newGame, replay, canMove, legalMoves, bestMove, aiPick, DEFAULT_RULES, levelConfig, dailyConfig,
+  status, encodeChallenge, decodeChallenge, encodeMoves, decodeMoves, LEVEL_COUNT, WORLDS, nextRandom,
+  type GameState, type Rules, type Tile, type Dir,
+} from '../index';
+
+const R: Rules = { ...DEFAULT_RULES, spawnCount: 0, startTiles: 0 };
+
+/** Build a state from a row-major grid. Numbers are normal tiles, strings are specials. */
+function board(rows: (number | string | null)[][]): GameState {
+  const size = rows.length;
+  let id = 1;
+  const cells = rows.flat().map((v): Tile | null => {
+    if (v === null || v === 0) return null;
+    if (typeof v === 'number') return { id: id++, v, k: 'n' };
+    if (v === 'L') return { id: id++, v: 0, k: 'lock', c: 1 };
+    if (v === 'B') return { id: id++, v: 0, k: 'bomb' };
+    if (v === 'W') return { id: id++, v: 0, k: 'wild' };
+    if (v.startsWith('I')) return { id: id++, v: Number(v.slice(1)), k: 'ice', c: 1 };
+    if (v.startsWith('M')) return { id: id++, v: Number(v.slice(1)), k: 'mystery', c: 1 };
+    if (v.startsWith('X')) return { id: id++, v: Number(v.slice(1)), k: 'n', x2: true };
+    throw new Error(v);
+  });
+  return { size, cells, score: 0, moves: 0, merges: 0, maxTile: 0, locksBroken: 0, rng: 1, nextId: id, over: false };
+}
+const vals = (s: GameState) => {
+  const out: (number | string | null)[][] = [];
+  for (let r = 0; r < s.size; r++) out.push(s.cells.slice(r * s.size, r * s.size + s.size).map((c) => (c ? (c.k === 'n' ? c.v : c.k) : null)));
+  return out;
+};
+
+describe('core merging', () => {
+  it('slides and merges left', () => {
+    const r = move(board([[2, 2, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left', R);
+    expect(r.moved).toBe(true);
+    expect(vals(r.state)[0]).toEqual([4, null, null, null]);
+    expect(r.state.score).toBe(4);
+  });
+  it('merges each tile at most once per move', () => {
+    const r = move(board([[2, 2, 2, 2], [4, 4, 8, 0], [2, 0, 0, 2], [0, 0, 0, 0]]), 'left', R);
+    expect(vals(r.state)[0]).toEqual([4, 4, null, null]);
+    expect(vals(r.state)[1]).toEqual([8, 8, null, null]);
+    expect(vals(r.state)[2]).toEqual([4, null, null, null]);
+    expect(r.state.score).toBe(4 + 4 + 8 + 4);
+  });
+  it('merges from the wall side first (right)', () => {
+    const r = move(board([[2, 2, 2, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'right', R);
+    expect(vals(r.state)[0]).toEqual([null, null, 2, 4]);
+  });
+  it('handles up and down', () => {
+    const s = board([[2, 0, 0, 0], [2, 0, 0, 0], [4, 0, 0, 0], [4, 0, 0, 0]]);
+    expect(vals(move(s, 'up', R).state).map((r) => r[0])).toEqual([4, 8, null, null]);
+    expect(vals(move(s, 'down', R).state).map((r) => r[0])).toEqual([null, null, 4, 8]);
+  });
+  it('reports no move when nothing changes', () => {
+    const s = board([[2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+    const r = move(s, 'left', R);
+    expect(r.moved).toBe(false);
+    expect(r.state).toBe(s);
+  });
+  it('spawns exactly one tile after a move', () => {
+    const rules = { ...DEFAULT_RULES, startTiles: 0 };
+    const r = move(board([[2, 2, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left', rules);
+    expect(r.state.cells.filter(Boolean).length).toBe(2);
+    expect(r.spawnedIds.length).toBe(1);
+  });
+  it('detects game over', () => {
+    const s = board([[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 2]]);
+    expect(canMove(s)).toBe(false);
+    expect(legalMoves(s)).toEqual([]);
+  });
+  it('produces motions for every tile', () => {
+    const r = move(board([[0, 2, 0, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left', R);
+    expect(r.motions.filter((m) => m.gone).length).toBe(2);
+    expect(r.mergedIds.length).toBe(1);
+  });
+});
+
+describe('special tiles', () => {
+  it('locks block sliding and break after an adjacent merge', () => {
+    const s = board([[0, 'L', 2, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+    const r = move(s, 'left', R);
+    expect(vals(r.state)[0]).toEqual([null, null, 4, null]); // lock broke (hp 1), 4 stayed in its segment
+    expect(r.state.locksBroken).toBe(1);
+  });
+  it('ice does not move, then thaws', () => {
+    const s = board([['I4', 0, 2, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+    const r = move(s, 'right', R);
+    expect(vals(r.state)[0]).toEqual([4, null, null, 2]); // thawed to a normal 4 after the move
+    expect(r.state.cells[0]!.k).toBe('n');
+  });
+  it('bombs destroy the tile they hit', () => {
+    const r = move(board([[8, 'B', 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left', R);
+    expect(vals(r.state)[0]).toEqual([null, null, null, null]);
+    expect(r.blasts).toBe(1);
+  });
+  it('wildcards double any number', () => {
+    const r = move(board([[16, 'W', 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left', R);
+    expect(vals(r.state)[0]).toEqual([32, null, null, null]);
+  });
+  it('wild + wild does not merge', () => {
+    const r = move(board([[0, 0, 'W', 'W'], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left', R);
+    expect(vals(r.state)[0]).toEqual(['wild', 'wild', null, null]);
+  });
+  it('x2 tiles double the merge score', () => {
+    const r = move(board([['X8', 8, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left', R);
+    expect(r.gain).toBe(32);
+  });
+  it('mystery tiles do not merge until revealed', () => {
+    const s = board([['M2', 2, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+    expect(move(s, 'left', R).moved).toBe(false);
+    const r = move(s, 'down', R); // a real move reveals it (c = 1)
+    expect(r.state.cells.find((c) => c && c.v === 2 && c.k === 'n')).toBeTruthy();
+  });
+  it('reverse controls invert input', () => {
+    const r = move(board([[0, 0, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'right', { ...R, reverse: true });
+    expect(vals(r.state)[0]).toEqual([4, null, null, null]);
+  });
+  it('gravity pulls tiles to the floor after any move', () => {
+    const r = move(board([[0, 0, 0, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left', { ...R, gravity: true });
+    expect(vals(r.state)[3]).toEqual([2, null, null, null]);
+  });
+  it('fixed tiles split a line into independent segments', () => {
+    const r = move(board([[2, 'I8', 2, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left', R);
+    expect(vals(r.state)[0]).toEqual([2, 8, 4, null]);
+  });
+});
+
+describe('determinism', () => {
+  it('same seed gives the same board', () => {
+    expect(newGame(DEFAULT_RULES, 42).cells).toEqual(newGame(DEFAULT_RULES, 42).cells);
+    expect(newGame(DEFAULT_RULES, 42).cells).not.toEqual(newGame(DEFAULT_RULES, 43).cells);
+  });
+  it('replay reproduces a played game exactly', () => {
+    let s = newGame(DEFAULT_RULES, 7);
+    const moves: Dir[] = [];
+    let rng = 99;
+    for (let i = 0; i < 300 && !s.over; i++) {
+      const legal = legalMoves(s);
+      const [v, n] = nextRandom(rng); rng = n;
+      const d = legal[Math.floor(v * legal.length)];
+      s = move(s, d, DEFAULT_RULES).state;
+      moves.push(d);
+    }
+    const rp = replay(DEFAULT_RULES, 7, moves);
+    expect(rp.valid).toBe(true);
+    expect(rp.state.score).toBe(s.score);
+    expect(rp.state.cells).toEqual(s.cells);
+  });
+  it('replay rejects impossible moves (anti-cheat)', () => {
+    const rp = replay(DEFAULT_RULES, 7, ['left', 'left', 'left', 'left', 'left', 'left']);
+    expect(rp.valid).toBe(false);
+  });
+  it('move codes round-trip', () => {
+    const m: Dir[] = ['up', 'left', 'down', 'right'];
+    expect(decodeMoves(encodeMoves(m))).toEqual(m);
+  });
+  it('challenge links round-trip', () => {
+    const p = { v: 1 as const, by: 'Nova', base: 'classic' as const, seed: 123, target: 512, exp: 1, score: 900 };
+    expect(decodeChallenge(encodeChallenge(p))).toEqual(p);
+    expect(decodeChallenge('garbage')).toBeNull();
+  });
+});
+
+describe('AI', () => {
+  it('suggests a legal move', () => {
+    const s = newGame(DEFAULT_RULES, 3);
+    const { dir } = bestMove(s, DEFAULT_RULES, 2);
+    expect(dir).not.toBeNull();
+    expect(move(s, dir!, DEFAULT_RULES).moved).toBe(true);
+  });
+  it('legend AI beats random play on average', () => {
+    const play = (smart: boolean, seed: number) => {
+      let s = newGame(DEFAULT_RULES, seed), rng = seed;
+      for (let i = 0; i < 250 && !s.over; i++) {
+        const p = smart ? aiPick(s, DEFAULT_RULES, 'ace', rng) : aiPick(s, DEFAULT_RULES, 'rookie', rng);
+        rng = p.rng;
+        if (!p.dir) break;
+        const nxt = move(s, p.dir, DEFAULT_RULES);
+        if (!nxt.moved) {
+          const l = legalMoves(s); if (!l.length) break;
+          s = move(s, l[0], DEFAULT_RULES).state;
+        } else s = nxt.state;
+      }
+      return s.score;
+    };
+    let smart = 0, dumb = 0;
+    for (const seed of [1, 2, 3]) { smart += play(true, seed); dumb += play(false, seed); }
+    expect(smart).toBeGreaterThan(dumb);
+  }, 30000);
+});
+
+describe('modes', () => {
+  it('has 100 levels across 10 worlds, all playable', () => {
+    expect(WORLDS.length).toBe(10);
+    for (let l = 1; l <= LEVEL_COUNT; l++) {
+      const cfg = levelConfig(l);
+      const s = newGame(cfg.rules, cfg.seed);
+      expect(canMove(s, cfg.rules)).toBe(true);
+      expect(cfg.title).toBeTruthy();
+    }
+    expect(levelConfig(10).mode).toBe('boss');
+    expect(levelConfig(31).rules.size).toBe(3);
+    expect(levelConfig(61).rules.reverse).toBe(true);
+  });
+  it('daily is identical for everyone on a date and differs across dates', () => {
+    expect(dailyConfig('2026-12-02').seed).toBe(dailyConfig('2026-12-02').seed);
+    expect(dailyConfig('2026-12-02').seed).not.toBe(dailyConfig('2026-12-03').seed);
+  });
+  it('status handles win, timeout and move limit', () => {
+    const cfg = levelConfig(1);
+    const s = newGame(cfg.rules, cfg.seed);
+    expect(status(cfg, s, 0)).toBe('playing');
+    expect(status(cfg, { ...s, maxTile: 4096 }, 0)).toBe('won');
+    expect(status({ ...cfg, timeLimit: 10 }, s, 11)).toBe('lost');
+    expect(status({ ...cfg, moveLimit: 5 }, { ...s, moves: 5 }, 0)).toBe('lost');
+  });
+});

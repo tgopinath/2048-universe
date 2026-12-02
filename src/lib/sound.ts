@@ -1,0 +1,135 @@
+'use client';
+// Original arcade sounds synthesized with WebAudio — no audio files, no licences, works offline.
+import { getData } from './store';
+
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+let musicGain: GainNode | null = null;
+let musicTimer: ReturnType<typeof setInterval> | null = null;
+
+function ac(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  if (!ctx) {
+    const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!C) return null;
+    ctx = new C();
+    master = ctx.createGain();
+    master.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+function vol() {
+  const s = getData().settings;
+  return s.muted ? 0 : s.sfx;
+}
+
+function tone(freq: number, dur: number, type: OscillatorType = 'sine', gain = 0.2, delay = 0, slide?: number) {
+  const c = ac();
+  if (!c || !master) return;
+  const v = vol();
+  if (!v) return;
+  const t = c.currentTime + delay;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain * v, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(master);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+
+function noise(dur: number, gain = 0.08, hp = 2000) {
+  const c = ac();
+  if (!c || !master) return;
+  const v = vol();
+  if (!v) return;
+  const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const f = c.createBiquadFilter();
+  f.type = 'highpass';
+  f.frequency.value = hp;
+  const g = c.createGain();
+  g.gain.value = gain * v;
+  src.connect(f).connect(g).connect(master);
+  src.start();
+}
+
+export const sfx = {
+  move: () => noise(0.05, 0.05, 3000),
+  merge: (value: number) => {
+    const n = Math.log2(Math.max(2, value));
+    const f = 220 * Math.pow(2, n / 4);
+    tone(f, 0.12, 'triangle', 0.18);
+    tone(f * 1.5, 0.1, 'sine', 0.08, 0.02);
+  },
+  bigMerge: (value: number) => {
+    const n = Math.log2(value);
+    const f = 260 * Math.pow(2, (n - 6) / 3);
+    tone(f, 0.35, 'sawtooth', 0.1, 0, f * 2);
+    tone(f * 2, 0.3, 'triangle', 0.12, 0.05);
+    noise(0.2, 0.05, 6000);
+  },
+  milestone: () => {
+    [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.4, 'triangle', 0.16, i * 0.09));
+    tone(130, 1.2, 'sawtooth', 0.08, 0, 520);
+  },
+  blast: () => { noise(0.35, 0.25, 200); tone(90, 0.3, 'square', 0.12, 0, 40); },
+  invalid: () => tone(110, 0.08, 'square', 0.06),
+  tick: () => tone(1200, 0.05, 'square', 0.06),
+  warn: () => { tone(880, 0.12, 'square', 0.1); tone(880, 0.12, 'square', 0.1, 0.18); },
+  countdown: (final = false) => tone(final ? 1320 : 660, final ? 0.35 : 0.15, 'square', 0.12),
+  victory: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, 'triangle', 0.16, i * 0.11)),
+  defeat: () => [440, 349, 294, 220].forEach((f, i) => tone(f, 0.32, 'sawtooth', 0.07, i * 0.14)),
+  achievement: () => { tone(988, 0.15, 'sine', 0.15); tone(1319, 0.35, 'sine', 0.15, 0.12); },
+  click: () => tone(700, 0.03, 'sine', 0.06),
+  unlock: () => {}, // primes the audio context on first gesture
+};
+
+/** Gentle generative synthwave pad + arpeggio. */
+export function setMusic(on: boolean) {
+  const c = ac();
+  if (!c || !master) return;
+  const s = getData().settings;
+  if (!musicGain) { musicGain = c.createGain(); musicGain.connect(master); }
+  musicGain.gain.value = s.muted ? 0 : s.music * 0.35;
+  if (!on || !s.music || s.muted) {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    return;
+  }
+  if (musicTimer) return;
+  const chords = [[220, 261.6, 329.6], [196, 246.9, 293.7], [174.6, 220, 261.6], [196, 246.9, 329.6]];
+  let step = 0;
+  const play = () => {
+    if (!ctx || !musicGain) return;
+    const chord = chords[Math.floor(step / 8) % chords.length];
+    const t = ctx.currentTime;
+    if (step % 8 === 0) {
+      for (const f of chord) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.value = f / 2;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.6);
+        o.connect(lp).connect(g).connect(musicGain); o.start(t); o.stop(t + 3.8);
+      }
+    }
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = chord[step % 3] * 2;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.04, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+    o.connect(g).connect(musicGain); o.start(t); o.stop(t + 0.45);
+    step++;
+  };
+  play();
+  musicTimer = setInterval(play, 450);
+}
+export function refreshMusicVolume() {
+  if (musicGain) { const s = getData().settings; musicGain.gain.value = s.muted ? 0 : s.music * 0.35; }
+}

@@ -1,0 +1,215 @@
+'use client';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check,
+} from 'lucide-react';
+import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, cx, timeAgo } from './ui';
+import { usePlayer, update } from '@/lib/store';
+import { levelFromXp, checkLogin, LOGIN_REWARDS, rankTitle } from '@/lib/progression';
+import { isNative } from '@/lib/platform';
+import { sfx } from '@/lib/sound';
+
+const SIDE = [
+  { href: '/', label: 'Home', icon: Home },
+  { href: '/play/', label: 'Play', icon: Gamepad2 },
+  { href: '/campaign/', label: 'Campaign', icon: Map },
+  { href: '/battle/', label: 'Multiplayer', icon: Swords },
+  { href: '/friends/', label: 'Friends', icon: Users },
+  { href: '/rankings/', label: 'Leaderboards', icon: Trophy },
+  { href: '/tournaments/', label: 'Tournaments', icon: Crown },
+  { href: '/achievements/', label: 'Achievements', icon: Medal },
+  { href: '/stats/', label: 'Analytics', icon: BarChart3 },
+  { href: '/profile/', label: 'Profile', icon: User },
+  { href: '/settings/', label: 'Settings', icon: Settings },
+];
+const TABS = [
+  { href: '/', label: 'Home', icon: Home },
+  { href: '/play/', label: 'Play', icon: Gamepad2, also: ['/campaign/', '/game/'] },
+  { href: '/battle/', label: 'Battle', icon: Swords, also: ['/tournaments/', '/friends/'] },
+  { href: '/rankings/', label: 'Rankings', icon: Trophy },
+  { href: '/profile/', label: 'Profile', icon: User, also: ['/stats/', '/achievements/', '/settings/'] },
+];
+
+const FULLSCREEN = ['/game/', '/challenge/', '/replay/'];
+
+export function Shell({ children }: { children: ReactNode }) {
+  const path = usePathname() || '/';
+  const norm = path.endsWith('/') ? path : path + '/';
+  const router = useRouter();
+  const p = usePlayer();
+  const [notices, setNotices] = useState(false);
+  const [login, setLogin] = useState<{ day: number; xp: number } | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const full = FULLSCREEN.some((f) => norm.startsWith(f));
+  const isActive = (href: string, also: string[] = []) => (href === '/' ? norm === '/' : norm.startsWith(href) || also.some((a) => norm.startsWith(a)));
+
+  useEffect(() => { setMounted(true); }, []);
+  // theme + motion prefs
+  useEffect(() => {
+    document.documentElement.dataset.theme = p.profile.theme;
+    document.documentElement.dataset.motion = p.settings.reducedMotion ? 'reduced' : 'full';
+  }, [p.profile.theme, p.settings.reducedMotion]);
+
+  // daily login reward (after onboarding)
+  useEffect(() => {
+    if (!mounted || !p.profile.onboarded) return;
+    const r = checkLogin();
+    if (r) setLogin(r);
+  }, [mounted, p.profile.onboarded]);
+
+  // native shell: Android back button, status bar; web: service worker
+  useEffect(() => {
+    let remove: (() => void) | undefined;
+    if (isNative()) {
+      import('@capacitor/app').then(({ App }) => {
+        App.addListener('backButton', ({ canGoBack }) => {
+          if (window.location.pathname === '/' || !canGoBack) App.exitApp();
+          else window.history.back();
+        }).then((h) => { remove = () => h.remove(); });
+      });
+      import('@capacitor/status-bar').then(({ StatusBar, Style }) => { StatusBar.setStyle({ style: Style.Dark }).catch(() => {}); StatusBar.setBackgroundColor?.({ color: '#050510' }).catch(() => {}); });
+    } else if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    // first gesture unlocks WebAudio
+    const unlock = () => { sfx.unlock(); window.removeEventListener('pointerdown', unlock); };
+    window.addEventListener('pointerdown', unlock);
+    return () => { remove?.(); window.removeEventListener('pointerdown', unlock); };
+  }, []);
+
+  const lvl = levelFromXp(p.xp);
+  const unread = p.notices.filter((n) => !n.read).length;
+
+  if (full) return <div className="bg-universe min-h-dvh relative"><div className="fixed inset-0 bg-grid pointer-events-none" />{children}</div>;
+
+  return (
+    <div className="bg-universe min-h-dvh relative">
+      <div className="fixed inset-0 bg-grid pointer-events-none" />
+      {/* desktop sidebar */}
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 w-60 flex-col border-r border-white/5 bg-night/80 z-30 px-3 py-5">
+        <Link href="/" className="flex items-center gap-2.5 px-2 mb-6"><LogoMark className="w-9 h-9" /><Logo size="sm" /></Link>
+        <nav className="flex-1 flex flex-col gap-0.5 overflow-y-auto no-scrollbar">
+          {SIDE.map((s) => {
+            const a = isActive(s.href);
+            return (
+              <Link key={s.href} href={s.href} className={cx('relative flex items-center gap-3 h-11 px-3 rounded-xl text-[14px] font-medium transition', a ? 'text-white bg-[color:var(--accent)]/10' : 'text-sub hover:text-white hover:bg-white/5')}>
+                {a && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[color:var(--accent)]" style={{ boxShadow: '0 0 12px var(--accent)' }} />}
+                <s.icon className={cx('w-[18px] h-[18px]', a && 'text-[color:var(--accent)]')} />{s.label}
+              </Link>
+            );
+          })}
+          <Link href="/admin/" className={cx('mt-2 flex items-center gap-3 h-10 px-3 rounded-xl text-[13px] transition', isActive('/admin/') ? 'text-white bg-white/5' : 'text-mute hover:text-sub')}><Shield className="w-4 h-4" />Admin</Link>
+        </nav>
+        <Link href="/profile/" className="glass rounded-2xl p-3 flex items-center gap-3 mt-3">
+          <Avatar id={p.profile.avatar} frame={p.profile.frame} size={40} />
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-semibold truncate">{mounted ? p.profile.name : '…'}</div>
+            <div className="text-[11px] text-mute font-hud tracking-wider">LVL {lvl.level} · {rankTitle(lvl.level).toUpperCase()}</div>
+            <Progress value={lvl.pct} className="mt-1.5 h-1.5" />
+          </div>
+        </Link>
+      </aside>
+
+      {/* top app bar */}
+      <header className="sticky top-0 z-20 lg:pl-60 bg-void/90 border-b border-white/5" style={{ paddingTop: 'var(--safe-top)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
+        <div>
+          <div className="h-16 px-4 lg:px-8 flex items-center gap-3 max-w-[1280px] mx-auto">
+            <Link href="/" className="lg:hidden flex items-center gap-2"><LogoMark className="w-8 h-8" /><Logo size="sm" /></Link>
+            <div className="hidden lg:flex items-center gap-3 flex-1">
+              <Avatar id={p.profile.avatar} frame={p.profile.frame} size={36} />
+              <div className="min-w-0">
+                <div className="text-sm font-semibold leading-tight">{mounted ? p.profile.name : '…'}</div>
+                <div className="flex items-center gap-2 mt-1"><span className="text-[11px] font-hud font-bold neon-text">LVL {lvl.level}</span><Progress value={lvl.pct} className="w-40 h-1.5" /><span className="text-[11px] text-mute font-hud tabular-nums">{lvl.into}/{lvl.need} XP</span></div>
+              </div>
+            </div>
+            <div className="flex-1 lg:hidden" />
+            <div className="lg:hidden flex flex-col items-end mr-1">
+              <span className="text-[10px] font-hud font-bold neon-text tracking-wider">LVL {lvl.level}</span>
+              <Progress value={lvl.pct} className="w-16 h-1 mt-1" />
+            </div>
+            <IconButton icon={Bell} label="Notifications" onClick={() => setNotices(true)} badge={mounted ? unread : 0} />
+            <IconButton icon={Settings} label="Settings" href="/settings/" active={isActive('/settings/')} className="hidden sm:grid" />
+          </div>
+        </div>
+      </header>
+
+      <main className="relative lg:pl-60 pb-[calc(84px+var(--safe-bottom))] lg:pb-10">
+        <div className="max-w-[1280px] mx-auto px-4 lg:px-8 pt-5">{children}</div>
+      </main>
+
+      {/* bottom tabs */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-white/8 bg-night/95" style={{ paddingBottom: 'var(--safe-bottom)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}>
+        <div className="grid grid-cols-5 h-[68px] max-w-lg mx-auto">
+          {TABS.map((t) => {
+            const a = isActive(t.href, t.also);
+            return (
+              <Link key={t.href} href={t.href} className={cx('relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition', a ? 'text-[color:var(--accent)]' : 'text-mute')}>
+                {a && <span className="absolute top-0 h-[3px] w-10 rounded-b-full bg-[color:var(--accent)]" style={{ boxShadow: '0 0 12px var(--accent)' }} />}
+                <t.icon className="w-[22px] h-[22px]" strokeWidth={a ? 2.4 : 2} />{t.label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+
+      <Modal open={notices} onClose={() => { setNotices(false); update((d) => { d.notices = d.notices.map((n) => ({ ...n, read: true })); }); }} title="Notifications">
+        {p.notices.length === 0 ? <p className="text-sm text-sub py-6 text-center">Nothing yet. Achievements, level-ups and challenge results show up here.</p> : (
+          <ul className="grid gap-2">
+            {p.notices.slice(0, 20).map((n) => (
+              <li key={n.id}>
+                <button onClick={() => { setNotices(false); if (n.href) router.push(n.href); }} className={cx('w-full text-left glass rounded-xl px-3 py-2.5', !n.read && 'border-[color:var(--accent)]/40')}>
+                  <div className="flex justify-between gap-2"><span className="text-sm font-semibold">{n.title}</span><span className="text-[11px] text-mute shrink-0">{timeAgo(n.ts)}</span></div>
+                  <div className="text-xs text-sub mt-0.5">{n.body}</div>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Modal>
+
+      <Modal open={!!login} onClose={() => setLogin(null)} title="Daily login reward">
+        {login && (
+          <div>
+            <div className="grid grid-cols-7 gap-1.5">
+              {LOGIN_REWARDS.map((xp, i) => (
+                <div key={i} className={cx('rounded-xl py-2 text-center border', i + 1 < login.day ? 'border-green/40 bg-green/10' : i + 1 === login.day ? 'border-[color:var(--accent)] bg-[color:var(--accent)]/15' : 'border-white/10 bg-white/5')}>
+                  <div className="text-[10px] text-mute font-hud">D{i + 1}</div>
+                  {i + 1 < login.day ? <Check className="w-4 h-4 mx-auto text-green" /> : <div className="text-xs font-hud font-bold">{xp}</div>}
+                </div>
+              ))}
+            </div>
+            <div className="text-center mt-5">
+              <Gift className="w-10 h-10 mx-auto text-gold" />
+              <div className="font-hud font-bold text-3xl mt-2 neon-text">+{login.xp} XP</div>
+              <div className="text-sm text-sub mt-1">Day {login.day} of 7 · come back tomorrow to keep the streak.</div>
+            </div>
+            <Button className="w-full mt-5" onClick={() => setLogin(null)}>Collect</Button>
+          </div>
+        )}
+      </Modal>
+
+      {mounted && !p.profile.onboarded && <Onboarding />}
+    </div>
+  );
+}
+
+function Onboarding() {
+  const p = usePlayer();
+  const [name, setName] = useState(p.profile.name);
+  const [avatar, setAvatar] = useState(p.profile.avatar);
+  return (
+    <Modal open title="Welcome, pilot" dismissable={false}>
+      <p className="text-sm text-sub">Pick a call sign and avatar. You can change them any time in your profile.</p>
+      <label className="block mt-4 text-xs font-hud font-bold tracking-widest uppercase text-mute">Call sign</label>
+      <input value={name} onChange={(e) => setName(e.target.value.slice(0, 18))} maxLength={18} className="mt-1.5 w-full h-12 rounded-xl bg-white/5 border border-white/10 px-4 outline-none focus:border-[color:var(--accent)]" />
+      <div className="grid grid-cols-6 gap-2 mt-4">
+        {[0, 1, 2].map((i) => (
+          <button key={i} onClick={() => setAvatar(i)} className={cx('rounded-xl p-1.5 border', avatar === i ? 'border-[color:var(--accent)] bg-[color:var(--accent)]/10' : 'border-white/10')} aria-label={`Avatar ${i + 1}`}><Avatar id={i} size={40} frame="none" /></button>
+        ))}
+      </div>
+      <Button className="w-full mt-5" size="lg" disabled={name.trim().length < 2} onClick={() => update((d) => { d.profile.name = name.trim(); d.profile.avatar = avatar; d.profile.onboarded = true; })}>Enter the Universe</Button>
+    </Modal>
+  );
+}

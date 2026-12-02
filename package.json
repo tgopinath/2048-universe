@@ -1,0 +1,39 @@
+{
+  "name": "2048-universe",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3048",
+    "build": "next build",
+    "test": "vitest run",
+    "sync-engine": "node scripts/sync-engine.mjs",
+    "cap:sync": "npm run build && PATH=\"$HOME/.gem/ruby/2.6.0/bin:$PATH\" LANG=en_US.UTF-8 npx cap sync",
+    "android": "npm run cap:sync && cd android && JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\" ANDROID_HOME=\"$HOME/Library/Android/sdk\" ./gradlew --no-daemon --init-script ../maven-mirror.gradle assembleDebug",
+    "ios": "npm run cap:sync && cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath ../build CODE_SIGNING_ALLOWED=NO build"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
+    "@supabase/supabase-js": "^2.120.0",
+    "framer-motion": "^14.14.0",
+    "lucide-react": "^1.85.0",
+    "next": "15.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

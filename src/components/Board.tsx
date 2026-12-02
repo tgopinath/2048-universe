@@ -1,0 +1,167 @@
+'use client';
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Bomb, Lock, Snowflake, Sparkles } from 'lucide-react';
+import type { Dir, GameState, MoveResult, Tile } from '@/engine';
+import { cx } from './ui';
+
+export interface BoardHandle { burst: (index: number, value: number) => void; shake: () => void }
+
+interface Props {
+  state: GameState;
+  last: MoveResult | null;
+  onMove?: (d: Dir) => void;
+  hint?: Dir | null;
+  skin?: string;
+  tiles?: string;
+  compact?: boolean;
+  dim?: boolean;
+  label?: string;
+}
+
+const TILE_COLORS: Record<number, string> = { 2: '#00F5FF', 4: '#00F5FF', 8: '#276BFF', 16: '#4a47ff', 32: '#9D4EDD', 64: '#C77DFF', 128: '#ff3bd4', 256: '#FF2E93', 512: '#FF8A00', 1024: '#FFD700', 2048: '#FFF3B0' };
+export const tileColor = (v: number) => TILE_COLORS[v] ?? '#FF2E93';
+
+export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last, onMove, hint, skin = 'default', tiles = 'neon', compact, dim, label }, ref) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [px, setPx] = useState(0);
+  const [expired, setExpired] = useState<MoveResult | null>(null);
+  const prevTiles = useRef<Map<number, Tile>>(new Map());
+  const [shaking, setShaking] = useState(false);
+  const n = state.size;
+
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setPx(el.clientWidth));
+    ro.observe(el);
+    setPx(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+
+  // Tiles consumed by the last merge stay on screen (same key, same list) just long
+  // enough to slide into place. prevTiles still holds the previous board during render.
+  const ghosts = last?.moved && expired !== last
+    ? last.motions.filter((m) => m.gone).map((m) => ({ tile: prevTiles.current.get(m.id)!, to: m.to })).filter((g) => g.tile)
+    : [];
+  useEffect(() => {
+    const map = new Map<number, Tile>();
+    state.cells.forEach((c) => c && map.set(c.id, c));
+    prevTiles.current = map;
+    if (!last?.moved) return;
+    const t = setTimeout(() => setExpired(last), 130);
+    return () => clearTimeout(t);
+  }, [state, last]);
+
+  const gapPct = compact ? 0.025 : 0.03;
+  const gap = px * gapPct;
+  const cell = n ? (px - gap * (n + 1)) / n : 0;
+  const pos = (i: number) => ({ x: gap + (i % n) * (cell + gap), y: gap + Math.floor(i / n) * (cell + gap) });
+
+  // ── particles (canvas, only animates while sparks are alive) ──
+  const sparks = useRef<{ x: number; y: number; vx: number; vy: number; life: number; color: string; r: number }[]>([]);
+  const raf = useRef<number | null>(null);
+  const tick = () => {
+    const c = canvasRef.current;
+    if (!c) return;
+    const ctx = c.getContext('2d')!;
+    ctx.clearRect(0, 0, c.width, c.height);
+    const dpr = c.width / Math.max(1, px);
+    sparks.current = sparks.current.filter((p) => p.life > 0);
+    for (const p of sparks.current) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.vx *= 0.985; p.life -= 0.022;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color; ctx.shadowBlur = 8 * dpr;
+      ctx.beginPath(); ctx.arc(p.x * dpr, p.y * dpr, p.r * dpr, 0, Math.PI * 2); ctx.fill();
+    }
+    raf.current = sparks.current.length ? requestAnimationFrame(tick) : null;
+  };
+  useImperativeHandle(ref, () => ({
+    burst(index, value) {
+      if (!px) return;
+      const p = pos(index);
+      const cxp = p.x + cell / 2, cyp = p.y + cell / 2;
+      const big = value >= 2048;
+      const count = big ? 90 : value >= 512 ? 36 : 18;
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, sp = (big ? 3.4 : 2.2) * (0.4 + Math.random());
+        sparks.current.push({ x: cxp, y: cyp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: 1, color: big ? ['#FFD700', '#00F5FF', '#FF2E93', '#fff'][i % 4] : tileColor(value), r: 1.2 + Math.random() * 2.2 });
+      }
+      if (!raf.current) raf.current = requestAnimationFrame(tick);
+    },
+    shake() { setShaking(true); setTimeout(() => setShaking(false), 380); },
+  }));
+  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
+
+  // ── swipe ──
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
+  const onDown = (e: React.PointerEvent) => { start.current = { x: e.clientX, y: e.clientY, id: e.pointerId }; };
+  const finish = (x: number, y: number) => {
+    const s = start.current;
+    start.current = null;
+    if (!s || !onMove) return;
+    const dx = x - s.x, dy = y - s.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+    onMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+  };
+  const onMoveP = (e: React.PointerEvent) => {
+    const s = start.current;
+    if (!s) return;
+    if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 46) finish(e.clientX, e.clientY);
+  };
+
+  const mergedSet = new Set(last?.mergedIds ?? []);
+  const spawnSet = new Set(last?.spawnedIds ?? []);
+  const fontFor = (v: number) => {
+    const d = String(v).length;
+    return cell * (d <= 2 ? 0.46 : d === 3 ? 0.38 : d === 4 ? 0.3 : 0.25);
+  };
+  const HintIcon = hint ? { up: ArrowUp, down: ArrowDown, left: ArrowLeft, right: ArrowRight }[hint] : null;
+
+  const renderTile = (t: Tile, at: number, gone = false) => {
+    const p = pos(at);
+    const special = t.k !== 'n';
+    const cls = special ? `t-sp t-${t.k}` : t.v > 2048 ? 't-max' : `t-${t.v}`;
+    return (
+      <div key={t.id} className={cx('tile', cls, gone && 'tile-gone', !gone && mergedSet.has(t.id) && 'tile-merged', !gone && spawnSet.has(t.id) && 'tile-new')}
+        style={{ width: cell, height: cell, transform: `translate(${p.x}px, ${p.y}px)`, fontSize: fontFor(t.v || 2), zIndex: gone ? 1 : 2 }}
+        aria-label={special ? t.k : String(t.v)}>
+        <div className="tile-inner">
+          {t.k === 'n' && <span>{t.v}</span>}
+          {t.k === 'n' && t.x2 && <span className="x2-badge">×2</span>}
+          {t.k === 'lock' && <div className="grid place-items-center gap-[6%]"><Lock style={{ width: cell * 0.34, height: cell * 0.34 }} /><span className="flex gap-1">{Array.from({ length: t.c ?? 1 }, (_, i) => <i key={i} className="block rounded-full bg-sub" style={{ width: cell * 0.07, height: cell * 0.07 }} />)}</span></div>}
+          {t.k === 'ice' && <div className="grid place-items-center"><Snowflake className="absolute opacity-30" style={{ width: cell * 0.8, height: cell * 0.8 }} /><span className="relative">{t.v}</span><span className="absolute bottom-[8%] text-[0.3em] font-display">{t.c}</span></div>}
+          {t.k === 'bomb' && <Bomb style={{ width: cell * 0.46, height: cell * 0.46 }} />}
+          {t.k === 'wild' && <Sparkles style={{ width: cell * 0.46, height: cell * 0.46 }} />}
+          {t.k === 'mystery' && <div className="grid place-items-center"><span className="font-display" style={{ fontSize: cell * 0.44 }}>?</span><span className="absolute bottom-[8%] text-[0.3em] font-display">{t.c}</span></div>}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className={cx('relative w-full', shaking && 'shake')}>
+      <div ref={boxRef} role="application" aria-label={label ?? `Game board, score ${state.score}`} data-skin={skin} data-tiles={tiles}
+        className={cx('board relative w-full aspect-square overflow-hidden', compact ? 'rounded-xl' : 'rounded-[22px]', dim && 'opacity-60')}
+        onPointerDown={onDown} onPointerMove={onMoveP} onPointerUp={(e) => finish(e.clientX, e.clientY)} onPointerCancel={() => (start.current = null)}>
+        {px > 0 && Array.from({ length: n * n }, (_, i) => {
+          const p = pos(i);
+          return <div key={'s' + i} className="cell-slot absolute" style={{ width: cell, height: cell, transform: `translate(${p.x}px, ${p.y}px)` }} />;
+        })}
+        {px > 0 && [
+          ...ghosts.map((g) => renderTile(g.tile, g.to, true)),
+          ...state.cells.map((t, i) => (t ? renderTile(t, i) : null)),
+        ]}
+        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-10" width={Math.round(px * 2)} height={Math.round(px * 2)} />
+        {HintIcon && (
+          <div className="absolute inset-0 z-20 grid place-items-center pointer-events-none">
+            <div className="rounded-full p-4 bg-black/50 border-2 border-[color:var(--accent)] glow-pulse" style={{ boxShadow: '0 0 30px var(--accent)' }}>
+              <HintIcon className="w-12 h-12 text-[color:var(--accent)]" strokeWidth={3} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+});
