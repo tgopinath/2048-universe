@@ -213,7 +213,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     else if (r.bestMerge) { sfx.merge(r.bestMerge); haptic('light'); }
     else sfx.move();
     if (r.bestMerge >= 128) {
-      r.state.cells.forEach((c, i) => { if (c && r.mergedIds.includes(c.id) && c.v >= 128) boardRef.current?.burst(i, c.v); });
+      r.state.cells.forEach((c, i) => { if (c && r.mergedIds.includes(c.id)) boardRef.current?.burst(i, c.v); });
     }
     if (r.bestMerge >= 2048 && !celebrated.current && cfg.objective.type === 'tile' && cfg.continueAfterWin) {
       celebrated.current = true;
@@ -296,7 +296,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
   };
 
   return (
-    <div className="mx-auto w-full max-w-[560px] px-4 pb-6" style={{ paddingTop: 'calc(10px + var(--safe-top))' }}>
+    <div className="mx-auto w-full max-w-[560px] px-4 min-h-[100dvh] flex flex-col" style={{ paddingTop: 'calc(10px + var(--safe-top))', paddingBottom: 'calc(24px + var(--safe-bottom))' }}>
       {/* top bar */}
       <div className="flex items-center gap-2 h-12">
         <button aria-label="Back" onClick={() => { if (started.current && !finished.current) setPhase('paused'); else router.push(backHref); }} className="w-11 h-11 grid place-items-center rounded-xl border border-white/10 bg-white/5 text-sub hover:text-white"><ArrowLeft className="w-5 h-5" /></button>
@@ -346,8 +346,8 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
         )}
       </div>
 
-      {/* board */}
-      <div className="relative mt-3">
+      {/* board (centred in the free height on tall phones) */}
+      <div className="my-auto"><div className="relative mt-3">
         <Board ref={boardRef} state={state} last={last} onMove={doMove} hint={hint} skin={skin} tiles={tiles} dim={phase === 'paused'} />
         <AnimatePresence>
           {phase === 'countdown' && !tutorialOpen && (
@@ -356,7 +356,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </div></div>
 
       {/* AI mini board */}
       {opponent?.kind === 'ai' && ai && (

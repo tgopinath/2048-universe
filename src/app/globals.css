@@ -109,7 +109,13 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 .board[data-skin="grid"] { background: repeating-linear-gradient(0deg, #0b0b22 0 2px, #090919 2px 4px); }
 .board[data-skin="aurora"] { background: linear-gradient(160deg, #061a24, #120a2a 60%, #1a0614); }
 .board[data-skin="carbon"] { background: repeating-linear-gradient(45deg, #0c0c16 0 6px, #0a0a12 6px 12px); }
-.cell-slot { background: rgba(120, 120, 220, 0.06); border: 1px solid rgba(120, 120, 220, 0.08); border-radius: var(--radius-tile); }
+.board { box-shadow: 0 0 0 1px rgba(157, 78, 221, 0.15), 0 0 60px -10px rgba(0, 245, 255, 0.35), 0 24px 48px -20px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 40px rgba(0, 0, 0, 0.6); }
+/* recessed empty slots */
+.cell-slot {
+  background: linear-gradient(180deg, rgba(6, 6, 20, 0.55), rgba(120, 120, 220, 0.07));
+  border: 1px solid rgba(120, 120, 220, 0.08); border-radius: var(--radius-tile);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.035);
+}
 
 .tile {
   position: absolute; display: grid; place-items: center;
@@ -120,8 +126,27 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
   contain: layout paint;
 }
 .tile-inner { width: 100%; height: 100%; display: grid; place-items: center; border-radius: inherit; position: relative; overflow: hidden; }
-.tile-new .tile-inner { animation: tile-in 160ms ease-out 100ms both; }
-.tile-merged .tile-inner { animation: tile-pop 220ms ease-out 80ms both; }
+.tile-inner > * { position: relative; z-index: 1; }
+.tile-inner > .x2-badge { position: absolute; }
+.tile-new .tile-inner { animation: tile-in 200ms cubic-bezier(.3,1.45,.55,1) 100ms both; }
+.tile-merged .tile-inner { animation: tile-pop 240ms ease-out 80ms both; }
+/* glossy face: soft top highlight, darker foot, crisp bevel (one static layer, no blur) */
+.tile:not(.t-sp) .tile-inner::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.07) 44%, rgba(255,255,255,0) 52%, rgba(0,0,0,.10) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.38), inset 0 -3px 0 rgba(0,0,0,.16);
+}
+.tile.t-2 .tile-inner::before { background: linear-gradient(180deg, rgba(143,247,255,.12), rgba(143,247,255,0) 50%); box-shadow: inset 0 1px 0 rgba(143,247,255,.25); }
+.tile:not(.t-sp):not(.t-2):not(.t-4):not(.t-512):not(.t-1024):not(.t-2048) { text-shadow: 0 2px 6px rgba(10, 0, 40, .35); }
+[data-tiles="outline"] .tile:not(.t-sp) .tile-inner::before { background: none; box-shadow: none; }
+/* merge flash: a bright inner ring that fades out (opacity only, so it stays on the compositor) */
+.tile-merged::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.9);
+  background: radial-gradient(circle, rgba(255,255,255,.28), rgba(255,255,255,0) 70%);
+  opacity: 0; animation: merge-ring 380ms ease-out 90ms both;
+}
+@keyframes merge-ring { 0% { opacity: 1; } 100% { opacity: 0; } }
 .tile-gone { z-index: 0; }
 @keyframes tile-in { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes tile-pop { 0% { transform: scale(0.7); opacity: 0; } 20% { opacity: 1; } 45% { transform: scale(1.18); filter: brightness(1.6); } 100% { transform: scale(1); } }
@@ -184,6 +209,8 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 .no-scrollbar { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile, .tile-inner, .t-max, .t-bomb, .glow-pulse { animation: none !important; transition: none !important; }
+  .tile, .tile-inner, .t-max, .t-bomb, .glow-pulse, .tile-merged::after, .tile-inner::after { animation: none !important; transition: none !important; }
+  .tile-merged::after { opacity: 0; }
 }
-[data-motion="reduced"] .tile, [data-motion="reduced"] .tile-inner, [data-motion="reduced"] .t-max { animation: none !important; transition-duration: 0ms !important; }
+[data-motion="reduced"] .tile, [data-motion="reduced"] .tile-inner, [data-motion="reduced"] .t-max, [data-motion="reduced"] .tile-merged::after { animation: none !important; transition-duration: 0ms !important; }
+[data-motion="reduced"] .tile-merged::after { opacity: 0; }

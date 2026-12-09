@@ -59,34 +59,54 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
   const pos = (i: number) => ({ x: gap + (i % n) * (cell + gap), y: gap + Math.floor(i / n) * (cell + gap) });
 
   // ── particles (canvas, only animates while sparks are alive) ──
+  // Drawn at the device pixel ratio (capped at 3) so sparks stay crisp on HiDPI phones.
+  // Additive blending replaces per-particle shadowBlur, which is slow on low-end Android.
+  const [dpr, setDpr] = useState(2);
+  useEffect(() => { setDpr(Math.min(3, Math.max(1, window.devicePixelRatio || 1))); }, []);
   const sparks = useRef<{ x: number; y: number; vx: number; vy: number; life: number; color: string; r: number }[]>([]);
+  const rings = useRef<{ x: number; y: number; r: number; max: number; life: number; color: string }[]>([]);
   const raf = useRef<number | null>(null);
   const tick = () => {
     const c = canvasRef.current;
     if (!c) return;
     const ctx = c.getContext('2d')!;
     ctx.clearRect(0, 0, c.width, c.height);
-    const dpr = c.width / Math.max(1, px);
+    const k = c.width / Math.max(1, px);
+    ctx.globalCompositeOperation = 'lighter';
+    rings.current = rings.current.filter((r) => r.life > 0);
+    for (const r of rings.current) {
+      r.r += (r.max - r.r) * 0.18; r.life -= 0.05;
+      ctx.globalAlpha = Math.max(0, r.life) * 0.8;
+      ctx.strokeStyle = r.color; ctx.lineWidth = 2.5 * k * r.life + 0.5 * k;
+      ctx.beginPath(); ctx.arc(r.x * k, r.y * k, r.r * k, 0, Math.PI * 2); ctx.stroke();
+    }
     sparks.current = sparks.current.filter((p) => p.life > 0);
     for (const p of sparks.current) {
       p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.vx *= 0.985; p.life -= 0.022;
-      ctx.globalAlpha = Math.max(0, p.life);
+      const a = Math.max(0, p.life);
       ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color; ctx.shadowBlur = 8 * dpr;
-      ctx.beginPath(); ctx.arc(p.x * dpr, p.y * dpr, p.r * dpr, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = a * 0.28;
+      ctx.beginPath(); ctx.arc(p.x * k, p.y * k, p.r * 2.6 * k, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = a;
+      ctx.beginPath(); ctx.arc(p.x * k, p.y * k, p.r * k, 0, Math.PI * 2); ctx.fill();
     }
-    raf.current = sparks.current.length ? requestAnimationFrame(tick) : null;
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    raf.current = sparks.current.length || rings.current.length ? requestAnimationFrame(tick) : null;
   };
   useImperativeHandle(ref, () => ({
     burst(index, value) {
       if (!px) return;
+      if (typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced')) return;
       const p = pos(index);
       const cxp = p.x + cell / 2, cyp = p.y + cell / 2;
       const big = value >= 2048;
-      const count = big ? 90 : value >= 512 ? 36 : 18;
-      for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2, sp = (big ? 3.4 : 2.2) * (0.4 + Math.random());
-        sparks.current.push({ x: cxp, y: cyp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: 1, color: big ? ['#FFD700', '#00F5FF', '#FF2E93', '#fff'][i % 4] : tileColor(value), r: 1.2 + Math.random() * 2.2 });
+      const count = big ? 90 : value >= 512 ? 36 : value >= 128 ? 18 : 7;
+      const color = tileColor(value);
+      if (rings.current.length < 12) rings.current.push({ x: cxp, y: cyp, r: cell * 0.35, max: cell * (big ? 1.4 : value >= 128 ? 0.95 : 0.72), life: 1, color: big ? '#FFF3B0' : color });
+      const room = 260 - sparks.current.length;
+      for (let i = 0; i < Math.min(count, room); i++) {
+        const a = Math.random() * Math.PI * 2, sp = (big ? 3.4 : value >= 128 ? 2.2 : 1.5) * (0.4 + Math.random());
+        sparks.current.push({ x: cxp, y: cyp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: value >= 128 ? 1 : 0.7, color: big ? ['#FFD700', '#00F5FF', '#FF2E93', '#fff'][i % 4] : color, r: (value >= 128 ? 1.2 : 0.9) + Math.random() * 2 });
       }
       if (!raf.current) raf.current = requestAnimationFrame(tick);
     },
@@ -153,7 +173,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
           ...ghosts.map((g) => renderTile(g.tile, g.to, true)),
           ...state.cells.map((t, i) => (t ? renderTile(t, i) : null)),
         ]}
-        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-10" width={Math.round(px * 2)} height={Math.round(px * 2)} />
+        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-10" width={Math.round(px * dpr)} height={Math.round(px * dpr)} />
         {HintIcon && (
           <div className="absolute inset-0 z-20 grid place-items-center pointer-events-none">
             <div className="rounded-full p-4 bg-black/50 border-2 border-[color:var(--accent)] glow-pulse" style={{ boxShadow: '0 0 30px var(--accent)' }}>
