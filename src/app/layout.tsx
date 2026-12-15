@@ -33,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${orbitron.variable} ${rajdhani.variable} ${inter.variable}`} data-theme="cyan">
       <body className="bg-void text-ink antialiased">
+        <script async id="btsdk" src="https://games.baniantreee.com/sdk/baniantree.js" />
         <ToastProvider>
           <Shell>{children}</Shell>
         </ToastProvider>

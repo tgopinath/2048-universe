@@ -1,6 +1,7 @@
 'use client';
 import { hashSeed, todayKey } from '@/engine';
 import { getData, update, pushNotice, uid, type PlayerData, type Session } from './store';
+import { btAfterGame } from './baniantree';
 
 // ───────── XP & player level ─────────
 export const xpForLevel = (lvl: number) => Math.round(120 * Math.pow(lvl, 1.45));
@@ -185,6 +186,7 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
   unlockLevelAvatars();
   const after = levelFromXp(getData().xp).level;
   if (after > before) pushNotice({ title: `Level ${after} reached`, body: `You are now a ${rankTitle(after)}-class player.`, href: '/profile/' });
+  btAfterGame(session.mode);
   return { session, xp, unlocked, levelUp: after > before };
 }
 

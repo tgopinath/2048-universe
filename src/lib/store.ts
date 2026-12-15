@@ -112,6 +112,9 @@ function load(): PlayerData {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let afterPersist: (() => void) | null = null;
+/** Optional hook run after each local save (used by the Baniantree cloud sync). */
+export function setAfterPersist(fn: (() => void) | null) { afterPersist = fn; }
 function persist() {
   if (typeof window === 'undefined' || !data) return;
   if (saveTimer) clearTimeout(saveTimer);
@@ -120,6 +123,7 @@ function persist() {
       // quota: trim oldest move logs and retry once
       if (data) { data.sessions = data.sessions.slice(0, 150); try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* give up */ } }
     }
+    try { afterPersist?.(); } catch { /* optional */ }
   }, 60);
 }
 

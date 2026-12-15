@@ -1,5 +1,5 @@
 // Offline-first cache for the static build. Navigations fall back to the cached shell.
-const CACHE = 'u2048-v1';
+const CACHE = 'u2048-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/play/', '/game/', '/campaign/', '/manifest.webmanifest', '/icon.svg'])).then(() => self.skipWaiting()));
 });

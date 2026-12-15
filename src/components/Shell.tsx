@@ -10,6 +10,7 @@ import { usePlayer, update } from '@/lib/store';
 import { levelFromXp, checkLogin, LOGIN_REWARDS, rankTitle } from '@/lib/progression';
 import { isNative } from '@/lib/platform';
 import { sfx } from '@/lib/sound';
+import { initBaniantree } from '@/lib/baniantree';
 
 const SIDE = [
   { href: '/', label: 'Home', icon: Home },
@@ -45,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const full = FULLSCREEN.some((f) => norm.startsWith(f));
   const isActive = (href: string, also: string[] = []) => (href === '/' ? norm === '/' : norm.startsWith(href) || also.some((a) => norm.startsWith(a)));
 
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => { setMounted(true); initBaniantree(); }, []);
   // theme + motion prefs
   useEffect(() => {
     document.documentElement.dataset.theme = p.profile.theme;
