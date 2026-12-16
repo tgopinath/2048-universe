@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Lock, Pencil, Globe, EyeOff, Copy, Trophy, Layers, Percent, Flame, Medal, Users, Gamepad2, BarChart3, Settings, Share2 } from 'lucide-react';
+import { AccountCard } from '@/components/AccountCard';
 import { Avatar, Button, Card, Chip, Modal, Progress, SectionTitle, Stat, cx, flag, fmt, timeAgo, useToast } from '@/components/ui';
 import { usePlayer, update } from '@/lib/store';
 import { COSMETICS, levelFromXp, rankTitle, ACHIEVEMENTS, type Cosmetic } from '@/lib/progression';
@@ -57,6 +58,7 @@ export default function Profile() {
           <div className="flex gap-2"><Button variant="ghost" icon={Pencil} onClick={() => setEdit(true)}>Edit</Button><Button icon={Share2} onClick={shareProfile}>Share</Button></div>
         </div>
       </section>
+      <section><SectionTitle kicker="Account">Save your progress</SectionTitle><AccountCard /></section>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         <Stat label="High score" value={fmt(t.bestScore)} icon={Trophy} color="#FFD700" />

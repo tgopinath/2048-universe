@@ -1,0 +1,114 @@
+{
+  "project_info": {
+    "project_number": "649205795156",
+    "firebase_url": "https://gopinath-apps-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "gopinath-apps",
+    "storage_bucket": "gopinath-apps.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:649205795156:android:8a665ccbed7870a38ae0c1",
+        "android_client_info": {
+          "package_name": "com.gopinath.onefinger"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "649205795156-up7svm7qan80v0ddbi079205287oj6dc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAfrGfFkxHDVujwM65Y-2nrcQo1tuhAf4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "649205795156-j38f73irmbi8lvn12coj862udbgrc7pp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:649205795156:android:dd8fbc917f0393b18ae0c1",
+        "android_client_info": {
+          "package_name": "com.gopinath.onefinger.debug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "649205795156-g508u543f0sin74k92au9nbdmrfgrf81.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gopinath.onefinger.debug",
+            "certificate_hash": "27905b654edd6272c1c541c64bac637a7f1cf598"
+          }
+        },
+        {
+          "client_id": "649205795156-up7svm7qan80v0ddbi079205287oj6dc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAfrGfFkxHDVujwM65Y-2nrcQo1tuhAf4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "649205795156-j38f73irmbi8lvn12coj862udbgrc7pp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:649205795156:android:ba271f682f7039098ae0c1",
+        "android_client_info": {
+          "package_name": "com.gopinath.universe2048"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "649205795156-uu29li0fafe4sr7h4bncicuo24e2itbj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gopinath.universe2048",
+            "certificate_hash": "27905b654edd6272c1c541c64bac637a7f1cf598"
+          }
+        },
+        {
+          "client_id": "649205795156-up7svm7qan80v0ddbi079205287oj6dc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAfrGfFkxHDVujwM65Y-2nrcQo1tuhAf4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "649205795156-j38f73irmbi8lvn12coj862udbgrc7pp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

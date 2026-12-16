@@ -64,9 +64,9 @@ export default function Campaign() {
                     return (
                       <div key={l} ref={isCur ? currentRef : undefined} className="absolute" style={{ left: `${(x / W) * 100}%`, top: y, transform: 'translate(-50%,-50%)' }}>
                         <button onClick={() => ok && setOpen(l)} disabled={!ok} aria-label={`Level ${l}${boss ? ' boss' : ''}${ok ? '' : ' locked'}`}
-                          className={cx('relative grid place-items-center rounded-2xl font-hud font-bold transition active:scale-95', ok ? 'text-white' : 'text-mute')}
+                          className={cx('lvl-node relative grid place-items-center rounded-2xl font-hud font-bold transition active:scale-95', ok ? 'text-white' : 'text-mute', !ok ? 'lvl-locked' : st ? 'lvl-done' : 'lvl-open', isCur && 'lvl-cur')}
                           style={{
-                            width: size, height: size,
+                            width: size, height: size, ['--hue' as string]: w.hue,
                             background: st ? `linear-gradient(145deg, ${w.hue}, #9D4EDD)` : ok ? '#141432' : '#0c0c20',
                             border: `2px solid ${ok ? w.hue : '#23234a'}`,
                             boxShadow: isCur ? `0 0 0 4px color-mix(in srgb, ${w.hue} 25%, transparent), 0 0 26px ${w.hue}` : st ? `0 0 16px -2px ${w.hue}` : 'none',

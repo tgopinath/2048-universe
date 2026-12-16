@@ -285,3 +285,16 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 .hud-card.hud-corner::before, .hud-card.hud-corner::after { border-color: var(--tone); }
 :root[data-mode="light"] .hud-card { background: color-mix(in srgb, var(--tone) 11%, #ffffff); border-color: color-mix(in srgb, var(--tone) 30%, #ffffff); }
 :root[data-mode="light"] .hud-card .hud-label { color: color-mix(in srgb, var(--tone) 75%, #14143a); }
+
+/* level map nodes in day mode: light faces, hue-coloured numbers, no blurred glow */
+:root[data-mode="light"] .lvl-node { box-shadow: none !important; }
+:root[data-mode="light"] .lvl-open { background: #ffffff !important; color: color-mix(in srgb, var(--hue) 80%, #14143a) !important; }
+:root[data-mode="light"] .lvl-locked { background: #ecebf5 !important; border-color: #d9d7ea !important; color: #9a98b5 !important; }
+:root[data-mode="light"] .lvl-done { box-shadow: 0 3px 0 color-mix(in srgb, var(--hue) 45%, #4b2a8a) !important; }
+:root[data-mode="light"] .lvl-cur { box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 30%, #ffffff) !important; }
+:root[data-mode="light"] .lvl-node .text-white\/20 { color: #cfcde3; }
+
+.switch { background: rgba(255, 255, 255, 0.12); }
+.switch.on { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+:root[data-mode="light"] .switch { background: #d9d7ea; }
+:root[data-mode="light"] .switch.on { background: color-mix(in srgb, var(--accent) 80%, #0a6f80); box-shadow: none; }

@@ -6,5 +6,7 @@ const config: CapacitorConfig = {
   backgroundColor: '#050510',
   android: { backgroundColor: '#050510' },
   ios: { backgroundColor: '#050510', contentInset: 'never' },
+  // Google sign-in: native account picker; the token is passed to the Firebase web SDK
+  plugins: { FirebaseAuthentication: { skipNativeAuth: true, providers: ['google.com'] } },
 };
 export default config;

@@ -48,12 +48,12 @@ export function btAfterGame(mode?: string) {
 
 // ---- cloud save: compact progress snapshot, merged by max on load ----
 const NUM_TOTALS = ['games', 'wins', 'losses', 'playSec', 'merges', 'bestScore', 'bestTile', 'bestStreak'] as const;
-interface Snap {
+export interface Snap {
   v: 1; xp: number; stars: string;
   totals: Partial<Record<(typeof NUM_TOTALS)[number], number>>;
   best: Record<string, number>; ach: string[]; inv: string[];
 }
-function snapshot(): Snap {
+export function snapshot(): Snap {
   const d = getData();
   let stars = '';
   for (let l = 1; l <= 100; l++) stars += String(Math.min(9, d.levels[l]?.stars ?? 0));
@@ -77,7 +77,16 @@ async function cloudLoad() {
   try {
     const b = sdk();
     if (!b || !(await b.ready()).embedded) return;
-    const s = (await b.load()) as Partial<Snap> | null;
+    mergeSnapshot((await b.load()) as Partial<Snap> | null);
+    cloudReady = true;
+    setAfterPersist(cloudSave);
+    cloudSave();
+    btAfterGame();
+  } catch { /* optional */ }
+}
+
+/** Fold a cloud snapshot into this device's progress, keeping the higher of each value. */
+export function mergeSnapshot(s: Partial<Snap> | null | undefined) {
     if (s && s.v === 1) {
       update((d) => {
         if (num(s.xp)) d.xp = Math.max(d.xp, s.xp);
@@ -94,11 +103,11 @@ async function cloudLoad() {
         if (Array.isArray(s.inv)) for (const id of s.inv) if (typeof id === 'string' && !d.inventory.includes(id)) d.inventory.push(id);
       });
     }
-    cloudReady = true;
-    setAfterPersist(cloudSave);
-    cloudSave();
-    btAfterGame();
-  } catch { /* optional */ }
+}
+
+/** True when the game runs inside games.baniantreee.com (that site handles the account). */
+export async function isEmbedded() {
+  try { const b = sdk(); return !!b && (await b.ready()).embedded; } catch { return false; }
 }
 
 let started = false;

@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Volume2, Music, VolumeX, Vibrate, Accessibility, Download, Trash2, Info, LogOut, Smartphone, Sun } from 'lucide-react';
-import { Button, Card, Modal, SectionTitle, useToast } from '@/components/ui';
+import { Button, Card, Modal, SectionTitle, cx, useToast } from '@/components/ui';
 import { usePlayer, update, resetAll, exportData } from '@/lib/store';
 import { refreshMusicVolume, sfx } from '@/lib/sound';
 import { haptic, platform } from '@/lib/platform';
 import { backendEnabled, sb } from '@/lib/backend';
 import { useUser } from '@/components/Auth';
+import { AccountCard } from '@/components/AccountCard';
 
 export default function SettingsPage() {
   const p = usePlayer();
@@ -20,6 +21,10 @@ export default function SettingsPage() {
   return (
     <div className="max-w-2xl grid gap-6">
       <h1 className="font-display font-black text-2xl tracking-wider">SETTINGS</h1>
+      <section>
+        <SectionTitle kicker="Account">Sign in</SectionTitle>
+        <AccountCard />
+      </section>
       <section>
         <SectionTitle kicker="Audio">Sound</SectionTitle>
         <Card className="p-4 grid gap-5">
@@ -74,8 +79,8 @@ function Toggle({ icon: Icon, label, hint, checked, onChange }: { icon: typeof V
   return (
     <label className="flex items-center justify-between gap-3 cursor-pointer min-h-11">
       <span className="flex items-start gap-2"><Icon className="w-4 h-4 mt-0.5 text-[color:var(--accent)]" /><span><span className="text-sm font-semibold block">{label}</span>{hint && <span className="text-xs text-mute">{hint}</span>}</span></span>
-      <button role="switch" aria-checked={checked} onClick={(e) => { e.preventDefault(); onChange(!checked); }} className="relative w-12 h-7 rounded-full transition shrink-0" style={{ background: checked ? 'var(--accent)' : 'rgba(255,255,255,.12)', boxShadow: checked ? '0 0 12px var(--accent)' : 'none' }}>
-        <span className="absolute top-1 w-5 h-5 rounded-full bg-white transition-all" style={{ left: checked ? 26 : 4 }} />
+      <button role="switch" aria-checked={checked} onClick={(e) => { e.preventDefault(); onChange(!checked); }} className={cx('switch relative w-12 h-7 rounded-full transition shrink-0', checked && 'on')}>
+        <span className="absolute top-1 w-5 h-5 rounded-full bg-[#ffffff] shadow-sm transition-all" style={{ left: checked ? 26 : 4 }} />
       </button>
     </label>
   );
