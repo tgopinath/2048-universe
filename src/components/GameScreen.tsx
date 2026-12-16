@@ -339,18 +339,18 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
 
       {/* HUD */}
       <div className="grid grid-cols-3 gap-2 mt-2">
-        <Hud label="Score" value={fmt(state.score)}>
+        <Hud label="Score" value={fmt(state.score)} tone="#00B8D9">
           <AnimatePresence>{gainPop && <motion.span key={gainPop.k} className="score-pop font-hud font-bold text-[color:var(--accent)] text-sm">+{gainPop.v}</motion.span>}</AnimatePresence>
         </Hud>
-        <Hud label="Best" value={fmt(best)} />
+        <Hud label="Best" value={fmt(best)} tone="#F5A400" icon={Trophy} />
         {remaining !== null ? (
-          <Hud label="Time" value={fmtSec(Math.ceil(remaining))} danger={remaining <= 10} icon={Timer} />
+          <Hud label="Time" value={fmtSec(Math.ceil(remaining))} tone="#B44DFF" danger={remaining <= 10} icon={Timer} />
         ) : movesLeft !== null ? (
-          <Hud label="Moves left" value={String(movesLeft)} danger={movesLeft <= 10} icon={Footprints} />
+          <Hud label="Moves left" tone="#B44DFF" value={String(movesLeft)} danger={movesLeft <= 10} icon={Footprints} />
         ) : cfg.mode === 'survival' ? (
-          <Hud label="Survived" value={`${state.moves}`} icon={Zap} />
+          <Hud label="Survived" tone="#B44DFF" value={`${state.moves}`} icon={Zap} />
         ) : (
-          <Hud label="Time" value={fmtSec(elapsed)} icon={Timer} />
+          <Hud label="Time" value={fmtSec(elapsed)} tone="#B44DFF" icon={Timer} />
         )}
       </div>
 
@@ -403,7 +403,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
       <div className="grid grid-cols-3 gap-2 mt-3">
         <PowerBtn icon={Undo2} label="Undo" count={undoLeft} onClick={undo} disabled={!undoLeft || !history.length || phase !== 'playing'} />
         <PowerBtn icon={Lightbulb} label="Hint" count={hintLeft} onClick={showHint} disabled={!hintLeft || phase !== 'playing'} />
-        <PowerBtn icon={RotateCcw} label="Restart" onClick={restart} />
+        <PowerBtn icon={RotateCcw} label="Restart" onClick={restart} filled />
       </div>
       <p className="text-center text-[11px] text-mute mt-3 hidden sm:block font-hud tracking-wider">ARROWS / WASD to move · U undo · H hint · P pause</p>
 
@@ -524,10 +524,10 @@ function modeSubtitle(cfg: GameConfig) {
   return `${cfg.rules.size}×${cfg.rules.size} grid`;
 }
 
-function Hud({ label, value, children, danger, icon: Icon }: { label: string; value: string; children?: React.ReactNode; danger?: boolean; icon?: typeof Timer }) {
+function Hud({ label, value, children, danger, icon: Icon, tone }: { label: string; value: string; children?: React.ReactNode; danger?: boolean; icon?: typeof Timer; tone?: string }) {
   return (
-    <div className={cx('relative glass rounded-2xl px-3 py-2 text-center hud-corner', danger && 'border-pink/60')}>
-      <div className="text-[10px] uppercase tracking-[0.22em] text-mute font-hud font-bold flex items-center justify-center gap-1">{Icon && <Icon className="w-3 h-3" />}{label}</div>
+    <div className={cx('hud-card relative glass rounded-2xl px-3 py-2 text-center hud-corner', danger && 'border-pink/60')} style={tone ? ({ '--tone': tone } as React.CSSProperties) : undefined}>
+      <div className="hud-label text-[10px] uppercase tracking-[0.22em] text-mute font-hud font-bold flex items-center justify-center gap-1">{Icon && <Icon className="w-3 h-3" />}{label}</div>
       <div className={cx('font-hud font-bold text-xl sm:text-2xl tabular-nums leading-tight', danger && 'text-pink')}>{value}</div>
       {children}
     </div>
@@ -566,10 +566,10 @@ function RuleBadges({ cfg }: { cfg: GameConfig }) {
   return <div className="hidden sm:flex gap-1">{b.slice(0, 3).map((x) => <Chip key={x} color="#C77DFF">{x}</Chip>)}</div>;
 }
 
-function PowerBtn({ icon: Icon, label, count, onClick, disabled }: { icon: typeof Undo2; label: string; count?: number; onClick: () => void; disabled?: boolean }) {
+function PowerBtn({ icon: Icon, label, count, onClick, disabled, filled }: { icon: typeof Undo2; label: string; count?: number; onClick: () => void; disabled?: boolean; filled?: boolean }) {
   return (
-    <button onClick={onClick} disabled={disabled} className="relative h-14 glass rounded-2xl flex items-center justify-center gap-2 font-hud font-bold tracking-wider uppercase text-sm transition active:scale-95 disabled:opacity-35 hover:border-[color:var(--accent)]/50">
-      <Icon className="w-5 h-5 text-[color:var(--accent)]" />{label}
+    <button onClick={onClick} disabled={disabled} className={cx('relative h-14 rounded-2xl flex items-center justify-center gap-2 font-hud font-bold tracking-wider uppercase text-sm transition active:scale-95 disabled:opacity-35', filled ? 'btn-neon btn-3d' : 'glass hover:border-[color:var(--accent)]/50')}>
+      <Icon className={cx('w-5 h-5', !filled && 'text-[color:var(--accent)]')} />{label}
       {count !== undefined && <span className="absolute top-1.5 right-2 text-[10px] text-mute">{count}</span>}
     </button>
   );

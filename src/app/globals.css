@@ -259,3 +259,29 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 :root[data-mode="light"] select { background-color: #fff !important; }
 /* overlays on a black scrim keep the dark palette in either theme */
 :root[data-mode="light"] .force-dark { --color-white: #fff; --color-ink: #fff; --color-sub: #c4c4e0; --color-mute: #8a8aa8; color: #fff; }
+
+/* ───────── day mode: flat ─────────
+   No glows or soft drop shadows; surfaces are separated by tone and a hairline border. */
+:root[data-mode="light"], :root[data-mode="light"] body, :root[data-mode="light"] .bg-universe { background: #f5f4fa; }
+:root[data-mode="light"] .bg-grid { background-image: none; }
+:root[data-mode="light"] .glass, :root[data-mode="light"] .glass-hi { background: #ffffff; border-color: #e5e3f0; box-shadow: none; }
+:root[data-mode="light"] .modal-panel { background: #ffffff; }
+:root[data-mode="light"] .hud-corner::before, :root[data-mode="light"] .hud-corner::after { display: none; }
+:root[data-mode="light"] .board { background: #e7e5f3; border: 1px solid #dcd9ec; box-shadow: none; }
+:root[data-mode="light"] .cell-slot { background: #f3f2f9; border: 0; box-shadow: none; }
+:root[data-mode="light"] .tile { box-shadow: none !important; text-shadow: none !important; }
+:root[data-mode="light"] .tile.t-2 { box-shadow: inset 0 0 0 1.5px #bfe9f2 !important; }
+:root[data-mode="light"] .tile:not(.t-sp) .tile-inner::before { background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 50%); box-shadow: none; }
+:root[data-mode="light"] .tile.t-2 .tile-inner::before { background: none; }
+:root[data-mode="light"] .btn-neon { box-shadow: none; }
+:root[data-mode="light"] .btn-3d { box-shadow: 0 3px 0 #dddaec; }
+:root[data-mode="light"] .btn-3d.btn-neon { box-shadow: 0 3px 0 color-mix(in srgb, var(--accent-2) 65%, #1a1040); }
+:root[data-mode="light"] .btn-3d:active { box-shadow: 0 0 0 transparent; }
+:root[data-mode="light"] .x2-badge { box-shadow: none; }
+
+/* score / best / clock cards each carry their own colour (--tone) */
+.hud-card { --tone: var(--accent); border-color: color-mix(in srgb, var(--tone) 35%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 16%, rgba(20, 20, 50, 0.8)), rgba(12, 12, 34, 0.8)); }
+.hud-card .hud-label { color: var(--tone); }
+.hud-card.hud-corner::before, .hud-card.hud-corner::after { border-color: var(--tone); }
+:root[data-mode="light"] .hud-card { background: color-mix(in srgb, var(--tone) 11%, #ffffff); border-color: color-mix(in srgb, var(--tone) 30%, #ffffff); }
+:root[data-mode="light"] .hud-card .hud-label { color: color-mix(in srgb, var(--tone) 75%, #14143a); }
