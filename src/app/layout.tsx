@@ -31,8 +31,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${orbitron.variable} ${rajdhani.variable} ${inter.variable}`} data-theme="cyan">
+    <html lang="en" className={`${orbitron.variable} ${rajdhani.variable} ${inter.variable}`} data-theme="cyan" suppressHydrationWarning>
       <body className="bg-void text-ink antialiased">
+        {/* apply the saved light/dark choice before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(JSON.parse(localStorage.getItem('u2048:v1')||'{}').settings?.light)document.documentElement.dataset.mode='light'}catch(e){}" }} />
         <script async id="btsdk" src="https://games.baniantreee.com/sdk/baniantree.js" />
         <ToastProvider>
           <Shell>{children}</Shell>

@@ -93,6 +93,11 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
   box-shadow: 0 0 22px -4px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .btn-neon:active { transform: scale(0.97); }
+/* raised 3D buttons: a darker ledge under the face that presses down on tap */
+.btn-3d { position: relative; transform: translateY(0); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), 0 8px 18px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.btn-3d.btn-neon { box-shadow: 0 4px 0 color-mix(in srgb, var(--accent-2) 55%, #000), 0 0 22px -4px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+.btn-3d:hover { transform: translateY(-1px); }
+.btn-3d:active, .btn-neon.btn-3d:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
 .scanlines::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
   background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
@@ -121,15 +126,16 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
   position: absolute; display: grid; place-items: center;
   border-radius: var(--radius-tile);
   font-family: var(--font-hud); font-weight: 700; line-height: 1;
-  transition: transform 110ms cubic-bezier(.2,.8,.2,1);
+  transition: transform var(--slide-ms, 150ms) cubic-bezier(.22,.75,.25,1);
   will-change: transform;
+  backface-visibility: hidden;
   contain: layout paint;
 }
 .tile-inner { width: 100%; height: 100%; display: grid; place-items: center; border-radius: inherit; position: relative; overflow: hidden; }
 .tile-inner > * { position: relative; z-index: 1; }
 .tile-inner > .x2-badge { position: absolute; }
-.tile-new .tile-inner { animation: tile-in 200ms cubic-bezier(.3,1.45,.55,1) 100ms both; }
-.tile-merged .tile-inner { animation: tile-pop 240ms ease-out 80ms both; }
+.tile-new .tile-inner { animation: tile-in 200ms cubic-bezier(.3,1.45,.55,1) 140ms both; }
+.tile-merged .tile-inner { animation: tile-pop 240ms ease-out 120ms both; }
 /* glossy face: soft top highlight, darker foot, crisp bevel (one static layer, no blur) */
 .tile:not(.t-sp) .tile-inner::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -144,7 +150,7 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
   box-shadow: inset 0 0 0 3px rgba(255,255,255,.9);
   background: radial-gradient(circle, rgba(255,255,255,.28), rgba(255,255,255,0) 70%);
-  opacity: 0; animation: merge-ring 380ms ease-out 90ms both;
+  opacity: 0; animation: merge-ring 380ms ease-out 130ms both;
 }
 @keyframes merge-ring { 0% { opacity: 1; } 100% { opacity: 0; } }
 .tile-gone { z-index: 0; }
@@ -214,3 +220,42 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 }
 [data-motion="reduced"] .tile, [data-motion="reduced"] .tile-inner, [data-motion="reduced"] .t-max, [data-motion="reduced"] .tile-merged::after { animation: none !important; transition-duration: 0ms !important; }
 [data-motion="reduced"] .tile-merged::after { opacity: 0; }
+
+/* ───────── light theme ─────────
+   Most surfaces use white-on-dark utilities (text-white, bg-white/5, border-white/10).
+   Re-pointing --color-white to ink flips them in one place; tiles keep their own colours. */
+:root[data-mode="light"] {
+  color-scheme: light;
+  --color-white: #14143a;
+  --color-ink: #14143a;
+  --color-sub: #4a4a72;
+  --color-mute: #7a7a9c;
+  --color-void: #f4f3ff;
+  --color-night: #ecebfb;
+  --color-deep: #e6e5f8;
+  --color-panel: #ffffff;
+  --color-line: #d8d7ef;
+}
+:root[data-mode="light"], :root[data-mode="light"] body { background: #f4f3ff; color: #14143a; }
+:root[data-mode="light"] .bg-universe {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(157, 78, 221, 0.16), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(0, 180, 220, 0.14), transparent 60%),
+    #f4f3ff;
+}
+:root[data-mode="light"] .bg-grid { background-image: linear-gradient(rgba(60, 60, 160, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(60, 60, 160, 0.07) 1px, transparent 1px); }
+:root[data-mode="light"] .glass { background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(246, 245, 255, 0.9)); border-color: rgba(70, 70, 160, 0.14); box-shadow: inset 0 1px 0 #fff, 0 10px 28px -14px rgba(40, 30, 120, 0.35); }
+:root[data-mode="light"] .neon-text { color: color-mix(in srgb, var(--accent) 70%, #14143a); text-shadow: none; }
+:root[data-mode="light"] .btn-neon { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+:root[data-mode="light"] .btn-3d { box-shadow: 0 4px 0 rgba(40, 30, 120, 0.18), 0 8px 16px -10px rgba(40, 30, 120, 0.4), inset 0 1px 0 #fff; }
+:root[data-mode="light"] .btn-3d.btn-neon { box-shadow: 0 4px 0 color-mix(in srgb, var(--accent-2) 70%, #000), 0 8px 18px -8px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+:root[data-mode="light"] .board { background: linear-gradient(145deg, #dcdaf5, #cfcdee); border-color: rgba(70, 70, 160, 0.25); box-shadow: 0 18px 40px -20px rgba(40, 30, 120, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.8); }
+:root[data-mode="light"] .cell-slot { background: rgba(255, 255, 255, 0.55); border-color: rgba(70, 70, 160, 0.1); box-shadow: inset 0 2px 4px rgba(40, 30, 120, 0.12); }
+:root[data-mode="light"] .t-2 { background: #ffffff; color: #0088a8; box-shadow: inset 0 0 0 1.5px rgba(0, 160, 200, 0.4); }
+:root[data-mode="light"] .t-8, :root[data-mode="light"] .t-16, :root[data-mode="light"] .t-32, :root[data-mode="light"] .t-64, :root[data-mode="light"] .t-128, :root[data-mode="light"] .t-256 { color: #fff; }
+:root[data-mode="light"] .bg-night\/80 { background: rgba(255, 255, 255, 0.85); }
+.modal-panel { background: linear-gradient(160deg, #16163a, #0b0b20); }
+:root[data-mode="light"] .modal-panel { background: linear-gradient(160deg, #ffffff, #f1f0fd); }
+:root[data-mode="light"] select { background-color: #fff !important; }
+/* overlays on a black scrim keep the dark palette in either theme */
+:root[data-mode="light"] .force-dark { --color-white: #fff; --color-ink: #fff; --color-sub: #c4c4e0; --color-mute: #8a8aa8; color: #fff; }

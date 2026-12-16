@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, type LucideIcon } from 'lucide-react';
+import { X, Sun, Moon, type LucideIcon } from 'lucide-react';
+import { usePlayer, update } from '@/lib/store';
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { sfx } from '@/lib/sound';
 
@@ -50,10 +51,16 @@ export function Button({ children, onClick, href, variant = 'neon', className, i
     outline: 'border border-[color:var(--accent)]/60 text-[color:var(--accent)] hover:bg-[color:var(--accent)]/10',
     danger: 'bg-pink/15 text-pink border border-pink/40 hover:bg-pink/25',
   }[variant];
-  const cls = cx('inline-flex items-center justify-center gap-2 rounded-xl font-semibold select-none transition active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap', sizes[size], v, className);
+  const cls = cx('btn-3d inline-flex items-center justify-center gap-2 rounded-xl font-semibold select-none transition disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap', sizes[size], v, className);
   const inner = <>{Icon && <Icon className="w-[1.15em] h-[1.15em]" strokeWidth={2.2} />}{children}</>;
   if (href) return <Link href={href} className={cls} onClick={() => { sfx.click(); onClick?.(); }} title={title}>{inner}</Link>;
   return <button type={type} className={cls} onClick={() => { sfx.click(); onClick?.(); }} disabled={disabled} title={title}>{inner}</button>;
+}
+
+/** Sun / moon switch between the dark and light themes. */
+export function ThemeToggle({ className }: { className?: string }) {
+  const light = !!usePlayer().settings.light;
+  return <IconButton icon={light ? Moon : Sun} label={light ? 'Switch to dark theme' : 'Switch to light theme'} onClick={() => { sfx.click(); update((d) => { d.settings.light = !light; }); }} className={className} />;
 }
 
 export function IconButton({ icon: Icon, label, onClick, href, active, className, badge }: { icon: LucideIcon; label: string; onClick?: () => void; href?: string; active?: boolean; className?: string; badge?: number }) {
@@ -140,8 +147,8 @@ export function Modal({ open, onClose, children, title, wide, dismissable = true
         <motion.div className="fixed inset-0 z-[80] grid place-items-end sm:place-items-center p-0 sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-black/70" onClick={dismissable ? onClose : undefined} />
           <motion.div role="dialog" aria-modal aria-label={title}
-            className={cx('relative w-full glass glass-hi rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
-            style={{ paddingBottom: 'calc(20px + var(--safe-bottom))', background: 'linear-gradient(160deg,#16163a,#0b0b20)' }}
+            className={cx('modal-panel relative w-full glass glass-hi rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
+            style={{ paddingBottom: 'calc(20px + var(--safe-bottom))' }}
             initial={{ y: 40, scale: 0.98 }} animate={{ y: 0, scale: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ type: 'spring', damping: 26, stiffness: 320 }}>
             {(title || (dismissable && onClose)) && (
               <div className="flex items-center justify-between mb-4 gap-3">

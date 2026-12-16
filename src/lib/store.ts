@@ -33,7 +33,7 @@ export interface PlayerData {
     id: string; name: string; country: string; avatar: number; frame: string; theme: string;
     tileSkin: string; boardSkin: string; isPublic: boolean; createdAt: number; onboarded: boolean;
   };
-  settings: { sfx: number; music: number; muted: boolean; haptics: boolean; reducedMotion: boolean };
+  settings: { sfx: number; music: number; muted: boolean; haptics: boolean; reducedMotion: boolean; light?: boolean };
   xp: number;
   sessions: Session[];
   totals: {

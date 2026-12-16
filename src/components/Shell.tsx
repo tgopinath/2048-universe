@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check,
 } from 'lucide-react';
-import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, cx, timeAgo } from './ui';
+import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, ThemeToggle, cx, timeAgo } from './ui';
 import { usePlayer, update } from '@/lib/store';
 import { levelFromXp, checkLogin, LOGIN_REWARDS, rankTitle } from '@/lib/progression';
 import { isNative } from '@/lib/platform';
@@ -51,7 +51,10 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = p.profile.theme;
     document.documentElement.dataset.motion = p.settings.reducedMotion ? 'reduced' : 'full';
-  }, [p.profile.theme, p.settings.reducedMotion]);
+    document.documentElement.dataset.mode = p.settings.light ? 'light' : 'dark';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', p.settings.light ? '#f4f3ff' : '#050510');
+    if (isNative()) import('@capacitor/status-bar').then(({ StatusBar, Style }) => { StatusBar.setStyle({ style: p.settings.light ? Style.Light : Style.Dark }).catch(() => {}); StatusBar.setBackgroundColor?.({ color: p.settings.light ? '#f4f3ff' : '#050510' }).catch(() => {}); });
+  }, [p.profile.theme, p.settings.reducedMotion, p.settings.light]);
 
   // daily login reward (after onboarding)
   useEffect(() => {
@@ -130,6 +133,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <span className="text-[10px] font-hud font-bold neon-text tracking-wider">LVL {lvl.level}</span>
               <Progress value={lvl.pct} className="w-16 h-1 mt-1" />
             </div>
+            <ThemeToggle />
             <IconButton icon={Bell} label="Notifications" onClick={() => setNotices(true)} badge={mounted ? unread : 0} />
             <IconButton icon={Settings} label="Settings" href="/settings/" active={isActive('/settings/')} className="hidden sm:grid" />
           </div>

@@ -49,7 +49,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
     state.cells.forEach((c) => c && map.set(c.id, c));
     prevTiles.current = map;
     if (!last?.moved) return;
-    const t = setTimeout(() => setExpired(last), 130);
+    const t = setTimeout(() => setExpired(last), 170);
     return () => clearTimeout(t);
   }, [state, last]);
 
@@ -145,7 +145,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
     const cls = special ? `t-sp t-${t.k}` : t.v > 2048 ? 't-max' : `t-${t.v}`;
     return (
       <div key={t.id} className={cx('tile', cls, gone && 'tile-gone', !gone && mergedSet.has(t.id) && 'tile-merged', !gone && spawnSet.has(t.id) && 'tile-new')}
-        style={{ width: cell, height: cell, transform: `translate(${p.x}px, ${p.y}px)`, fontSize: fontFor(t.v || 2), zIndex: gone ? 1 : 2 }}
+        style={{ width: cell, height: cell, transform: `translate3d(${p.x}px, ${p.y}px, 0)`, fontSize: fontFor(t.v || 2), zIndex: gone ? 1 : 2 }}
         aria-label={special ? t.k : String(t.v)}>
         <div className="tile-inner">
           {t.k === 'n' && <span>{t.v}</span>}

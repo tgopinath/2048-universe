@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Volume2, Music, VolumeX, Vibrate, Accessibility, Download, Trash2, Info, LogOut, Smartphone } from 'lucide-react';
+import { Volume2, Music, VolumeX, Vibrate, Accessibility, Download, Trash2, Info, LogOut, Smartphone, Sun } from 'lucide-react';
 import { Button, Card, Modal, SectionTitle, useToast } from '@/components/ui';
 import { usePlayer, update, resetAll, exportData } from '@/lib/store';
 import { refreshMusicVolume, sfx } from '@/lib/sound';
@@ -31,6 +31,7 @@ export default function SettingsPage() {
       <section>
         <SectionTitle kicker="Feel">Feedback & accessibility</SectionTitle>
         <Card className="p-4 grid gap-4">
+          <Toggle icon={Sun} label="Light theme" hint="Bright background instead of the dark neon look" checked={!!s.light} onChange={(v) => update((d) => { d.settings.light = v; })} />
           <Toggle icon={Vibrate} label="Haptic feedback" hint="Vibration on merges, on supported phones" checked={s.haptics} onChange={(v) => { update((d) => { d.settings.haptics = v; }); if (v) haptic('medium'); }} />
           <Toggle icon={Accessibility} label="Reduce motion" hint="Turns off sliding, glow pulses and particle effects" checked={s.reducedMotion} onChange={(v) => update((d) => { d.settings.reducedMotion = v; })} />
         </Card>

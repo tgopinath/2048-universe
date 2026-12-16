@@ -1,7 +1,7 @@
 import { Grid3x3, Infinity as Inf, Timer, Map, Swords, Users, ShieldAlert, CalendarDays, Crown, Ghost, Bot, Puzzle, GraduationCap, type LucideIcon } from 'lucide-react';
 import {
   classicConfig, sizeConfig, timeAttackConfig, survivalConfig, dailyConfig, levelConfig, randomSeed, decodeBoard, decodeMoves,
-  AI_LEVELS, DEFAULT_RULES, type AiLevel, type GameConfig,
+  AI_LEVELS, DEFAULT_RULES, TIME_OPTIONS, SIZE_OPTIONS, fmtSec, type AiLevel, type GameConfig,
 } from '@/engine';
 import type { Opponent } from '@/components/GameScreen';
 import { getData } from './store';
@@ -34,8 +34,17 @@ export interface Built { config: GameConfig; opponent?: Opponent; backHref: stri
 export function buildGame(q: URLSearchParams): Built {
   const m = q.get('m') ?? 'classic';
   switch (m) {
-    case 'time': return { config: timeAttackConfig(randomSeed(), Number(q.get('t') ?? 60)), backHref: '/play/time/' };
-    case 'size': return { config: sizeConfig(randomSeed(), Number(q.get('n') ?? 5)), backHref: '/play/sizes/' };
+    case 'time': {
+      const t = Number(q.get('t') ?? 60);
+      const i = TIME_OPTIONS.findIndex((o) => o.sec === t);
+      const nx = i >= 0 ? TIME_OPTIONS[i + 1] : undefined;
+      return { config: timeAttackConfig(randomSeed(), t), backHref: '/play/time/', next: nx ? `/game/?m=time&t=${nx.sec}` : '/game/?m=survival', nextLabel: nx ? `Next: ${nx.target} in ${fmtSec(nx.sec)}` : 'Next: Survival' };
+    }
+    case 'size': {
+      const n = Number(q.get('n') ?? 5);
+      const nx = SIZE_OPTIONS.find((o) => o.n === n + 1);
+      return { config: sizeConfig(randomSeed(), n), backHref: '/play/sizes/', next: nx ? `/game/?m=size&n=${nx.n}` : '/game/?m=survival', nextLabel: nx ? `Next: ${nx.n}×${nx.n} board` : 'Next: Survival' };
+    }
     case 'survival': return { config: survivalConfig(randomSeed()), backHref: '/play/' };
     case 'daily': return { config: dailyConfig(), backHref: '/' };
     case 'level': {
@@ -75,6 +84,6 @@ export function buildGame(q: URLSearchParams): Built {
         backHref: '/editor/',
       };
     }
-    default: return { config: classicConfig(randomSeed()), backHref: '/play/' };
+    default: return { config: classicConfig(randomSeed()), backHref: '/play/', next: '/game/?m=size&n=5', nextLabel: 'Next: 5×5 board' };
   }
 }
