@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>649205795156-k4ogph0d3vv3cq5t20qh7cr8aolan67n.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.649205795156-k4ogph0d3vv3cq5t20qh7cr8aolan67n</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>649205795156-g508u543f0sin74k92au9nbdmrfgrf81.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyCaqS2RohfNwURGdaaaI3Ooue0oql1iF6M</string>
+	<key>GCM_SENDER_ID</key>
+	<string>649205795156</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.gopinath.universe2048</string>
+	<key>PROJECT_ID</key>
+	<string>gopinath-apps</string>
+	<key>STORAGE_BUCKET</key>
+	<string>gopinath-apps.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:649205795156:ios:eba0407c3c1720568ae0c1</string>
+	<key>DATABASE_URL</key>
+	<string>https://gopinath-apps-default-rtdb.asia-southeast1.firebasedatabase.app</string>
+</dict>
+</plist>
