@@ -21,6 +21,11 @@ export async function haptic(strength: Strength = 'light') {
 /** Share text + URL: native share sheet when available, else WhatsApp / clipboard. */
 export async function share(text: string, url: string): Promise<'shared' | 'copied' | 'failed'> {
   try {
+    if (isNative()) {
+      const { Share } = await import('@capacitor/share');
+      await Share.share({ title: '2048 Universe', text, url, dialogTitle: 'Share your score' });
+      return 'shared';
+    }
     if (typeof navigator !== 'undefined' && navigator.share) {
       await navigator.share({ title: '2048 Universe', text, url });
       return 'shared';

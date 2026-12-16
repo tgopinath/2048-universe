@@ -14,7 +14,7 @@ import {
 import { Board, type BoardHandle } from './Board';
 import { Button, Chip, Modal, ThemeToggle, cx, fmt, useToast, fmtDuration } from './ui';
 import { sfx, setMusic } from '@/lib/sound';
-import { haptic, share, whatsappUrl, publicOrigin } from '@/lib/platform';
+import { haptic, share, publicOrigin } from '@/lib/platform';
 import { recordSession, bestSession, modeKey, type Achievement } from '@/lib/progression';
 import { usePlayer, update, getData, type Session } from '@/lib/store';
 import { submitGame, backendEnabled } from '@/lib/backend';
@@ -314,11 +314,10 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     });
     return `${publicOrigin()}/challenge/?c=${payload}`;
   };
-  const shareResult = async (wa = false) => {
+  const shareResult = async () => {
     const text = `I scored ${fmt(result?.session.score ?? state.score)} and reached ${result?.session.maxTile ?? state.maxTile} in 2048 Universe (${cfg.title}). Beat me on the same board:`;
     const url = challengeLink();
     update((p) => { p.challengesSent++; });
-    if (wa) { window.open(whatsappUrl(text, url), '_blank'); return; }
     const r = await share(text, url);
     if (r === 'copied') toast({ title: 'Challenge link copied', tone: 'green' });
   };
@@ -466,12 +465,12 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
               )}
             </div>
             <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-              <MiniStat k="Best tile" v={String(result.session.maxTile)} />
-              <MiniStat k="Moves" v={String(state.moves)} />
-              <MiniStat k="Time" v={fmtDuration(result.session.durationSec)} />
+              <MiniStat k="Best tile" v={String(result.session.maxTile)} tone="#F5A400" />
+              <MiniStat k="Moves" v={String(state.moves)} tone="#00B8D9" />
+              <MiniStat k="Time" v={fmtDuration(result.session.durationSec)} tone="#B44DFF" />
             </div>
-            <div className="mt-3 flex items-center justify-between glass rounded-xl px-3 py-2 text-sm">
-              <span className="text-sub">XP earned</span><b className="neon-text font-hud text-lg">+{result.xp}</b>
+            <div className="hud-card mt-3 flex items-center justify-between glass rounded-xl px-3 py-2 text-sm" style={{ '--tone': '#22B84A' } as React.CSSProperties}>
+              <span className="hud-label font-semibold">XP earned</span><b className="hud-label font-hud text-lg">+{result.xp}</b>
             </div>
             {result.levelUp && <div className="mt-2 text-center text-sm text-gold font-display tracking-wider">LEVEL UP!</div>}
             {result.unlocked.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5 justify-center">{result.unlocked.map((a) => <Chip key={a.id} color="#FFD700">{a.name}</Chip>)}</div>}
@@ -498,11 +497,8 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
                 )}
               </AnimatePresence>
               <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                <div className="flex items-start gap-2 text-xs text-sub"><Swords className="w-4 h-4 shrink-0 text-[color:var(--accent)] mt-px" /><span><b className="text-white">Challenge a friend:</b> send them this exact board. They play the same tiles and try to beat your {fmt(result.session.score)}.</span></div>
-                <div className="grid grid-cols-2 gap-2 mt-2.5">
-                  <Button icon={Swords} variant="ghost" onClick={() => shareResult(false)}>Challenge</Button>
-                  <Button icon={Share2} variant="ghost" onClick={() => shareResult(true)}>WhatsApp</Button>
-                </div>
+                <div className="flex items-start gap-2 text-xs text-sub"><Swords className="w-4 h-4 shrink-0 text-[color:var(--accent)] mt-px" /><span><b className="text-white">Challenge a friend:</b> share a link to this exact board. They play the same tiles and try to beat your {fmt(result.session.score)}.</span></div>
+                <Button icon={Share2} className="w-full mt-2.5" onClick={() => shareResult()}>Share</Button>
               </div>
               <Button icon={Film} variant="ghost" size="sm" className="justify-self-center" href={`/replay/?id=${result.session.id}`}>Watch replay</Button>
             </div>
@@ -593,8 +589,8 @@ function Confetti() {
   );
 }
 
-function MiniStat({ k, v }: { k: string; v: string }) {
-  return <div className="glass rounded-xl py-2"><div className="text-[10px] uppercase tracking-[0.2em] text-mute font-hud font-bold">{k}</div><div className="font-hud font-bold text-lg">{v}</div></div>;
+function MiniStat({ k, v, tone }: { k: string; v: string; tone?: string }) {
+  return <div className="hud-card glass rounded-xl py-2" style={tone ? ({ '--tone': tone } as React.CSSProperties) : undefined}><div className="hud-label text-[10px] uppercase tracking-[0.2em] text-mute font-hud font-bold">{k}</div><div className="font-hud font-bold text-lg">{v}</div></div>;
 }
 
 /** Ghost run (your own best) for a mode key, if one exists. */
