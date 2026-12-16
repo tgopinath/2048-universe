@@ -1,6 +1,6 @@
-import { Infinity as Inf, Timer, Map, Swords, Users, ShieldAlert, CalendarDays, Crown, Ghost, Bot, Puzzle, GraduationCap, type LucideIcon } from 'lucide-react';
+import { Grid3x3, Infinity as Inf, Timer, Map, Swords, Users, ShieldAlert, CalendarDays, Crown, Ghost, Bot, Puzzle, GraduationCap, type LucideIcon } from 'lucide-react';
 import {
-  classicConfig, timeAttackConfig, survivalConfig, dailyConfig, levelConfig, randomSeed, decodeBoard, decodeMoves,
+  classicConfig, sizeConfig, timeAttackConfig, survivalConfig, dailyConfig, levelConfig, randomSeed, decodeBoard, decodeMoves,
   AI_LEVELS, DEFAULT_RULES, type AiLevel, type GameConfig,
 } from '@/engine';
 import type { Opponent } from '@/components/GameScreen';
@@ -22,6 +22,7 @@ export const MODES: ModeCard[] = [
 
 export const EXTRAS: ModeCard[] = [
   { id: 'ai', name: 'AI Rival', tag: '4 levels', desc: 'Race a machine on the same board.', icon: Bot, color: '#FF2E93', href: '/battle/#ai' },
+  { id: 'size', name: 'Board Sizes', tag: '3×3 – 8×8', desc: 'Classic on a tiny 3×3 up to a huge 8×8.', icon: Grid3x3, color: '#FFD700', href: '/play/sizes/' },
   { id: 'ghost', name: 'Ghost Run', tag: 'Your best', desc: 'Replay your best seed against your own ghost.', icon: Ghost, color: '#A5A5C7', href: '/game/?m=ghost' },
   { id: 'custom', name: 'Custom Boards', tag: 'Create & share', desc: 'Design a puzzle and send it to friends.', icon: Puzzle, color: '#39FF14', href: '/editor/' },
   { id: 'academy', name: 'Training Academy', tag: 'Learn', desc: 'Interactive lessons and a coached game.', icon: GraduationCap, color: '#00F5FF', href: '/academy/' },
@@ -34,6 +35,7 @@ export function buildGame(q: URLSearchParams): Built {
   const m = q.get('m') ?? 'classic';
   switch (m) {
     case 'time': return { config: timeAttackConfig(randomSeed(), Number(q.get('t') ?? 60)), backHref: '/play/time/' };
+    case 'size': return { config: sizeConfig(randomSeed(), Number(q.get('n') ?? 5)), backHref: '/play/sizes/' };
     case 'survival': return { config: survivalConfig(randomSeed()), backHref: '/play/' };
     case 'daily': return { config: dailyConfig(), backHref: '/' };
     case 'level': {

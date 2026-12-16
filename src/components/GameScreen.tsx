@@ -248,7 +248,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     if (started.current && !finished.current && movesRef.current.length > 3) {
       recordSession({ mode: cfg.mode, title: cfg.title, config: { ...cfg, seed }, moves: encodeMoves(movesRef.current), score: state.score, maxTile: state.maxTile, merges: state.merges, durationSec: Math.round(elapsedRef.current), result: 'quit', undos: usedUndo.current, hints: usedHints.current });
     }
-    const nextSeed = !opponent && (cfg.mode === 'classic' || cfg.mode === 'survival' || cfg.mode === 'time') ? (Math.random() * 2 ** 32) >>> 0 : cfg.seed;
+    const nextSeed = !opponent && (cfg.mode === 'classic' || cfg.mode === 'size' || cfg.mode === 'survival' || cfg.mode === 'time') ? (Math.random() * 2 ** 32) >>> 0 : cfg.seed;
     setSeed(nextSeed);
     setState(newGame(cfg.rules, nextSeed));
     setLast(null); setHistory([]); movesRef.current = []; setUndoLeft(cfg.ranked ? 0 : cfg.undo); setHintLeft(cfg.ranked ? 0 : cfg.hints);

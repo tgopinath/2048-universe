@@ -217,3 +217,20 @@ describe('modes', () => {
     expect(status({ ...cfg, moveLimit: 5 }, { ...s, moves: 5 }, 0)).toBe('lost');
   });
 });
+
+describe('board sizes', () => {
+  it('builds 3×3 to 8×8 boards that play and replay', async () => {
+    const { sizeConfig, SIZE_OPTIONS } = await import('../index');
+    for (const o of SIZE_OPTIONS) {
+      const cfg = sizeConfig(1234, o.n);
+      expect(cfg.rules.size).toBe(o.n);
+      const s0 = newGame(cfg.rules, cfg.seed);
+      expect(s0.cells.length).toBe(o.n * o.n);
+      expect(s0.cells.filter(Boolean).length).toBe(cfg.rules.startTiles);
+      let s = s0; const dirs: Dir[] = [];
+      for (let i = 0; i < 40 && !s.over; i++) { const d = (['left', 'up', 'right', 'down'] as Dir[])[i % 4]; const r = move(s, d, cfg.rules); if (r.moved) { s = r.state; dirs.push(d); } }
+      const rp = replay(cfg.rules, cfg.seed, dirs); expect(rp.valid).toBe(true); expect(rp.state.score).toBe(s.score);
+    }
+    expect(sizeConfig(1, 99).rules.size).toBe(4);
+  });
+});

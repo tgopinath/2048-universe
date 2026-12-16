@@ -3,7 +3,7 @@ import { DEFAULT_RULES } from './types';
 import { hashSeed } from './rng';
 
 export type ModeId =
-  | 'classic' | 'time' | 'level' | 'survival' | 'daily' | 'challenge' | 'ai' | 'battle' | 'tournament' | 'custom' | 'boss';
+  | 'classic' | 'size' | 'time' | 'level' | 'survival' | 'daily' | 'challenge' | 'ai' | 'battle' | 'tournament' | 'custom' | 'boss';
 
 export type Objective =
   | { type: 'tile'; target: number }
@@ -71,6 +71,24 @@ export function stars(cfg: GameConfig, s: GameState, elapsedSec: number): number
 
 export function classicConfig(seed: number): GameConfig {
   return { mode: 'classic', title: 'Classic', rules: { ...DEFAULT_RULES }, objective: { type: 'tile', target: 2048 }, seed, undo: 3, hints: 3, continueAfterWin: true };
+}
+
+/** Classic on other board sizes. Targets grow with the board; you can keep playing after them. */
+export const SIZE_OPTIONS = [
+  { n: 3, target: 256, note: 'Tiny and tense' },
+  { n: 4, target: 2048, note: 'The original' },
+  { n: 5, target: 4096, note: 'Room to plan' },
+  { n: 6, target: 8192, note: 'Long game' },
+  { n: 7, target: 16384, note: 'Marathon' },
+  { n: 8, target: 32768, note: 'Huge board' },
+];
+
+export function sizeConfig(seed: number, n: number): GameConfig {
+  const opt = SIZE_OPTIONS.find((o) => o.n === n) ?? SIZE_OPTIONS[1];
+  return {
+    mode: 'size', title: `Classic ${opt.n}×${opt.n}`, rules: { ...DEFAULT_RULES, size: opt.n, startTiles: opt.n >= 6 ? 3 : 2 },
+    objective: { type: 'tile', target: opt.target }, seed, undo: 3, hints: opt.n <= 5 ? 3 : 0, continueAfterWin: true,
+  };
 }
 
 export const TIME_OPTIONS = [

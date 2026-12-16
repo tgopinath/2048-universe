@@ -42,7 +42,7 @@ supabase/          migrations (schema + RLS + RPCs) and the submit-game edge fun
 ```
 
 ### What works offline (no backend)
-Classic · Time Attack (30s/1m/2m/5m) · Survival · Daily Challenge (same board worldwide, 3 attempts) · 100-level campaign in 10 worlds with 9 mechanics and boss boards · interactive tutorials · AI rivals (Rookie → Legend) · Ghost runs · Replays · Hints/Undo · Friend Challenge links (WhatsApp) · Custom board editor · Training Academy · XP, levels, 37 achievements, cosmetics, daily missions, login rewards, monthly season pass · Analytics, 2048 Wrapped, share cards, public stats links · sound, music, haptics.
+Classic · Board sizes 3×3 to 8×8 (`/play/sizes/`, unranked) · Time Attack (30s/1m/2m/5m) · Survival · Daily Challenge (same board worldwide, 3 attempts) · 100-level campaign in 10 worlds with 9 mechanics and boss boards · interactive tutorials · AI rivals (Rookie → Legend) · Ghost runs · Replays · Hints/Undo · Friend Challenge links (WhatsApp) · Custom board editor · Training Academy · XP, levels, 37 achievements, cosmetics, daily missions, login rewards, monthly season pass · Analytics, 2048 Wrapped, share cards, public stats links · sound, music, haptics.
 
 ### What needs the backend
 Accounts, global/country/friends/clan/mode leaderboards, quick match (1v1, 2v2), private rooms, spectating, friends & clans, tournaments, admin console. Without Supabase configured these screens say so plainly — there are no fake players or rankings.

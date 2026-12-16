@@ -192,6 +192,7 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
 
 export function modeKey(s: Pick<Session, 'mode' | 'config'>) {
   if (s.mode === 'time') return `time-${s.config.timeLimit}`;
+  if (s.mode === 'size') return `size-${s.config.rules.size}`;
   if (s.mode === 'level' || s.mode === 'boss') return 'level';
   return s.mode;
 }
