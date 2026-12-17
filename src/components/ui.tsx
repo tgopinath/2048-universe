@@ -25,11 +25,12 @@ export function LogoMark({ className = 'w-8 h-8' }: { className?: string }) {
       <defs>
         <linearGradient id={g} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#00F5FF" /><stop offset=".55" stopColor="#9D4EDD" /><stop offset="1" stopColor="#FF2E93" /></linearGradient>
       </defs>
-      <rect x="4" y="4" width="56" height="56" rx="14" fill="#09091A" stroke={`url(#${g})`} strokeWidth="3" />
-      <rect x="13" y="13" width="17" height="17" rx="4" fill="#00F5FF" />
-      <rect x="34" y="13" width="17" height="17" rx="4" fill="#9D4EDD" />
-      <rect x="13" y="34" width="17" height="17" rx="4" fill="#276BFF" />
-      <rect x="34" y="34" width="17" height="17" rx="4" fill="#FF2E93" />
+      <rect x="0" y="0" width="64" height="64" rx="15" fill="#0d0a2c" />
+      <rect x="1.75" y="1.75" width="60.5" height="60.5" rx="13.5" fill="none" stroke={`url(#${g})`} strokeWidth="3.5" />
+      <rect x="9" y="9" width="21.5" height="21.5" rx="5" fill="#3ee9f7" />
+      <rect x="33.5" y="9" width="21.5" height="21.5" rx="5" fill="#9D4EDD" />
+      <rect x="9" y="33.5" width="21.5" height="21.5" rx="5" fill="#3a78ff" />
+      <rect x="33.5" y="33.5" width="21.5" height="21.5" rx="5" fill="#f0378c" />
     </svg>
   );
 }
