@@ -9,7 +9,7 @@ import {
 import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, ThemeToggle, cx, timeAgo } from './ui';
 import { usePlayer, update } from '@/lib/store';
 import { levelFromXp, checkLogin, LOGIN_REWARDS, rankTitle } from '@/lib/progression';
-import { isNative } from '@/lib/platform';
+import { isNative, haptic } from '@/lib/platform';
 import { sfx } from '@/lib/sound';
 import { initBaniantree } from '@/lib/baniantree';
 import { initAccount } from '@/lib/account';
@@ -43,6 +43,8 @@ const PARENT: [string, string][] = [
   ['/tournaments/', '/battle/'], ['/friends/', '/battle/'],
   ['/stats/', '/profile/'], ['/achievements/', '/profile/'], ['/settings/', '/profile/'], ['/u/', '/rankings/'],
 ];
+/** One soft spring for every tab-bar motion, so the pill, widths and labels move together. */
+const TAB_SPRING = { type: 'spring', stiffness: 320, damping: 32, mass: 0.9 } as const;
 const parentOf = (path: string) => PARENT.find(([p]) => path.startsWith(p))?.[1] ?? '/';
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -150,7 +152,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="relative lg:pl-60 pb-[calc(104px+var(--safe-bottom))] lg:pb-10">
-        <div className="max-w-[1280px] mx-auto px-4 lg:px-8 pt-5">{children}</div>
+        <div key={norm} className="page-enter max-w-[1280px] mx-auto px-4 lg:px-8 pt-5">{children}</div>
       </main>
 
       {/* bottom tabs */}
@@ -164,13 +166,16 @@ export function Shell({ children }: { children: ReactNode }) {
           {TABS.map((t) => {
             const a = isActive(t.href, t.also);
             return (
-              <Link key={t.href} href={t.href} aria-current={a ? 'page' : undefined}
-                className={cx('relative h-[54px] flex items-center justify-center rounded-full', a ? 'flex-none px-5' : 'flex-1 min-w-0')}>
-                {a && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[#ffffff]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-                {a
-                  ? <span className="relative flex items-center gap-2 text-[#16181d] !text-[15px] font-semibold"><t.icon className="w-[22px] h-[22px]" strokeWidth={2} />{t.label}</span>
-                  : <span className="relative flex flex-col items-center gap-1 text-[#c9cbd3] !text-[10.5px] font-medium"><t.icon className="w-[22px] h-[22px]" strokeWidth={1.8} />{t.label}</span>}
-              </Link>
+              <motion.div key={t.href} layout transition={TAB_SPRING} className={cx('relative h-[54px]', a ? 'flex-none' : 'flex-1 min-w-0')}>
+                <Link href={t.href} aria-current={a ? 'page' : undefined} onClick={() => { if (!a) haptic('light'); }}
+                  className={cx('relative h-full flex items-center justify-center rounded-full', a ? 'px-5' : 'px-1')}>
+                  {a && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[#ffffff]" transition={TAB_SPRING} />}
+                  <motion.span layout="position" transition={TAB_SPRING} className={cx('relative flex items-center', a ? 'flex-row gap-2 text-[#16181d] !text-[15px] font-semibold' : 'flex-col gap-1 text-[#c9cbd3] !text-[10.5px] font-medium')}>
+                    <motion.span layout="position" transition={TAB_SPRING} className="grid"><t.icon className="w-[22px] h-[22px]" strokeWidth={a ? 2 : 1.8} /></motion.span>
+                    <motion.span layout="position" transition={TAB_SPRING} className="whitespace-nowrap">{t.label}</motion.span>
+                  </motion.span>
+                </Link>
+              </motion.div>
             );
           })}
         </div>
