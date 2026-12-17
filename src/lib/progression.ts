@@ -18,6 +18,9 @@ export function rankTitle(level: number) {
 
 // ───────── cosmetics (earned only — no pay-to-win) ─────────
 export interface Cosmetic { id: string; kind: 'avatar' | 'frame' | 'theme' | 'tiles' | 'board'; name: string; how: string }
+/** Tile skins and boards that unlock as the player levels up. */
+const LEVEL_COSMETICS = [{ id: 'tiles:candy', level: 4 }, { id: 'tiles:sunset', level: 7 }, { id: 'tiles:ocean', level: 10 }, { id: 'tiles:forest', level: 13 }, { id: 'tiles:royal', level: 16 }, { id: 'board:ocean', level: 3 }, { id: 'board:dusk', level: 6 }, { id: 'board:forest', level: 9 }, { id: 'board:paper', level: 12 }, { id: 'board:galaxy', level: 15 }];
+
 export const COSMETICS: Cosmetic[] = [
   ...Array.from({ length: 12 }, (_, i) => ({ id: `avatar:${i}`, kind: 'avatar' as const, name: `Avatar ${i + 1}`, how: i < 3 ? 'Starter' : `Reach player level ${i * 2}` })),
   { id: 'frame:none', kind: 'frame', name: 'None', how: 'Starter' },
@@ -33,10 +36,20 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'tiles:neon', kind: 'tiles', name: 'Neon', how: 'Starter' },
   { id: 'tiles:outline', kind: 'tiles', name: 'Wireframe', how: 'Play 10 games' },
   { id: 'tiles:mono', kind: 'tiles', name: 'Monochrome', how: 'Beat the Ace AI' },
+  { id: 'tiles:candy', kind: 'tiles', name: 'Candy', how: 'Reach player level 4' },
+  { id: 'tiles:sunset', kind: 'tiles', name: 'Sunset', how: 'Reach player level 7' },
+  { id: 'tiles:ocean', kind: 'tiles', name: 'Ocean', how: 'Reach player level 10' },
+  { id: 'tiles:forest', kind: 'tiles', name: 'Forest', how: 'Reach player level 13' },
+  { id: 'tiles:royal', kind: 'tiles', name: 'Royal Gold', how: 'Reach player level 16' },
   { id: 'board:default', kind: 'board', name: 'Void', how: 'Starter' },
   { id: 'board:grid', kind: 'board', name: 'Scanline', how: 'Survive 200 moves' },
   { id: 'board:aurora', kind: 'board', name: 'Aurora', how: 'Finish World 2' },
   { id: 'board:carbon', kind: 'board', name: 'Carbon', how: 'Make 1,000 merges' },
+  { id: 'board:ocean', kind: 'board', name: 'Deep Ocean', how: 'Reach player level 3' },
+  { id: 'board:dusk', kind: 'board', name: 'Dusk', how: 'Reach player level 6' },
+  { id: 'board:forest', kind: 'board', name: 'Forest', how: 'Reach player level 9' },
+  { id: 'board:paper', kind: 'board', name: 'Paper', how: 'Reach player level 12' },
+  { id: 'board:galaxy', kind: 'board', name: 'Galaxy', how: 'Reach player level 15' },
 ];
 
 // ───────── achievements ─────────
@@ -214,10 +227,12 @@ export function evaluateAchievements(s?: Session): Achievement[] {
   return fresh;
 }
 
-function unlockLevelAvatars() {
+/** Give every avatar, tile skin and board the player's level has earned. */
+export function unlockLevelAvatars() {
   const lvl = levelFromXp(getData().xp).level;
   update((p) => {
     for (let i = 3; i < 12; i++) if (lvl >= i * 2 && !p.inventory.includes(`avatar:${i}`)) p.inventory.push(`avatar:${i}`);
+    for (const c of LEVEL_COSMETICS) if (lvl >= c.level && !p.inventory.includes(c.id)) p.inventory.push(c.id);
   });
 }
 

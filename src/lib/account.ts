@@ -88,7 +88,7 @@ function schedulePush() {
 /** Use the Google name and photo for the player profile (a name the player typed themselves is kept). */
 function applyGoogleProfile(a: Account) {
   update((d) => {
-    if (a.photo) d.profile.photo = a.photo;
+    if (a.photo) { d.profile.photo = a.photo; d.profile.avatarSource ??= 'google'; }
     if (a.name && d.profile.nameSource !== 'user') { d.profile.name = a.name.trim().slice(0, 24); d.profile.nameSource = 'google'; }
     d.profile.onboarded = true;
   });

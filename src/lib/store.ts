@@ -33,6 +33,8 @@ export interface PlayerData {
     id: string; name: string; country: string; avatar: number; frame: string; theme: string;
     /** Google profile photo while signed in */
     photo?: string | null;
+    /** 'builtin' once the player picks a game avatar over their Google photo */
+    avatarSource?: 'google' | 'builtin';
     /** 'user' once the player typed their own name, so Google sign-in won't overwrite it */
     nameSource?: 'google' | 'user';
     tileSkin: string; boardSkin: string; isPublic: boolean; createdAt: number; onboarded: boolean;

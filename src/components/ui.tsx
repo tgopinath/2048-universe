@@ -127,6 +127,9 @@ const AVATAR_COLORS = [
   ['#FF2E93', '#FFD700'], ['#00F5FF', '#39FF14'], ['#C77DFF', '#00F5FF'], ['#FF4FA5', '#276BFF'], ['#FFFFFF', '#9D4EDD'], ['#39FF14', '#FFD700'],
 ];
 /** Original geometric neon avatars generated in SVG. */
+/** The player's own photo, unless they chose a game avatar instead. */
+export const myPhoto = (profile: { photo?: string | null; avatarSource?: 'google' | 'builtin' }) => (profile.avatarSource === 'builtin' ? null : profile.photo ?? null);
+
 export function Avatar({ id = 0, size = 44, frame = 'cyan', className, online, photo }: { id?: number; size?: number; frame?: string; className?: string; online?: boolean; photo?: string | null }) {
   const [a, b] = AVATAR_COLORS[id % AVATAR_COLORS.length];
   const uid = useId().replace(/:/g, '');

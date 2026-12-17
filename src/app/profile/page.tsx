@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Lock, Pencil, Globe, EyeOff, Copy, Trophy, Layers, Percent, Flame, Medal, Users, Gamepad2, BarChart3, Settings, Share2 } from 'lucide-react';
 import { AccountCard } from '@/components/AccountCard';
-import { Avatar, Button, Card, Chip, Modal, Progress, SectionTitle, Stat, cx, flag, fmt, timeAgo, useToast } from '@/components/ui';
+import { Avatar, Button, Card, Chip, Modal, Progress, SectionTitle, Stat, cx, flag, fmt, timeAgo, useToast, myPhoto } from '@/components/ui';
 import { usePlayer, update } from '@/lib/store';
 import { COSMETICS, levelFromXp, rankTitle, ACHIEVEMENTS, type Cosmetic } from '@/lib/progression';
 import { encodeSnap, snapshot } from '@/lib/share-card';
@@ -27,7 +27,7 @@ export default function Profile() {
     if (!own(c.id)) return toast({ title: 'Locked', body: c.how, tone: 'pink' });
     const v = c.id.split(':')[1];
     update((d) => {
-      if (c.kind === 'avatar') d.profile.avatar = Number(v);
+      if (c.kind === 'avatar') { d.profile.avatar = Number(v); d.profile.avatarSource = 'builtin'; }
       if (c.kind === 'frame') d.profile.frame = v;
       if (c.kind === 'theme') d.profile.theme = v;
       if (c.kind === 'tiles') d.profile.tileSkin = v;
@@ -36,7 +36,7 @@ export default function Profile() {
   };
   const equipped = (c: Cosmetic) => {
     const v = c.id.split(':')[1];
-    return (c.kind === 'avatar' && String(p.profile.avatar) === v) || (c.kind === 'frame' && p.profile.frame === v) || (c.kind === 'theme' && p.profile.theme === v) || (c.kind === 'tiles' && p.profile.tileSkin === v) || (c.kind === 'board' && p.profile.boardSkin === v);
+    return (c.kind === 'avatar' && !myPhoto(p.profile) && String(p.profile.avatar) === v) || (c.kind === 'frame' && (p.profile.frame === v || (v === 'none' && p.profile.frame === 'cyan'))) || (c.kind === 'theme' && p.profile.theme === v) || (c.kind === 'tiles' && p.profile.tileSkin === v) || (c.kind === 'board' && p.profile.boardSkin === v);
   };
   const shareProfile = async () => {
     const r = await share(`${p.profile.name} on 2048 Universe`, `${publicOrigin()}/u/?d=${encodeSnap(snapshot(p))}`);
@@ -47,7 +47,7 @@ export default function Profile() {
     <div className="grid gap-6">
       <section className="relative overflow-hidden rounded-3xl glass glass-hi p-5 sm:p-7">
         <div className="relative flex flex-col sm:flex-row sm:items-center gap-5">
-          <Avatar id={p.profile.avatar} frame={p.profile.frame === 'cyan' ? 'none' : p.profile.frame} photo={p.profile.photo} size={96} />
+          <Avatar id={p.profile.avatar} frame={p.profile.frame === 'cyan' ? 'none' : p.profile.frame} photo={myPhoto(p.profile)} size={96} />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap"><h1 className="font-display font-black text-2xl tracking-wide truncate">{p.profile.name}</h1><span className="text-xl">{flag(p.profile.country)}</span><Chip color={p.profile.isPublic ? '#39FF14' : '#A5A5C7'}>{p.profile.isPublic ? <><Globe className="w-3 h-3" />Public</> : <><EyeOff className="w-3 h-3" />Private</>}</Chip></div>
             <button onClick={() => { navigator.clipboard.writeText(p.profile.id.slice(0, 8).toUpperCase()); toast({ title: 'Player ID copied', tone: 'green' }); }} className="text-xs text-mute font-hud tracking-widest mt-1 inline-flex items-center gap-1">ID {p.profile.id.slice(0, 8).toUpperCase()} <Copy className="w-3 h-3" /></button>
@@ -76,7 +76,14 @@ export default function Profile() {
         <section key={kind}>
           <SectionTitle kicker="Customize">{{ avatar: 'Avatar', frame: 'Profile frame', theme: 'Neon theme', tiles: 'Tile skin', board: 'Board' }[kind]}</SectionTitle>
           <div className={cx('grid gap-2.5', kind === 'avatar' ? 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-12' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5')}>
-            {COSMETICS.filter((c) => c.kind === kind).map((c) => {
+            {kind === 'avatar' && p.profile.photo && (
+              <button onClick={() => update((d) => { d.profile.avatarSource = 'google'; })} title="Your Google photo" className={cx('relative glass rounded-2xl p-3 text-left transition active:scale-95', myPhoto(p.profile) && 'glass-hi')}>
+                <Avatar photo={p.profile.photo} size={44} frame="none" className="mx-auto" />
+                <div className="text-[10px] text-mute text-center mt-1 truncate">Google photo</div>
+                {myPhoto(p.profile) && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[color:var(--accent)]" />}
+              </button>
+            )}
+            {COSMETICS.filter((c) => c.kind === kind && c.id !== 'frame:cyan').map((c) => {
               const ok = own(c.id), on = equipped(c);
               return (
                 <button key={c.id} onClick={() => set(c)} title={ok ? c.name : `Locked · ${c.how}`} className={cx('relative glass rounded-2xl p-3 text-left transition active:scale-95', on && 'glass-hi', !ok && 'opacity-50')}>
@@ -86,7 +93,7 @@ export default function Profile() {
                   {kind === 'tiles' && <div data-tiles={c.id.split(':')[1]} className="flex gap-1">{[2, 32, 256].map((v) => <div key={v} className={`tile !static w-9 h-9 t-${v}`} style={{ fontSize: 13 }}><div className="tile-inner">{v}</div></div>)}</div>}
                   {kind === 'board' && <div data-skin={c.id.split(':')[1]} className="board h-10 rounded-lg" />}
                   {kind !== 'avatar' && <div className="text-xs font-semibold mt-2 truncate">{c.name}</div>}
-                  {!ok && <div className="text-[10px] text-mute truncate flex items-center gap-1 mt-0.5"><Lock className="w-3 h-3 shrink-0" />{c.how}</div>}
+                  {!ok && <div className="text-[10px] text-mute truncate flex items-center justify-center gap-1 mt-1"><Lock className="w-3 h-3 shrink-0" />{c.how.replace('Reach player level ', 'Level ')}</div>}
                   {on && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[color:var(--accent)]" style={{ boxShadow: '0 0 8px var(--accent)' }} />}
                 </button>
               );
