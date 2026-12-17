@@ -353,3 +353,8 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 :root[data-mode="light"] .switch > span { box-shadow: 0 1px 2px rgba(20, 20, 58, 0.25) !important; }
 :root[data-mode="light"] .t-lock { background: repeating-linear-gradient(135deg, #dcd9ec 0 8px, #e9e7f5 8px 16px); color: #5f5c85; }
 :root[data-mode="light"] .t-lock .bg-sub { background: #8a87ab; }
+
+/* filled (gradient) buttons: no solid ledge underneath — flat face, soft glow only in dark mode */
+.btn-3d.btn-neon { box-shadow: 0 0 22px -6px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.btn-3d.btn-neon:active { transform: scale(0.97); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+:root[data-mode="light"] .btn-3d.btn-neon, :root[data-mode="light"] .btn-3d.btn-neon:active { box-shadow: none !important; }

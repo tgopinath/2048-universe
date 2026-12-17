@@ -55,9 +55,9 @@ export default function Home() {
             <Chip color="#FF8A00"><Flame className="w-3 h-3" />{p.totals.streak} win streak</Chip>
             <Chip color="#39FF14"><Zap className="w-3 h-3" />{p.login.streak}-day login</Chip>
           </div>
-          <div className="flex flex-wrap gap-2 mt-5">
-            <Button href="/game/?m=classic" icon={Play} size="lg">Quick play</Button>
-            <Button href={`/game/?m=level&l=${nextLevel}`} icon={MapIcon} size="lg" variant="ghost">Level {nextLevel} · {world.name}</Button>
+          <div className="grid grid-cols-2 gap-2 mt-5 max-w-md">
+            <Button href="/game/?m=classic" icon={Play} size="lg" className="w-full !px-3">Quick play</Button>
+            <Button href={`/game/?m=level&l=${nextLevel}`} icon={MapIcon} size="lg" variant="ghost" className="w-full !px-3" title={`Level ${nextLevel} · ${world.name}`}>Level {nextLevel}<span className="hidden sm:inline"> · {world.name}</span></Button>
           </div>
         </div>
       </section>
