@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Pause, Play, Undo2, Lightbulb, RotateCcw, Volume2, VolumeX, Trophy, Star, Share2, Film, Home,
-  ChevronRight, Timer, Footprints, Target, Ghost, Bot, Zap, Skull, LayoutGrid, Grid3x3, Lock,
+  ChevronRight, Timer, Footprints, Target, Ghost, Bot, Zap, Skull, LayoutGrid, Grid3x3, Lock, PlayCircle,
 } from 'lucide-react';
 import {
   move, newGame, bestMove, objectiveMet, aiPick, AI_LEVELS, replay, objectiveProgress, status as gameStatus, stars as calcStars, timeBonus,
@@ -22,6 +22,8 @@ import { Tutorial } from './Tutorial';
 import { MODES } from '@/lib/catalog';
 import { endReason, goalText, limitText, twistText } from '@/lib/rules-text';
 import { worldStars, WORLD_STAR_GATE } from '@/lib/levels';
+import { adsLeftToday } from '@/lib/economy';
+import { Coin, GemIcon, RewardedAd } from './Wallet';
 
 const QUICK_MODES = MODES.filter((m) => !m.online && ['classic', 'time', 'level', 'survival', 'daily', 'size', 'ai', 'challenge'].includes(m.id));
 
@@ -65,10 +67,12 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
   const [targetHit, setTargetHit] = useState(false);
   const celebrated = useRef(false);
   const winAt = useRef<number | null>(null);
-  const [result, setResult] = useState<null | { outcome: 'won' | 'lost'; session: Session; xp: number; unlocked: Achievement[]; levelUp: boolean; bonus: number; verified?: string; reason: { title: string; detail: string }; gate?: string }>(null);
+  const [result, setResult] = useState<null | { outcome: 'won' | 'lost'; session: Session; xp: number; unlocked: Achievement[]; levelUp: boolean; bonus: number; coins: number; gems: number; verified?: string; reason: { title: string; detail: string }; gate?: string }>(null);
   const finished = useRef(false);
   const [wonOnce, setWonOnce] = useState(false);
   const [modesOpen, setModesOpen] = useState(false);
+  const [adOpen, setAdOpen] = useState(false);
+  const [adDoubled, setAdDoubled] = useState(false);
   /** mission briefing shown before the first game of this screen */
   const [briefOpen, setBriefOpen] = useState(true);
   const world = cfg.level ? levelWorld(cfg.level) : null;
@@ -290,7 +294,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     setState(newGame(cfg.rules, nextSeed));
     setLast(null); setHistory([]); movesRef.current = []; setUndoLeft(cfg.ranked ? 0 : cfg.undo); setHintLeft(cfg.ranked ? 0 : cfg.hints);
     usedUndo.current = 0; usedHints.current = 0; elapsedRef.current = 0; setElapsed(0); started.current = false; finished.current = false;
-    setModesOpen(false); celebrated.current = false; winAt.current = null; setTargetHit(false); setWonOnce(false); setResult(null); lastWarn.current = 99;
+    setModesOpen(false); setAdDoubled(false); celebrated.current = false; winAt.current = null; setTargetHit(false); setWonOnce(false); setResult(null); lastWarn.current = 99;
     if (opponent?.kind === 'ai') setAi({ state: newGame(cfg.rules, cfg.seed), rng: cfg.seed ^ 0x9e3779b9 });
     if (timed || cfg.ranked) { setCount(3); setPhase('countdown'); } else setPhase('playing');
   }, [cfg, state, opponent, timed, toast, seed]);
@@ -500,7 +504,14 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
                 <span className="inline-flex items-center gap-1.5"><Footprints className="w-4 h-4 text-cyan" /><b>{state.moves}</b><span className="text-mute">moves</span></span>
                 <span className="inline-flex items-center gap-1.5"><Timer className="w-4 h-4 text-purple" /><b>{fmtDuration(result.session.durationSec)}</b></span>
               </div>
-              <div className="mt-2 text-sm font-semibold text-green">+{result.xp} XP{result.levelUp ? ' · Level up!' : ''}</div>
+              <div className="mt-2 flex items-center justify-center gap-3 text-sm font-semibold">
+                <span className="text-green">+{result.xp} XP{result.levelUp ? ' · Level up!' : ''}</span>
+                {result.coins > 0 && <span className="inline-flex items-center gap-1"><Coin className="w-4 h-4" />+{result.coins + (adDoubled ? result.coins : 0)}</span>}
+                {result.gems > 0 && <span className="inline-flex items-center gap-1"><GemIcon className="w-4 h-4" />+{result.gems}</span>}
+              </div>
+              {result.coins > 0 && !adDoubled && adsLeftToday(player) > 0 && (
+                <button onClick={() => setAdOpen(true)} className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 h-8 !text-[13px] font-semibold bg-[#ffc83d]/15 text-[#c98a00] border border-[#ffc83d]/40"><PlayCircle className="w-4 h-4" />Watch ad · +{result.coins} more coins</button>
+              )}
             </div>
             {result.unlocked.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5 justify-center">{result.unlocked.map((a) => <Chip key={a.id} color="#FFD700">{a.name}</Chip>)}</div>}
             {result.gate && <p className="mt-3 text-xs text-center text-sub flex items-start justify-center gap-1.5"><Lock className="w-3.5 h-3.5 shrink-0 mt-px" />{result.gate}</p>}
@@ -536,6 +547,8 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
           </div>
         )}
       </Modal>
+
+      <RewardedAd open={adOpen} bonusCoins={result?.coins} onClose={() => setAdOpen(false)} onReward={() => setAdDoubled(true)} />
 
       {world?.tutorial && <Tutorial id={world.tutorial} open={tutorialOpen} onClose={() => { setTutorialOpen(false); update((p) => { p.tutorialsSeen[world.tutorial!] = true; }); }} />}
     </div>

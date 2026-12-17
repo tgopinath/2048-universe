@@ -496,3 +496,9 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 :root[data-mode="light"] .board[data-skin="grid"] { background: repeating-linear-gradient(0deg, #e3e1f2 0 2px, #ecebf7 2px 4px); }
 :root[data-mode="light"] .board[data-skin="aurora"] { background: linear-gradient(160deg, #c9f1f5, #e4d4fb 60%, #fbd3e4); }
 :root[data-mode="light"] .board[data-skin="carbon"] { background: repeating-linear-gradient(45deg, #2a2a36 0 6px, #22222d 6px 12px); }
+
+/* wallet pill in the top bar */
+.wallet-pill { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+:root[data-mode="light"] .wallet-pill { background: #f4f3fa; border-color: #e2e0ee; }
+.mode-progress { background: rgba(255, 255, 255, 0.06); color: var(--color-ink); }
+:root[data-mode="light"] .mode-progress { background: #f1f0f8; color: #2a2850; }

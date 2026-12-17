@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { Play, Share2, Trash2, Eraser, Puzzle, MessageCircle } from 'lucide-react';
+import { Play, Share2, Trash2, Eraser, Puzzle, MessageCircle, Lock } from 'lucide-react';
 import { encodeBoard, newGame, canMove, DEFAULT_RULES, type Rules, type Tile, type CustomBoard } from '@/engine';
 import { Board } from '@/components/Board';
 import { Button, Card, Empty, SectionTitle, cx, timeAgo, useToast } from '@/components/ui';
-import { usePlayer, update, uid } from '@/lib/store';
+import { usePlayer, update, uid, getData } from '@/lib/store';
+import { owns } from '@/lib/economy';
 import { evaluateAchievements } from '@/lib/progression';
 import { publicOrigin, share, whatsappUrl } from '@/lib/platform';
 
@@ -43,6 +44,9 @@ export default function Editor() {
     evaluateAchievements();
   };
 
+  if (mounted && !owns(getData(), 'mode:custom')) {
+    return <div className="pt-6"><Empty icon={Lock} title="Custom Boards is locked" body="Design your own puzzles and send them to friends. Unlock it in the Shop for 8 gems." action={<Button href="/shop/?item=mode:custom">Open the Shop</Button>} /></div>;
+  }
   return (
     <div className="grid gap-6">
       <div><h1 className="font-display font-black text-2xl tracking-wider">CUSTOM BOARDS</h1><p className="text-sub text-sm mt-1">Paint a starting board, pick the rules, then play it or send it to friends.</p></div>

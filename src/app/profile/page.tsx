@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Lock, Pencil, Globe, EyeOff, Copy, Trophy, Layers, Percent, Flame, Medal, Users, Gamepad2, BarChart3, Settings, Share2 } from 'lucide-react';
+import { Lock, Pencil, Globe, EyeOff, Copy, Trophy, Layers, Percent, Flame, Medal, Users, Gamepad2, BarChart3, Settings, Share2, ShoppingBag } from 'lucide-react';
 import { AccountCard } from '@/components/AccountCard';
 import { Avatar, Button, Card, Chip, Modal, Progress, SectionTitle, Stat, cx, flag, fmt, timeAgo, useToast, myPhoto } from '@/components/ui';
 import { usePlayer, update } from '@/lib/store';
+import { useRouter } from 'next/navigation';
+import { COSMETIC_PRICES } from '@/lib/economy';
 import { COSMETICS, levelFromXp, rankTitle, ACHIEVEMENTS, type Cosmetic } from '@/lib/progression';
 import { encodeSnap, snapshot } from '@/lib/share-card';
 import { publicOrigin, share } from '@/lib/platform';
@@ -22,9 +24,10 @@ export default function Profile() {
   if (!mounted) return <div className="h-[60vh]" />;
   const lvl = levelFromXp(p.xp);
   const t = p.totals;
+  const router = useRouter();
   const own = (id: string) => p.inventory.includes(id);
   const set = (c: Cosmetic) => {
-    if (!own(c.id)) return toast({ title: 'Locked', body: c.how, tone: 'pink' });
+    if (!own(c.id)) { if (COSMETIC_PRICES[c.id]) { router.push(`/shop/?item=${c.id}`); return; } return toast({ title: 'Locked', body: c.how, tone: 'pink' }); }
     const v = c.id.split(':')[1];
     update((d) => {
       if (c.kind === 'avatar') { d.profile.avatar = Number(v); d.profile.avatarSource = 'builtin'; }
@@ -70,7 +73,7 @@ export default function Profile() {
         <Stat label="Friends" value="—" sub="online feature" icon={Users} />
       </div>
 
-      <div className="flex flex-wrap gap-2"><Button variant="ghost" icon={BarChart3} href="/stats/">Analytics</Button><Button variant="ghost" icon={Medal} href="/achievements/">Achievements</Button><Button variant="ghost" icon={Users} href="/friends/">Friends</Button><Button variant="ghost" icon={Settings} href="/settings/">Settings</Button></div>
+      <div className="flex flex-wrap gap-2"><Button variant="ghost" icon={ShoppingBag} href="/shop/">Shop</Button><Button variant="ghost" icon={BarChart3} href="/stats/">Analytics</Button><Button variant="ghost" icon={Medal} href="/achievements/">Achievements</Button><Button variant="ghost" icon={Users} href="/friends/">Friends</Button><Button variant="ghost" icon={Settings} href="/settings/">Settings</Button></div>
 
       {(['avatar', 'frame', 'theme', 'tiles', 'board'] as const).map((kind) => (
         <section key={kind}>

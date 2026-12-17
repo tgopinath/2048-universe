@@ -51,7 +51,7 @@ const NUM_TOTALS = ['games', 'wins', 'losses', 'playSec', 'merges', 'bestScore',
 export interface Snap {
   v: 1; xp: number; stars: string;
   totals: Partial<Record<(typeof NUM_TOTALS)[number], number>>;
-  best: Record<string, number>; ach: string[]; inv: string[];
+  best: Record<string, number>; ach: string[]; inv: string[]; c?: number; g?: number;
 }
 export function snapshot(): Snap {
   const d = getData();
@@ -61,7 +61,7 @@ export function snapshot(): Snap {
   for (const k of NUM_TOTALS) totals[k] = d.totals[k];
   const best: Record<string, number> = {};
   for (const [k, v] of Object.entries(d.totals.bestByMode)) if (typeof v === 'number') best[k] = v;
-  return { v: 1, xp: d.xp, stars: stars.replace(/0+$/, ''), totals, best, ach: Object.keys(d.achievements), inv: d.inventory };
+  return { v: 1, xp: d.xp, stars: stars.replace(/0+$/, ''), totals, best, ach: Object.keys(d.achievements), inv: d.inventory, c: d.coins ?? 0, g: d.gems ?? 0 };
 }
 
 let cloudReady = false;
@@ -90,6 +90,8 @@ export function mergeSnapshot(s: Partial<Snap> | null | undefined) {
     if (s && s.v === 1) {
       update((d) => {
         if (num(s.xp)) d.xp = Math.max(d.xp, s.xp);
+        if (num(s.c)) d.coins = Math.max(d.coins ?? 0, s.c);
+        if (num(s.g)) d.gems = Math.max(d.gems ?? 0, s.g);
         if (typeof s.stars === 'string') {
           for (let i = 0; i < Math.min(100, s.stars.length); i++) {
             const st = Number(s.stars[i]) || 0;

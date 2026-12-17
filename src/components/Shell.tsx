@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check, ArrowLeft,
+  Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check, ArrowLeft, ShoppingBag,
 } from 'lucide-react';
 import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, ThemeToggle, cx, timeAgo, myPhoto } from './ui';
 import { usePlayer, update } from '@/lib/store';
@@ -13,6 +13,8 @@ import { isNative, haptic } from '@/lib/platform';
 import { sfx } from '@/lib/sound';
 import { initBaniantree } from '@/lib/baniantree';
 import { initAccount } from '@/lib/account';
+import { ensureWallet } from '@/lib/economy';
+import { WalletPill } from './Wallet';
 
 const SIDE = [
   { href: '/', label: 'Home', icon: Home },
@@ -25,6 +27,7 @@ const SIDE = [
   { href: '/achievements/', label: 'Achievements', icon: Medal },
   { href: '/stats/', label: 'Analytics', icon: BarChart3 },
   { href: '/profile/', label: 'Profile', icon: User },
+  { href: '/shop/', label: 'Shop', icon: ShoppingBag },
   { href: '/settings/', label: 'Settings', icon: Settings },
 ];
 const TABS = [
@@ -41,7 +44,7 @@ const ROOTS = ['/', '/play/', '/battle/', '/rankings/', '/profile/'];
 const PARENT: [string, string][] = [
   ['/play/', '/play/'], ['/campaign/', '/play/'], ['/academy/', '/play/'], ['/editor/', '/play/'],
   ['/tournaments/', '/battle/'], ['/friends/', '/battle/'],
-  ['/stats/', '/profile/'], ['/achievements/', '/profile/'], ['/settings/', '/profile/'], ['/u/', '/rankings/'],
+  ['/stats/', '/profile/'], ['/achievements/', '/profile/'], ['/settings/', '/profile/'], ['/shop/', '/profile/'], ['/u/', '/rankings/'],
 ];
 /** One soft spring for every tab-bar motion, so the pill, widths and labels move together. */
 const TAB_SPRING = { type: 'spring', stiffness: 320, damping: 32, mass: 0.9 } as const;
@@ -58,7 +61,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const full = FULLSCREEN.some((f) => norm.startsWith(f));
   const isActive = (href: string, also: string[] = []) => (href === '/' ? norm === '/' : norm.startsWith(href) || also.some((a) => norm.startsWith(a)));
 
-  useEffect(() => { setMounted(true); initBaniantree(); initAccount(); unlockLevelAvatars(); }, []);
+  useEffect(() => { setMounted(true); ensureWallet(); initBaniantree(); initAccount(); unlockLevelAvatars(); }, []);
   // theme + motion prefs
   useEffect(() => {
     document.documentElement.dataset.theme = p.profile.theme;
@@ -144,7 +147,8 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
             <div className="flex-1 lg:hidden" />
 
-            <ThemeToggle />
+            <WalletPill className="lg:mr-1" />
+            <ThemeToggle className="hidden sm:grid" />
             <IconButton icon={Bell} label="Notifications" onClick={() => setNotices(true)} badge={mounted ? unread : 0} />
             <IconButton icon={Settings} label="Settings" href="/settings/" active={isActive('/settings/')} className="hidden sm:grid" />
           </div>

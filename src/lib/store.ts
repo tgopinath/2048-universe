@@ -59,6 +59,11 @@ export interface PlayerData {
   notices: Notice[];
   challengesSent: number;
   customBoards: { id: string; code: string; name: string; ts: number }[];
+  /** wallet (undefined until the economy first runs) */
+  coins?: number;
+  gems?: number;
+  /** rewarded ads watched: today's count and all-time total */
+  ads?: { day: string; n: number; total: number };
 }
 
 const KEY = 'u2048:v1';

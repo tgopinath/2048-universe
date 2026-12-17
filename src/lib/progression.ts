@@ -1,5 +1,6 @@
 'use client';
 import { hashSeed, todayKey } from '@/engine';
+import { grant, rewardFor } from './economy';
 import { clearKey } from './levels';
 import { getData, update, pushNotice, uid, type PlayerData, type Session } from './store';
 import { btAfterGame } from './baniantree';
@@ -137,7 +138,7 @@ export function checkLogin(): { day: number; xp: number } | null {
   const yesterday = todayKey(new Date(Date.now() - 864e5));
   const streak = d.login.lastDay === yesterday ? d.login.streak + 1 : 1;
   const xp = LOGIN_REWARDS[(streak - 1) % 7];
-  update((p) => { p.login.lastDay = today; p.login.streak = streak; p.xp += xp; });
+  update((p) => { p.login.lastDay = today; p.login.streak = streak; p.xp += xp; if (streak % 7 === 0) p.gems = (p.gems ?? 0) + 5; });
   evaluateAchievements();
   return { day: ((streak - 1) % 7) + 1, xp };
 }
@@ -163,7 +164,8 @@ export function computeXp(s: Session): number {
   return Math.round(xp);
 }
 
-export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Session; xp: number; unlocked: Achievement[]; levelUp: boolean } {
+export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Session; xp: number; unlocked: Achievement[]; levelUp: boolean; coins: number; gems: number } {
+  let firstClear = false;
   const session: Session = { ...input, id: uid(), ts: Date.now() };
   const xp = computeXp(session);
   const before = levelFromXp(getData().xp).level;
@@ -186,6 +188,7 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
     d.xp += xp;
     if (session.config.level && session.result === 'won') {
       const prev = d.levels[session.config.level];
+      firstClear = !prev;
       d.levels[session.config.level] = { stars: Math.max(prev?.stars ?? 0, session.stars ?? 1), best: Math.max(prev?.best ?? 0, session.score) };
     }
     if (session.mode === 'daily') {
@@ -202,7 +205,9 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
   const after = levelFromXp(getData().xp).level;
   if (after > before) pushNotice({ title: `Level ${after} reached`, body: `You are now a ${rankTitle(after)}-class player.`, href: '/profile/' });
   btAfterGame(session.mode);
-  return { session, xp, unlocked, levelUp: after > before };
+  const reward = rewardFor(session, firstClear);
+  grant(reward.coins, reward.gems);
+  return { session, xp, unlocked, levelUp: after > before, coins: reward.coins, gems: reward.gems };
 }
 
 export function modeKey(s: Pick<Session, 'mode' | 'config'>) {
@@ -237,7 +242,7 @@ export function unlockLevelAvatars() {
 }
 
 export function claimMission(m: Mission) {
-  update((p) => { if (!p.missionsClaimed[m.id]) { p.missionsClaimed[m.id] = true; p.xp += m.xp; const a = (p.activity[todayKey()] ??= { games: 0, score: 0, sec: 0, xp: 0 }); a.xp += m.xp; } });
+  update((p) => { if (!p.missionsClaimed[m.id]) { p.missionsClaimed[m.id] = true; p.xp += m.xp; p.coins = (p.coins ?? 0) + Math.round(m.xp / 2); const a = (p.activity[todayKey()] ??= { games: 0, score: 0, sec: 0, xp: 0 }); a.xp += m.xp; } });
 }
 
 export function bestSession(d: PlayerData, key: string) {
