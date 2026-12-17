@@ -221,9 +221,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <AnimatePresence>
           {list.map((t) => (
             <motion.div key={t.id} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -20, opacity: 0 }}
-              className="glass rounded-2xl px-4 py-3 border-l-4" style={{ borderLeftColor: tones[t.tone ?? 'cyan'], background: 'rgba(16,16,39,.96)' }}>
+              className="toast force-dark rounded-2xl px-4 py-3 border border-[#2a2d3a] border-l-4" style={{ borderLeftColor: tones[t.tone ?? 'cyan'] }}>
               <div className="font-display text-sm font-bold tracking-wide" style={{ color: tones[t.tone ?? 'cyan'] }}>{t.title}</div>
-              {t.body && <div className="text-xs text-sub mt-0.5">{t.body}</div>}
+              {t.body && <div className="text-[13px] text-[#d4d6e2] mt-0.5">{t.body}</div>}
             </motion.div>
           ))}
         </AnimatePresence>
