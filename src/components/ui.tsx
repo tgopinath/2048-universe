@@ -143,9 +143,9 @@ export function Avatar({ id = 0, size = 44, frame = 'cyan', className, online, p
   const ring = { none: 'transparent', cyan: 'transparent', magenta: '#FF2E93', gold: '#FFD700', prism: `url(#prism${uid})` }[frame] ?? 'transparent';
   return (
     <span className={cx('relative inline-block shrink-0', className)} style={{ width: size, height: size }}>
-      {photo ? (
+      {(photo ?? true) ? (
         <span className="block rounded-full overflow-hidden" style={{ width: size, height: size, padding: ring === 'transparent' ? 0 : Math.max(2, size * 0.052), background: frame === 'prism' ? 'linear-gradient(135deg,#00F5FF,#FF2E93,#FFD700)' : ring }}>
-          <img src={photo} alt="" referrerPolicy="no-referrer" className="block w-full h-full rounded-full object-cover" />
+          <img src={photo ?? `/avatars/${((id % 18) + 18) % 18}.jpg`} alt="" referrerPolicy="no-referrer" loading="lazy" draggable={false} className="block w-full h-full rounded-full object-cover" />
         </span>
       ) : (
       <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden>

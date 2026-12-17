@@ -22,8 +22,11 @@ export interface Cosmetic { id: string; kind: 'avatar' | 'frame' | 'theme' | 'ti
 /** Tile skins and boards that unlock as the player levels up. */
 const LEVEL_COSMETICS = [{ id: 'tiles:candy', level: 4 }, { id: 'tiles:sunset', level: 7 }, { id: 'tiles:ocean', level: 10 }, { id: 'tiles:forest', level: 13 }, { id: 'tiles:royal', level: 16 }, { id: 'board:ocean', level: 3 }, { id: 'board:dusk', level: 6 }, { id: 'board:forest', level: 9 }, { id: 'board:paper', level: 12 }, { id: 'board:galaxy', level: 15 }];
 
+/** Hand-painted character avatars (public/avatars/<i>.jpg). */
+export const AVATAR_NAMES = ['Fox Pilot', 'Astro Cat', 'Bolt Bot', 'Little Dragon', 'Ninja Panda', 'Wizard Owl', 'Cool Penguin', 'Pirate Bunny', 'Tile Buddy', 'Knight Hamster', 'Samurai Panda', 'Mermaid Otter', 'Super Corgi', 'DJ Raccoon', 'Viking Bear', 'Rocket Monkey', 'Lion King', 'Cosmic Unicorn'];
+
 export const COSMETICS: Cosmetic[] = [
-  ...Array.from({ length: 12 }, (_, i) => ({ id: `avatar:${i}`, kind: 'avatar' as const, name: `Avatar ${i + 1}`, how: i < 3 ? 'Starter' : `Reach player level ${i * 2}` })),
+  ...AVATAR_NAMES.map((name, i) => ({ id: `avatar:${i}`, kind: 'avatar' as const, name, how: i < 3 ? 'Starter' : `Reach player level ${i * 2}` })),
   { id: 'frame:none', kind: 'frame', name: 'None', how: 'Starter' },
   { id: 'frame:cyan', kind: 'frame', name: 'Cyan Ring', how: 'Starter' },
   { id: 'frame:magenta', kind: 'frame', name: 'Magenta Ring', how: 'Unlock "512 Club"' },
@@ -236,7 +239,7 @@ export function evaluateAchievements(s?: Session): Achievement[] {
 export function unlockLevelAvatars() {
   const lvl = levelFromXp(getData().xp).level;
   update((p) => {
-    for (let i = 3; i < 12; i++) if (lvl >= i * 2 && !p.inventory.includes(`avatar:${i}`)) p.inventory.push(`avatar:${i}`);
+    for (let i = 3; i < AVATAR_NAMES.length; i++) if (lvl >= i * 2 && !p.inventory.includes(`avatar:${i}`)) p.inventory.push(`avatar:${i}`);
     for (const c of LEVEL_COSMETICS) if (lvl >= c.level && !p.inventory.includes(c.id)) p.inventory.push(c.id);
   });
 }

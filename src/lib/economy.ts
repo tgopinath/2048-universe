@@ -21,7 +21,7 @@ export const MODE_ITEMS: { id: string; name: string; desc: string; price: Price 
 
 /** Cosmetic prices (ids match COSMETICS). Items not listed here are starters or achievement-only. */
 export const COSMETIC_PRICES: Record<string, Price> = {
-  ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`avatar:${i + 3}`, { coins: 200 }])),
+  ...Object.fromEntries(Array.from({ length: 15 }, (_, i) => { const n = i + 3; return [`avatar:${n}`, n >= 16 ? { gems: 10 } : n >= 9 ? { coins: 400 } : { coins: 200 }]; })),
   'frame:magenta': { coins: 300 }, 'frame:gold': { coins: 800 }, 'frame:prism': { gems: 20 },
   'theme:magenta': { coins: 400 }, 'theme:toxic': { coins: 400 }, 'theme:solar': { coins: 400 }, 'theme:ultra': { coins: 400 },
   'tiles:outline': { coins: 300 }, 'tiles:mono': { coins: 500 }, 'tiles:candy': { coins: 600 }, 'tiles:sunset': { coins: 600 },

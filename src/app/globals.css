@@ -663,3 +663,6 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 section, .grid > * { min-width: 0; }
 .section-count { background: rgba(255, 255, 255, 0.08); color: var(--color-sub); letter-spacing: 0; }
 :root[data-mode="light"] .section-count { background: #eeedf6; color: #4a4a72; }
+
+.avatar-lock { background: rgba(10, 10, 30, 0.7); color: #ffd76a; }
+:root[data-mode="light"] .avatar-lock { background: rgba(20, 20, 58, 0.75); color: #ffd76a; }
