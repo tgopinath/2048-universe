@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
@@ -150,19 +151,23 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="relative lg:pl-60 pb-[calc(84px+var(--safe-bottom))] lg:pb-10">
+      <main className="relative lg:pl-60 pb-[calc(96px+var(--safe-bottom))] lg:pb-10">
         <div className="max-w-[1280px] mx-auto px-4 lg:px-8 pt-5">{children}</div>
       </main>
 
       {/* bottom tabs */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-white/8 bg-night/95" style={{ paddingBottom: 'var(--safe-bottom)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}>
-        <div className="grid grid-cols-5 h-[68px] max-w-lg mx-auto">
+      {/* floating tab bar: dark pill; the active tab becomes a white pill with icon + label */}
+      <nav className="lg:hidden fixed inset-x-0 bottom-0 z-30 px-3 pointer-events-none" style={{ paddingBottom: 'calc(10px + var(--safe-bottom))' }}>
+        <div className="pointer-events-auto max-w-lg mx-auto h-[66px] rounded-[30px] bg-[#16181d] border border-[#2a2d36] flex items-center gap-1 px-2">
           {TABS.map((t) => {
             const a = isActive(t.href, t.also);
             return (
-              <Link key={t.href} href={t.href} className={cx('relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition', a ? 'text-[color:var(--accent)]' : 'text-mute')}>
-                {a && <span className="absolute top-0 h-[3px] w-10 rounded-b-full bg-[color:var(--accent)]" style={{ boxShadow: '0 0 12px var(--accent)' }} />}
-                <t.icon className="w-[22px] h-[22px]" strokeWidth={a ? 2.4 : 2} />{t.label}
+              <Link key={t.href} href={t.href} aria-current={a ? 'page' : undefined}
+                className={cx('relative h-[52px] flex items-center justify-center rounded-full transition-colors', a ? 'flex-none px-4' : 'flex-1 min-w-0')}>
+                {a && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[#ffffff]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                {a
+                  ? <span className="relative flex items-center gap-1.5 text-[#14161b] !text-[14px] font-semibold"><t.icon className="w-5 h-5" strokeWidth={2.3} />{t.label}</span>
+                  : <span className="relative flex flex-col items-center gap-0.5 text-[#a3a6b4] !text-[10.5px] font-medium"><t.icon className="w-[21px] h-[21px]" strokeWidth={1.9} />{t.label}</span>}
               </Link>
             );
           })}
