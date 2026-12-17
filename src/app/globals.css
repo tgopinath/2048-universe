@@ -666,3 +666,12 @@ section, .grid > * { min-width: 0; }
 
 .avatar-lock { background: rgba(10, 10, 30, 0.7); color: #ffd76a; }
 :root[data-mode="light"] .avatar-lock { background: rgba(20, 20, 58, 0.75); color: #ffd76a; }
+
+/* game screen: quiet round buttons and small labels */
+.play-btn { background: rgba(255, 255, 255, 0.06); color: var(--color-sub); }
+.play-btn:hover { color: var(--color-ink); }
+.play-count { background: var(--accent); color: #fff; }
+.play-label { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-mute); margin-bottom: 4px; }
+:root[data-mode="light"] .play-btn { background: #f2f1f8; color: #4a4a72; }
+.score-pop-side { left: auto !important; right: -6px; top: 14px !important; transform: translateX(100%); animation-name: float-up-side !important; }
+@keyframes float-up-side { from { transform: translate(100%, 0); opacity: 1; } to { transform: translate(100%, -28px); opacity: 0; } }
