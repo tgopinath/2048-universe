@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Play, Map as MapIcon, Flame, Trophy, Target, Crown, Medal, Zap, CheckCircle2, Users, Clock, Gamepad2, Globe, ChevronRight, Gift } from 'lucide-react';
-import { Avatar, Button, Card, Chip, Empty, Progress, Rail, SectionTitle, Stat, fmt, timeAgo, cx, myPhoto } from '@/components/ui';
+import { Avatar, Button, Card, CardArt, Chip, Empty, Progress, Rail, SectionTitle, Stat, fmt, timeAgo, cx, myPhoto } from '@/components/ui';
 import { ProfileHub, CustomizeFolds } from '@/components/ProfileParts';
 import { usePlayer } from '@/lib/store';
 import { MODES } from '@/lib/catalog';
@@ -73,10 +73,10 @@ export default function Home() {
         <SectionTitle action={<Link href="/play/" className="text-xs text-[color:var(--accent)] font-semibold">All</Link>}>Game modes</SectionTitle>
         <Rail>
           {MODES.map((m) => (
-            <Card key={m.id} href={m.href} className="p-4 min-h-36">
-              <div className="w-11 h-11 rounded-xl grid place-items-center" style={{ background: `color-mix(in srgb, ${m.color} 15%, transparent)`, color: m.color }}><m.icon className="w-5 h-5" /></div>
-              <div className="font-display font-bold tracking-wide mt-4">{m.name}</div>
-              <div className="text-[11px] font-hud font-bold tracking-widest uppercase mt-0.5" style={{ color: m.color }}>{m.tag}</div>
+            <Card key={m.id} href={m.href} className="p-3 pb-4">
+              <CardArt name={m.id} />
+              <div className="font-display font-bold tracking-wide mt-3 px-1">{m.name}</div>
+              <div className="text-[11px] font-hud font-bold tracking-widest uppercase mt-0.5 px-1" style={{ color: m.color }}>{m.tag}</div>
             </Card>
           ))}
         </Rail>
@@ -106,7 +106,7 @@ export default function Home() {
 
           <section>
             <SectionTitle action={<Link href="/stats/" className="text-xs text-[color:var(--accent)] font-semibold">All</Link>}>Recent games</SectionTitle>
-            {recent.length === 0 ? <Card><Empty icon={Gamepad2} title="No games yet" action={<Button href="/game/?m=classic" icon={Play}>Play</Button>} /></Card> : (
+            {recent.length === 0 ? <Card><Empty icon={Gamepad2} art="empty-history" title="No games yet" action={<Button href="/game/?m=classic" icon={Play}>Play</Button>} /></Card> : (
               <Rail>
                 {recent.map((s) => (
                   <Card key={s.id} href={`/replay/?id=${s.id}`} className="p-4">
@@ -158,7 +158,7 @@ function FriendBoard() {
     c.rpc('friend_leaderboard').then(({ data }) => setRows((data ?? []) as never));
   }, []);
   if (rows === null) return <div className="p-4 text-sm text-mute">Loading…</div>;
-  if (!rows.length) return <Empty icon={Users} title={backendEnabled() ? 'No friends yet' : 'Friends need an account'} body={backendEnabled() ? 'Add friends to compare scores here.' : 'Friend lists sync through the online backend. You can still challenge anyone with a link.'} action={<Button href="/challenge/" variant="outline" size="sm">Send a challenge link</Button>} />;
+  if (!rows.length) return <Empty icon={Users} art="empty-friends" title={backendEnabled() ? 'No friends yet' : 'Friends need an account'} body={backendEnabled() ? 'Add friends to compare scores here.' : 'Friend lists sync through the online backend. You can still challenge anyone with a link.'} action={<Button href="/challenge/" variant="outline" size="sm">Send a challenge link</Button>} />;
   return (
     <ul>{rows.slice(0, 5).map((r, i) => (
       <li key={i} className="flex items-center gap-3 px-3 py-2.5"><span className="w-5 text-center font-hud font-bold text-mute">{i + 1}</span><Avatar id={r.avatar} size={32} online={r.online} /><span className="flex-1 text-sm font-semibold truncate">{r.username}</span><span className="font-hud font-bold">{fmt(r.score)}</span></li>

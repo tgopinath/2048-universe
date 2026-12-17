@@ -195,10 +195,16 @@ export function Modal({ open, onClose, children, title, wide, dismissable = true
   );
 }
 
-export function Empty({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body?: ReactNode; action?: ReactNode }) {
+/** Hand-painted card illustration (public/art). */
+export function CardArt({ name, className }: { name: string; className?: string }) {
+  return <img src={`/art/${name}.jpg`} alt="" loading="lazy" draggable={false} className={cx('card-art block w-full aspect-[4/3] object-cover rounded-xl select-none', className)} />;
+}
+
+export function Empty({ icon: Icon, title, body, action, art }: { icon: LucideIcon; title: string; body?: ReactNode; action?: ReactNode; art?: string }) {
   return (
     <div className="text-center py-10 px-4">
-      <div className="mx-auto w-14 h-14 rounded-2xl grid place-items-center border border-white/10 bg-white/5 mb-3"><Icon className="w-6 h-6 text-[color:var(--accent)]" /></div>
+      {art ? <img src={`/art/${art}.jpg`} alt="" loading="lazy" className="mx-auto w-40 h-40 rounded-2xl object-cover mb-3" />
+        : <div className="mx-auto w-14 h-14 rounded-2xl grid place-items-center border border-white/10 bg-white/5 mb-3"><Icon className="w-6 h-6 text-[color:var(--accent)]" /></div>}
       <div className="font-display font-bold tracking-wide">{title}</div>
       {body && <div className="text-sm text-sub mt-1 max-w-sm mx-auto">{body}</div>}
       {action && <div className="mt-4 flex justify-center gap-2 flex-wrap">{action}</div>}

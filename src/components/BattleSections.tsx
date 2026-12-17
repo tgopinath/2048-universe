@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Swords, Users, KeyRound, Bot, Eye, Loader2, X, History, Radio } from 'lucide-react';
 import { AI_LEVELS } from '@/engine';
-import { Avatar, Button, Card, Chip, Empty, Rail, SectionTitle, cx, fmt, timeAgo, useToast, myPhoto } from '@/components/ui';
+import { Avatar, Button, Card, CardArt, Chip, Empty, Rail, SectionTitle, cx, fmt, timeAgo, useToast, myPhoto } from '@/components/ui';
 import { OnlineGate, useUser } from '@/components/Auth';
 import { OnlineMatch } from '@/components/OnlineMatch';
 import { sb } from '@/lib/backend';
@@ -22,7 +22,7 @@ export function BattleSections() {
             const wins = p.sessions.filter((s) => s.mode === 'ai' && s.opponent?.name === a.name && s.result === 'won').length;
             return (
               <Card key={a.id} href={owns(p, 'mode:ai') ? `/game/?m=ai&lvl=${a.id}` : '/shop/?item=mode:ai'} className="p-4">
-                <div className="flex items-center justify-between"><Bot className="w-6 h-6" style={{ color: ['#39FF14', '#00F5FF', '#FF8A00', '#FF2E93'][i] }} /><Chip color={['#39FF14', '#00F5FF', '#FF8A00', '#FF2E93'][i]}>{['Easy', 'Medium', 'Hard', 'Brutal'][i]}</Chip></div>
+                <div className="relative"><CardArt name={`ai-${a.id === 'legend' ? 'legend' : a.id === 'ace' ? 'ace' : a.id === 'pilot' ? 'pilot' : 'rookie'}`} /><Chip color={['#39FF14', '#00F5FF', '#FF8A00', '#FF2E93'][i]} className="absolute top-2 right-2 bg-black/55">{['Easy', 'Medium', 'Hard', 'Brutal'][i]}</Chip></div>
                 <div className="font-display font-bold tracking-wide mt-3">{a.name}</div>
                 <div className="text-[11px] text-mute font-hud mt-2 tracking-wider">{wins} WINS</div>
               </Card>
@@ -34,9 +34,9 @@ export function BattleSections() {
       <section>
         <SectionTitle>Online</SectionTitle>
         <Rail className="battle-rail">
-          <div><div className="text-sm font-semibold mb-2">Quick match</div><OnlineGate feature="Multiplayer"><QuickMatch /></OnlineGate></div>
-          <div><div className="text-sm font-semibold mb-2">Private room</div><OnlineGate feature="Private rooms"><Rooms /></OnlineGate></div>
-          <div><div className="text-sm font-semibold mb-2">Live matches</div><OnlineGate feature="Spectator mode"><LiveMatches /></OnlineGate></div>
+          <div className="glass rounded-2xl p-3"><CardArt name="online-quick" /><div className="text-sm font-semibold my-2 px-1">Quick match</div><OnlineGate feature="Multiplayer" compact><QuickMatch /></OnlineGate></div>
+          <div className="glass rounded-2xl p-3"><CardArt name="online-room" /><div className="text-sm font-semibold my-2 px-1">Private room</div><OnlineGate feature="Private rooms" compact><Rooms /></OnlineGate></div>
+          <div className="glass rounded-2xl p-3"><CardArt name="online-live" /><div className="text-sm font-semibold my-2 px-1">Live matches</div><OnlineGate feature="Spectator mode" compact><LiveMatches /></OnlineGate></div>
         </Rail>
       </section>
 
@@ -151,7 +151,7 @@ function LiveMatches() {
 function MatchHistory() {
   const p = usePlayer();
   const rows = p.sessions.filter((s) => s.opponent && (s.mode === 'battle' || s.mode === 'ai' || s.mode === 'challenge')).slice(0, 8);
-  if (!rows.length) return <Card><Empty icon={History} title="No matches yet" body="Battles against AI, friends and online players are listed here with replays." /></Card>;
+  if (!rows.length) return <Card><Empty icon={History} art="empty-history" title="No matches yet" /></Card>;
   return <Card className="divide-y divide-white/5">{rows.map((s) => (
     <a key={s.id} href={`/replay/?id=${s.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-white/5">
       <Chip color={s.result === 'won' ? '#39FF14' : '#FF2E93'}>{s.result === 'won' ? 'W' : 'L'}</Chip>

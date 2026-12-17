@@ -22,9 +22,11 @@ export function useUser() {
 }
 
 /** Shown wherever a feature needs the online backend. Honest about what is and isn't available. */
-export function OnlineGate({ feature, children }: { feature: string; children: React.ReactNode }) {
+export function OnlineGate({ feature, children, compact }: { feature: string; children: React.ReactNode; compact?: boolean }) {
   const { user, ready } = useUser();
   if (!backendEnabled()) {
+    if (compact) return <div className="px-1 text-xs font-hud font-bold tracking-wider text-mute uppercase">Coming soon</div>;
+    if (feature === 'Leaderboards') return <Card className="p-2"><Empty icon={CloudOff} art="empty-leaderboard" title="Leaderboards · coming soon" /></Card>;
     return (
       <Card className="p-2">
         <Empty icon={CloudOff} title={`${feature} · coming soon`} />

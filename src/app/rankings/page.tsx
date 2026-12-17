@@ -25,7 +25,7 @@ export default function Rankings() {
       <section>
         <SectionTitle>Your records</SectionTitle>
         <Card className="p-1">
-          {!mounted || personal.length === 0 ? <Empty icon={User} title="No records yet" body="Your best score in each mode shows here." /> : (
+          {!mounted || personal.length === 0 ? <Empty icon={User} art="empty-leaderboard" title="No records yet" /> : (
             <ul className="divide-y divide-white/5">{personal.map(([k, v]) => (
               <li key={k} className="flex items-center gap-3 px-4 py-3"><Trophy className="w-4 h-4 text-gold" /><span className="flex-1 text-sm font-semibold capitalize">{k.replace('time-', 'Time Attack ').replace(/(\d+)$/, (n) => (Number(n) >= 60 ? `${Number(n) / 60}m` : `${n}s`))}</span><span className="font-hud font-bold">{fmt(v ?? 0)}</span></li>
             ))}</ul>
@@ -63,7 +63,7 @@ function Board() {
       </div>
       {err && <Card className="p-4 text-sm text-pink">Could not load: {err}</Card>}
       {rows === null ? <div className="grid gap-2">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-14" />)}</div> : rows.length === 0 ? (
-        <Card><Empty icon={Trophy} title="No ranked games yet" body="Be the first verified score on this board." /></Card>
+        <Card><Empty icon={Trophy} art="empty-leaderboard" title="No ranked games yet" /></Card>
       ) : <>
         {top.length > 0 && <Podium rows={top} />}
         <Card className="divide-y divide-white/5">

@@ -56,7 +56,7 @@ function Shop() {
   return (
     <div className="max-w-4xl grid gap-7">
       <div>
-        <h1 className="font-display font-black text-2xl tracking-wider">SHOP</h1>
+        <div className="flex items-center gap-4"><img src="/art/shop.jpg" alt="" className="w-20 h-20 rounded-2xl object-cover" /><h1 className="font-display font-black text-2xl tracking-wider">SHOP</h1></div>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <Card className="p-4 flex items-center gap-3"><Coin className="w-9 h-9" /><div><div className="text-[11px] font-hud font-bold tracking-[0.2em] text-mute">COINS</div><div className="font-hud font-bold text-2xl tabular-nums">{mounted ? coinsOf(p).toLocaleString() : '—'}</div></div></Card>
           <Card className="p-4 flex items-center gap-3"><GemIcon className="w-8 h-8" /><div><div className="text-[11px] font-hud font-bold tracking-[0.2em] text-mute">GEMS</div><div className="font-hud font-bold text-2xl tabular-nums">{mounted ? gemsOf(p) : '—'}</div></div></Card>
@@ -66,7 +66,7 @@ function Shop() {
       <section>
         <SectionTitle kicker="Free">Earn more</SectionTitle>
         <Card className="p-4 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl grid place-items-center bg-[#ffc83d]/15 shrink-0"><PlayCircle className="w-7 h-7 text-[#e0a400]" /></div>
+          <img src="/art/rewards.jpg" alt="" className="w-14 h-14 rounded-2xl object-cover shrink-0" />
           <div className="flex-1 min-w-0">
             <div className="font-semibold">Watch an ad · +{AD.coins} coins</div>
             <div className="text-xs text-mute font-hud tracking-wider mt-0.5">{left}/{AD.perDay} TODAY</div>

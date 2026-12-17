@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
-import { Card, Chip, Rail, SectionTitle, fmt } from '@/components/ui';
+import { Card, CardArt, Chip, Rail, SectionTitle, fmt } from '@/components/ui';
 import { GemIcon } from '@/components/Wallet';
 import { MODES, EXTRAS } from '@/lib/catalog';
 import { BattleSections } from '@/components/BattleSections';
@@ -76,15 +76,15 @@ export default function PlayPage() {
               const price = lockId ? MODE_ITEMS.find((x) => x.id === lockId)?.price.gems : undefined;
               const line = mounted ? progressLine(m.id, p) : null;
               return (
-                <Card key={m.id} href={locked ? `/shop/?item=${lockId}` : m.href} className="p-5 min-h-44">
-                  <div className="flex items-start justify-between">
-                    <div className="w-12 h-12 rounded-2xl grid place-items-center" style={{ background: `color-mix(in srgb, ${m.color} 15%, transparent)`, color: m.color }}><m.icon className="w-6 h-6" /></div>
-                    {m.online && !backendEnabled() && <Chip color="#696987">Offline</Chip>}
-                    {locked && <span className="clear-badge inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-hud font-bold"><Lock className="w-3 h-3" /><GemIcon className="w-3.5 h-3.5" />{price}</span>}
+                <Card key={m.id} href={locked ? `/shop/?item=${lockId}` : m.href} className="p-3 pb-4">
+                  <div className="relative">
+                    <CardArt name={m.id} />
+                    {m.online && !backendEnabled() && <Chip color="#696987" className="absolute top-2 right-2">Offline</Chip>}
+                    {locked && <span className="clear-badge absolute top-2 right-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-hud font-bold bg-black/60 text-white"><Lock className="w-3 h-3" /><GemIcon className="w-3.5 h-3.5" />{price}</span>}
                   </div>
-                  <div className="font-display font-bold tracking-wide mt-4">{m.name}</div>
-                  <div className="text-[11px] font-hud font-bold tracking-widest uppercase mt-0.5" style={{ color: m.color }}>{m.tag}</div>
-                  {line && !m.online && <div className="mode-progress mt-3 text-xs font-semibold rounded-lg px-2.5 py-1.5 inline-block">{locked ? `${price} gems` : line}</div>}
+                  <div className="font-display font-bold tracking-wide mt-3 px-1">{m.name}</div>
+                  <div className="text-[11px] font-hud font-bold tracking-widest uppercase mt-0.5 px-1" style={{ color: m.color }}>{m.tag}</div>
+                  {line && !m.online && <div className="mode-progress mt-2 ml-1 text-xs font-semibold rounded-lg px-2.5 py-1.5 inline-block">{locked ? `${price} gems` : line}</div>}
                 </Card>
               );
             })}
