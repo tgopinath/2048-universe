@@ -12,7 +12,7 @@ type P = { id: string; username: string; avatar: number; country: string; player
 export default function Friends() {
   return (
     <div className="grid gap-6">
-      <div><h1 className="font-display font-black text-2xl tracking-wider">FRIENDS & CLANS</h1><p className="text-sub text-sm mt-1">Add friends, follow rivals, compare stats and battle as a clan.</p></div>
+      <div><h1 className="font-display font-black text-2xl tracking-wider">FRIENDS & CLANS</h1></div>
       <OnlineGate feature="Friends"><Social /></OnlineGate>
       <LocalFeed />
     </div>

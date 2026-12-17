@@ -3,7 +3,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Swords, Users, KeyRound, Bot, Eye, Loader2, X, History, Radio } from 'lucide-react';
 import { AI_LEVELS } from '@/engine';
-import { Avatar, Button, Card, Chip, Empty, SectionTitle, cx, fmt, timeAgo, useToast, myPhoto } from '@/components/ui';
+import { Avatar, Button, Card, Chip, Empty, Rail, SectionTitle, cx, fmt, timeAgo, useToast, myPhoto } from '@/components/ui';
 import { OnlineGate, useUser } from '@/components/Auth';
 import { OnlineMatch } from '@/components/OnlineMatch';
 import { sb } from '@/lib/backend';
@@ -32,35 +32,34 @@ function Lobby() {
           <div className="font-display font-black text-4xl sm:text-6xl" style={{ background: 'linear-gradient(90deg,#00F5FF,#9D4EDD,#FF2E93)', WebkitBackgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 0 20px rgba(157,78,221,.6))' }}>VS</div>
           <div className="text-center"><div className="w-[72px] h-[72px] mx-auto rounded-full border-2 border-dashed border-pink/60 grid place-items-center text-pink"><Swords className="w-7 h-7" /></div><div className="font-display font-bold mt-2">Opponent</div><div className="text-xs text-pink font-hud tracking-widest">FIND A MATCH</div></div>
         </div>
-        <p className="relative text-center text-sm text-sub mt-5 max-w-lg mx-auto">Every player gets the identical seed and starting board. Two minutes. Highest validated score wins.</p>
       </section>
 
-      <div className="grid lg:grid-cols-2 gap-5">
-        <section><SectionTitle kicker="Online">Quick match</SectionTitle><OnlineGate feature="Multiplayer"><QuickMatch /></OnlineGate></section>
-        <section><SectionTitle kicker="Play friends">Private room</SectionTitle><OnlineGate feature="Private rooms"><Rooms /></OnlineGate></section>
-      </div>
-
       <section id="ai">
-        <SectionTitle kicker="Offline · always available">AI rivals</SectionTitle>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <SectionTitle>AI rivals</SectionTitle>
+        <Rail>
           {AI_LEVELS.map((a, i) => {
             const wins = p.sessions.filter((s) => s.mode === 'ai' && s.opponent?.name === a.name && s.result === 'won').length;
             return (
               <Card key={a.id} href={`/game/?m=ai&lvl=${a.id}`} className="p-4">
                 <div className="flex items-center justify-between"><Bot className="w-6 h-6" style={{ color: ['#39FF14', '#00F5FF', '#FF8A00', '#FF2E93'][i] }} /><Chip color={['#39FF14', '#00F5FF', '#FF8A00', '#FF2E93'][i]}>{['Easy', 'Medium', 'Hard', 'Brutal'][i]}</Chip></div>
                 <div className="font-display font-bold tracking-wide mt-3">{a.name}</div>
-                <div className="text-xs text-sub mt-1">{['Plays loosely, makes mistakes.', 'Looks one move ahead.', 'Expectimax, depth 2.', 'Expectimax, depth 3. Fast.'][i]}</div>
                 <div className="text-[11px] text-mute font-hud mt-2 tracking-wider">{wins} WINS</div>
               </Card>
             );
           })}
-        </div>
+        </Rail>
       </section>
 
-      <div className="grid lg:grid-cols-2 gap-5">
-        <section><SectionTitle kicker="Spectator mode">Live matches</SectionTitle><OnlineGate feature="Spectator mode"><LiveMatches /></OnlineGate></section>
-        <section><SectionTitle kicker="Your record">Match history</SectionTitle><MatchHistory /></section>
-      </div>
+      <section>
+        <SectionTitle>Online</SectionTitle>
+        <Rail className="battle-rail">
+          <div><div className="text-sm font-semibold mb-2">Quick match</div><OnlineGate feature="Multiplayer"><QuickMatch /></OnlineGate></div>
+          <div><div className="text-sm font-semibold mb-2">Private room</div><OnlineGate feature="Private rooms"><Rooms /></OnlineGate></div>
+          <div><div className="text-sm font-semibold mb-2">Live matches</div><OnlineGate feature="Spectator mode"><LiveMatches /></OnlineGate></div>
+        </Rail>
+      </section>
+
+      <section><SectionTitle>Match history</SectionTitle><MatchHistory /></section>
     </div>
   );
 }

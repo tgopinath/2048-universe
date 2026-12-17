@@ -106,6 +106,6 @@ export function buildGame(q: URLSearchParams): Built {
         backHref: '/editor/',
       };
     }
-    default: return { config: classicConfig(randomSeed()), backHref: '/play/', next: '/play/sizes/', nextLabel: 'Next: Board sizes' };
+    default: return { config: classicConfig(randomSeed()), backHref: '/', next: '/play/sizes/', nextLabel: 'Next: Board sizes' };
   }
 }

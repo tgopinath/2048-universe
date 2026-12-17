@@ -12,7 +12,6 @@ export default function SurvivalPage() {
   return (
     <div className="max-w-3xl">
       <h1 className="font-display font-black text-2xl tracking-wider">SURVIVAL</h1>
-      <p className="text-sub text-sm mt-1">Last the number of moves without the board filling up. Every 45 moves an extra tile appears per move, and a locked tile drops every 30 moves. No undo or hints. Clear a level to open the next.</p>
       <div className="mt-3 flex gap-2"><Chip color="#39FF14">{cleared}/{SURVIVAL_LEVELS.length} cleared</Chip><Chip color="#FFD700"><Trophy className="w-3 h-3" />Best score {best ? fmt(best) : '—'}</Chip></div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
         {SURVIVAL_LEVELS.map((m, i) => {

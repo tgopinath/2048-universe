@@ -39,7 +39,7 @@ export interface PlayerData {
     nameSource?: 'google' | 'user';
     tileSkin: string; boardSkin: string; isPublic: boolean; createdAt: number; onboarded: boolean;
   };
-  settings: { sfx: number; music: number; muted: boolean; haptics: boolean; reducedMotion: boolean; light?: boolean };
+  settings: { sfx: number; music: number; muted: boolean; haptics: boolean; reducedMotion: boolean; light?: boolean; /** app theme (look) id */ look?: string };
   xp: number;
   sessions: Session[];
   totals: {

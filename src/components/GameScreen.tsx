@@ -12,7 +12,7 @@ import {
   type AiLevel, type Dir, type GameConfig, type GameState, type MoveResult,
 } from '@/engine';
 import { Board, type BoardHandle } from './Board';
-import { Button, Chip, Modal, ThemeToggle, cx, fmt, useToast, fmtDuration } from './ui';
+import { Button, Chip, Modal, cx, fmt, useToast, fmtDuration } from './ui';
 import { sfx, setMusic } from '@/lib/sound';
 import { haptic, share, publicOrigin } from '@/lib/platform';
 import { recordSession, bestSession, modeKey, type Achievement } from '@/lib/progression';
@@ -345,7 +345,6 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
           <div className="text-[11px] text-mute font-hud tracking-widest uppercase truncate">{world ? `World ${world.id} · ${world.mechanic}` : modeSubtitle(cfg)}</div>
         </div>
         <button aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => update((p) => { p.settings.muted = !p.settings.muted; })} className="w-11 h-11 grid place-items-center rounded-xl border border-white/10 bg-white/5 text-sub hover:text-white">{muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}</button>
-        <ThemeToggle />
         <button aria-label="Pause" onClick={() => setPhase((p) => (p === 'playing' ? 'paused' : p))} className="w-11 h-11 grid place-items-center rounded-xl border border-white/10 bg-white/5 text-sub hover:text-white"><Pause className="w-5 h-5" /></button>
       </div>
 
@@ -476,10 +475,8 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
             </BriefRow>
           )}
           {cfg.mode === 'time' && <BriefRow icon={Star} k="Bonus" tone="text-green">Every second left adds 10 points</BriefRow>}
-          {cfg.continueAfterWin && cfg.objective.type !== 'endless' && <p className="text-xs text-mute">After you reach the goal you can keep playing for a higher score.</p>}
-          <p className="text-xs text-mute">Swipe on the board{typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches ? ' or use the arrow keys' : ''} to slide every tile. Two equal tiles merge into one.</p>
         </div>
-        <Button icon={Play} size="lg" className="w-full mt-5" onClick={() => setBriefOpen(false)}>Start</Button>
+        <Button icon={Play} size="lg" className="w-full mt-5" onClick={() => setBriefOpen(false)}>Ready</Button>
       </Modal>
 
       {/* results */}
@@ -542,7 +539,6 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
                   </motion.div>
                 )}
               </AnimatePresence>
-              <p className="text-[11px] text-mute text-center">Share sends a friend this exact board to beat your {fmt(result.session.score)}.</p>
             </div>
           </div>
         )}

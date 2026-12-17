@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Lock, Pencil, Globe, EyeOff, Copy, Trophy, Layers, Percent, Flame, Medal, Users, Gamepad2, BarChart3, Settings, Share2, ShoppingBag } from 'lucide-react';
+import { Lock, Pencil, Globe, EyeOff, Copy, Trophy, Layers, Percent, Flame, Medal, Users, Gamepad2, BarChart3, Settings, Share2, ShoppingBag, ChevronDown } from 'lucide-react';
 import { AccountCard } from '@/components/AccountCard';
-import { Avatar, Button, Card, Chip, Modal, Progress, SectionTitle, Stat, cx, flag, fmt, timeAgo, useToast, myPhoto } from '@/components/ui';
+import { ThemePicker } from '@/components/ThemePicker';
+import { Avatar, Button, Card, Chip, Modal, Progress, Rail, SectionTitle, Stat, cx, flag, fmt, timeAgo, useToast, myPhoto } from '@/components/ui';
 import { usePlayer, update } from '@/lib/store';
 import { useRouter } from 'next/navigation';
 import { COSMETIC_PRICES } from '@/lib/economy';
@@ -62,22 +63,24 @@ export default function Profile() {
         <div className="relative mt-5 pt-4 border-t border-white/10"><AccountCard compact /></div>
       </section>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-        <Stat label="High score" value={fmt(t.bestScore)} icon={Trophy} color="#FFD700" />
-        <Stat label="High tile" value={String(t.bestTile || '—')} icon={Layers} color="#FF2E93" />
-        <Stat label="Victories" value={fmt(t.wins)} icon={Medal} color="#39FF14" />
-        <Stat label="Win rate" value={`${t.games ? Math.round((t.wins / t.games) * 100) : 0}%`} icon={Percent} />
-        <Stat label="Streak" value={String(t.streak)} icon={Flame} color="#FF8A00" />
-        <Stat label="Achievements" value={`${Object.keys(p.achievements).length}/${ACHIEVEMENTS.length}`} icon={Medal} color="#FFD700" />
-        <Stat label="Games" value={fmt(t.games)} icon={Gamepad2} />
-        <Stat label="Friends" value="—" sub="online feature" icon={Users} />
-      </div>
+      <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4"><Button variant="ghost" size="sm" icon={ShoppingBag} href="/shop/">Shop</Button><Button variant="ghost" size="sm" icon={BarChart3} href="/stats/">Analytics</Button><Button variant="ghost" size="sm" icon={Medal} href="/achievements/">Achievements</Button><Button variant="ghost" size="sm" icon={Users} href="/friends/">Friends</Button><Button variant="ghost" size="sm" icon={Settings} href="/settings/">Settings</Button></div>
 
-      <div className="flex flex-wrap gap-2"><Button variant="ghost" icon={ShoppingBag} href="/shop/">Shop</Button><Button variant="ghost" icon={BarChart3} href="/stats/">Analytics</Button><Button variant="ghost" icon={Medal} href="/achievements/">Achievements</Button><Button variant="ghost" icon={Users} href="/friends/">Friends</Button><Button variant="ghost" icon={Settings} href="/settings/">Settings</Button></div>
+      <Fold title="Stats">
+        <Rail>
+          <Stat label="High score" value={fmt(t.bestScore)} icon={Trophy} color="#FFD700" />
+          <Stat label="High tile" value={String(t.bestTile || '—')} icon={Layers} color="#FF2E93" />
+          <Stat label="Victories" value={fmt(t.wins)} icon={Medal} color="#39FF14" />
+          <Stat label="Win rate" value={`${t.games ? Math.round((t.wins / t.games) * 100) : 0}%`} icon={Percent} />
+          <Stat label="Streak" value={String(t.streak)} icon={Flame} color="#FF8A00" />
+          <Stat label="Achievements" value={`${Object.keys(p.achievements).length}/${ACHIEVEMENTS.length}`} icon={Medal} color="#FFD700" />
+          <Stat label="Games" value={fmt(t.games)} icon={Gamepad2} />
+        </Rail>
+      </Fold>
+
+      <Fold title="Theme"><ThemePicker /></Fold>
 
       {(['avatar', 'frame', 'theme', 'tiles', 'board'] as const).map((kind) => (
-        <section key={kind}>
-          <SectionTitle kicker="Customize">{{ avatar: 'Avatar', frame: 'Profile frame', theme: 'Neon theme', tiles: 'Tile skin', board: 'Board' }[kind]}</SectionTitle>
+        <Fold key={kind} title={{ avatar: 'Avatar', frame: 'Profile frame', theme: 'Neon accent', tiles: 'Tile skin', board: 'Board' }[kind]}>
           <div className={cx('grid gap-2.5', kind === 'avatar' ? 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-12' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5')}>
             {kind === 'avatar' && p.profile.photo && (
               <button onClick={() => update((d) => { d.profile.avatarSource = 'google'; })} title="Your Google photo" className={cx('relative glass rounded-2xl p-3 text-left transition active:scale-95', myPhoto(p.profile) && 'glass-hi')}>
@@ -102,7 +105,7 @@ export default function Profile() {
               );
             })}
           </div>
-        </section>
+        </Fold>
       ))}
 
       <EditProfile open={edit} onClose={() => setEdit(false)} />
@@ -141,5 +144,18 @@ function EditProfile({ open, onClose }: { open: boolean; onClose: () => void }) 
       </label>
       <Button className="w-full mt-5" onClick={save} disabled={name.trim().length < 2}>Save</Button>
     </Modal>
+  );
+}
+
+/** Collapsed section: just a title row until tapped. */
+function Fold({ title, children }: { title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="glass rounded-2xl">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="w-full flex items-center justify-between px-4 h-14 !text-[15px] font-semibold">
+        {title}<ChevronDown className={cx('w-5 h-5 text-mute transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && <div className="px-4 pb-4">{children}</div>}
+    </section>
   );
 }

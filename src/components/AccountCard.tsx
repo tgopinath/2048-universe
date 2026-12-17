@@ -54,7 +54,6 @@ export function AccountCard({ compact }: { compact?: boolean }) {
     }
     return (
       <div>
-        <p className="text-sm text-sub mb-3">Sign in to save your progress and use your Google name and photo. Play on any device.</p>
         {googleBtn}
         {a.error && <p className="text-xs text-pink mt-2">{a.error}</p>}
       </div>
@@ -81,9 +80,8 @@ export function AccountCard({ compact }: { compact?: boolean }) {
   }
   return (
     <Card className="p-4">
-      <div className="text-sm text-sub">Sign in to keep your progress safe and continue on any phone, tablet or computer — the website, the Android app and games.baniantreee.com share it.</div>
       <button disabled={busy || !a.ready} onClick={async () => { setBusy(true); await signInWithGoogle(); setBusy(false); }}
-        className="btn-3d mt-3 w-full h-12 rounded-xl bg-[#ffffff] text-[#1f1f1f] border border-[#dadce0] font-semibold flex items-center justify-center gap-3 disabled:opacity-50 transition">
+        className="btn-3d w-full h-12 rounded-xl bg-[#ffffff] text-[#1f1f1f] border border-[#dadce0] font-semibold flex items-center justify-center gap-3 disabled:opacity-50 transition">
         <GoogleG />{busy ? 'Signing in…' : 'Continue with Google'}
       </button>
       {a.error && <p className="text-xs text-pink mt-2">{a.error}</p>}

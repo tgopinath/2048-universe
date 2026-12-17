@@ -28,7 +28,6 @@ export default function Campaign() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display font-black text-2xl tracking-wider">LEVEL JOURNEY</h1>
-          <p className="text-sub text-sm mt-1">10 worlds · 100 levels · each world adds a new mechanic and ends in a boss. Beat the boss and earn 15★ in a world to open the next. More stars = finish with more moves or time left.</p>
         </div>
         <div className="flex gap-2"><Chip color="#FFD700"><Star className="w-3 h-3 fill-current" />{mounted ? totalStars : 0}/300</Chip><Chip>{mounted ? Object.keys(p.levels).length : 0}/100 cleared</Chip></div>
       </div>
@@ -46,7 +45,6 @@ export default function Campaign() {
                 <div>
                   <div className="text-[11px] font-hud font-bold tracking-[0.3em] uppercase" style={{ color: w.hue }}>World {w.id} · {w.tier}</div>
                   <h2 className="font-display font-black text-xl tracking-wider mt-1">{w.name}</h2>
-                  <p className="text-sm text-sub mt-1">{w.blurb}</p>
                   <div className="flex flex-wrap gap-2 mt-3"><Chip color={w.hue}>{w.mechanic}</Chip>{reward && <Chip color="#FFD700"><Gift className="w-3 h-3" />{COSMETICS.find((c) => c.id === reward)?.name}</Chip>}</div>
                   <div className="mt-4 max-w-xs"><div className="flex justify-between text-xs text-mute font-hud mb-1"><span>PROGRESS</span><span>{mounted ? cleared : 0}/10</span></div><Progress value={mounted ? cleared / 10 : 0} color={`linear-gradient(90deg, ${w.hue}, #9D4EDD)`} /></div>
                   {w.id > 1 && (() => {
@@ -113,7 +111,6 @@ function LevelSheet({ level, onClose, best, stars }: { level: number; onClose: (
         <Row icon={Skull} k="Twist" v={twistText(cfg).join(' · ') || 'None — plain 2048 rules'} />
         <Row icon={Star} k="Best" v={best ? fmt(best) : '—'} />
       </div>
-      <p className="text-xs text-mute mt-3">Stars: reach the goal with more {cfg.timeLimit ? 'time' : 'moves'} left for up to 3★. Undo ×{cfg.undo}, hints ×{cfg.hints}.</p>
       <Button href={`/game/?m=level&l=${level}`} icon={Play} size="lg" className="w-full mt-5">Play level {level}</Button>
     </Modal>
   );

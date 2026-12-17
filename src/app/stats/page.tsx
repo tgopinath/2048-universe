@@ -69,7 +69,7 @@ export default function Stats() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display font-black text-2xl tracking-wider">ANALYTICS</h1><p className="text-sub text-sm mt-1">Every number here comes from games you actually played on this device{p.sessions.length >= 300 ? ' (last 300 games kept for charts; totals are lifetime)' : ''}.</p></div>
+        <div><h1 className="font-display font-black text-2xl tracking-wider">ANALYTICS</h1></div>
         <div className="flex gap-2"><Button variant="ghost" icon={Share2} onClick={shareDash}>Public link</Button><Button icon={Download} onClick={card}>Share card</Button></div>
       </div>
 

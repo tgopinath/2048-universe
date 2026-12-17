@@ -27,8 +27,7 @@ export function OnlineGate({ feature, children }: { feature: string; children: R
   if (!backendEnabled()) {
     return (
       <Card className="p-2">
-        <Empty icon={CloudOff} title={`${feature} needs the online backend`}
-          body="This build is running offline, so there are no other players to show. Everything single-player — campaign, daily, AI rivals, ghosts and challenge links — works fully." />
+        <Empty icon={CloudOff} title={`${feature} · coming soon`} />
       </Card>
     );
   }

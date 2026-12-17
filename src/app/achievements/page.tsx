@@ -20,7 +20,7 @@ export default function Achievements() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display font-black text-2xl tracking-wider">ACHIEVEMENTS</h1><p className="text-sub text-sm mt-1">{got} of {ACHIEVEMENTS.length} unlocked · rewards are cosmetic only — nothing here makes you stronger.</p></div>
+        <div><h1 className="font-display font-black text-2xl tracking-wider">ACHIEVEMENTS</h1></div>
         <div className="flex gap-1 glass rounded-xl p-1">{(['all', 'unlocked', 'locked'] as const).map((f) => <button key={f} onClick={() => setFilter(f)} className={cx('h-9 px-3 rounded-lg text-sm font-semibold capitalize', filter === f ? 'bg-[color:var(--accent)]/15 text-[color:var(--accent)]' : 'text-sub')}>{f}</button>)}</div>
       </div>
       <Progress value={got / ACHIEVEMENTS.length} />

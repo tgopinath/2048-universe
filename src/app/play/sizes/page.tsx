@@ -14,7 +14,6 @@ export default function SizesPage() {
   return (
     <div className="max-w-3xl">
       <h1 className="font-display font-black text-2xl tracking-wider">BOARD SIZES</h1>
-      <p className="text-sub text-sm mt-1">Classic rules on a different board, with three target tiles each. No move or time limit — the game ends when the board is full. Make one target to open the next.</p>
       <div className="mt-3"><Chip color="#39FF14">{cleared}/{all.length} cleared</Chip></div>
       <div className="grid sm:grid-cols-2 gap-3 mt-4">
         {SIZE_OPTIONS.map((o) => {
@@ -27,7 +26,6 @@ export default function SizesPage() {
                 <span className="font-display font-black text-2xl text-gold flex items-center gap-2"><Grid3x3 className="w-5 h-5" />{o.n}×{o.n}</span>
                 <span className="text-xs text-mute font-hud tracking-wider flex items-center gap-1"><Trophy className="w-3 h-3" />BEST {best ? fmt(best) : '—'}</span>
               </div>
-              <div className="text-xs text-sub mt-1">{o.note}</div>
               <div className="grid grid-cols-3 gap-2 mt-3">
                 {tiers.map((t, i) => {
                   const done = isCleared(p, `size-${o.n}-${t}`);
@@ -51,7 +49,6 @@ export default function SizesPage() {
           );
         })}
       </div>
-      <p className="text-xs text-mute mt-4">Bigger boards are not ranked online.</p>
     </div>
   );
 }

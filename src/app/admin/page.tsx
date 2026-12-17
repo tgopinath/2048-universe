@@ -13,7 +13,7 @@ const TABS = ['Overview', 'Users', 'Reports', 'Content'] as const;
 export default function Admin() {
   return (
     <div className="grid gap-6">
-      <div><h1 className="font-display font-black text-2xl tracking-wider flex items-center gap-2"><Shield className="w-6 h-6 text-pink" />ADMIN CONSOLE</h1><p className="text-sub text-sm mt-1">Live numbers from the production database. Admin role required.</p></div>
+      <div><h1 className="font-display font-black text-2xl tracking-wider flex items-center gap-2"><Shield className="w-6 h-6 text-pink" />ADMIN CONSOLE</h1></div>
       <OnlineGate feature="The admin console"><Console /></OnlineGate>
     </div>
   );

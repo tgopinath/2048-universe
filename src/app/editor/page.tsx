@@ -49,7 +49,7 @@ export default function Editor() {
   }
   return (
     <div className="grid gap-6">
-      <div><h1 className="font-display font-black text-2xl tracking-wider">CUSTOM BOARDS</h1><p className="text-sub text-sm mt-1">Paint a starting board, pick the rules, then play it or send it to friends.</p></div>
+      <div><h1 className="font-display font-black text-2xl tracking-wider">CUSTOM BOARDS</h1></div>
       <div className="grid lg:grid-cols-[minmax(0,420px)_1fr] gap-6">
         <div>
           <div className="relative">

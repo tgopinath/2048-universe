@@ -19,7 +19,7 @@ export default function Rankings() {
   const personal = Object.entries(p.totals.bestByMode).filter(([, v]) => v).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
   return (
     <div className="grid gap-6">
-      <div><h1 className="font-display font-black text-2xl tracking-wider">LEADERBOARDS</h1><p className="text-sub text-sm mt-1">Only server-verified games count — every ranked score is re-played move by move.</p></div>
+      <div><h1 className="font-display font-black text-2xl tracking-wider">LEADERBOARDS</h1></div>
       <OnlineGate feature="Leaderboards"><Board /></OnlineGate>
       <section>
         <SectionTitle kicker="This device">Your personal records</SectionTitle>

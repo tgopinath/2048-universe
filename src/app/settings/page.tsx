@@ -8,6 +8,7 @@ import { haptic, platform } from '@/lib/platform';
 import { backendEnabled, sb } from '@/lib/backend';
 import { useUser } from '@/components/Auth';
 import { AccountCard } from '@/components/AccountCard';
+import { ThemePicker } from '@/components/ThemePicker';
 
 export default function SettingsPage() {
   const p = usePlayer();
@@ -21,6 +22,10 @@ export default function SettingsPage() {
   return (
     <div className="max-w-2xl grid gap-6">
       <h1 className="font-display font-black text-2xl tracking-wider">SETTINGS</h1>
+      <section>
+        <SectionTitle>Theme</SectionTitle>
+        <ThemePicker />
+      </section>
       <section>
         <SectionTitle kicker="Account">Sign in</SectionTitle>
         <AccountCard />
@@ -36,7 +41,6 @@ export default function SettingsPage() {
       <section>
         <SectionTitle kicker="Feel">Feedback & accessibility</SectionTitle>
         <Card className="p-4 grid gap-4">
-          <Toggle icon={Sun} label="Light theme" hint="Bright background instead of the dark neon look" checked={!!s.light} onChange={(v) => update((d) => { d.settings.light = v; })} />
           <Toggle icon={Vibrate} label="Haptic feedback" hint="Vibration on merges, on supported phones" checked={s.haptics} onChange={(v) => { update((d) => { d.settings.haptics = v; }); if (v) haptic('medium'); }} />
           <Toggle icon={Accessibility} label="Reduce motion" hint="Turns off sliding, glow pulses and particle effects" checked={s.reducedMotion} onChange={(v) => update((d) => { d.settings.reducedMotion = v; })} />
         </Card>
@@ -78,7 +82,7 @@ function Slider({ icon: Icon, label, value, onChange }: { icon: typeof Volume2; 
 function Toggle({ icon: Icon, label, hint, checked, onChange }: { icon: typeof Volume2; label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex items-center justify-between gap-3 cursor-pointer min-h-11">
-      <span className="flex items-start gap-2"><Icon className="w-4 h-4 mt-0.5 text-[color:var(--accent)]" /><span><span className="text-sm font-semibold block">{label}</span>{hint && <span className="text-xs text-mute">{hint}</span>}</span></span>
+      <span className="flex items-start gap-2"><Icon className="w-4 h-4 mt-0.5 text-[color:var(--accent)]" /><span><span className="text-sm font-semibold block">{label}</span></span></span>
       <button role="switch" aria-checked={checked} onClick={(e) => { e.preventDefault(); onChange(!checked); }} className={cx('switch relative w-12 h-7 rounded-full transition shrink-0', checked && 'on')}>
         <span className="absolute top-1 w-5 h-5 rounded-full bg-[#ffffff] shadow-sm transition-all" style={{ left: checked ? 26 : 4 }} />
       </button>

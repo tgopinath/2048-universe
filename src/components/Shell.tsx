@@ -6,14 +6,15 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check, ArrowLeft, ShoppingBag,
 } from 'lucide-react';
-import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, ThemeToggle, cx, timeAgo, myPhoto } from './ui';
-import { usePlayer, update } from '@/lib/store';
+import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, cx, timeAgo, myPhoto } from './ui';
+import { usePlayer, update, getData } from '@/lib/store';
 import { levelFromXp, checkLogin, LOGIN_REWARDS, rankTitle, unlockLevelAvatars } from '@/lib/progression';
 import { isNative, haptic } from '@/lib/platform';
 import { sfx } from '@/lib/sound';
 import { initBaniantree } from '@/lib/baniantree';
 import { initAccount } from '@/lib/account';
 import { ensureWallet } from '@/lib/economy';
+import { lookOf } from '@/lib/looks';
 import { WalletPill } from './Wallet';
 
 const SIDE = [
@@ -62,14 +63,25 @@ export function Shell({ children }: { children: ReactNode }) {
   const isActive = (href: string, also: string[] = []) => (href === '/' ? norm === '/' : norm.startsWith(href) || also.some((a) => norm.startsWith(a)));
 
   useEffect(() => { setMounted(true); ensureWallet(); initBaniantree(); initAccount(); unlockLevelAvatars(); }, []);
+  // a fresh app launch goes straight to a Classic board (once per launch; the menus are a back-tap away)
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('u2048:launched')) return;
+      sessionStorage.setItem('u2048:launched', '1');
+      if (norm === '/' && getData().profile.onboarded) router.replace('/game/?m=classic');
+    } catch { /* storage blocked: stay on home */ }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // theme + motion prefs
   useEffect(() => {
     document.documentElement.dataset.theme = p.profile.theme;
     document.documentElement.dataset.motion = p.settings.reducedMotion ? 'reduced' : 'full';
-    document.documentElement.dataset.mode = p.settings.light ? 'light' : 'dark';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', p.settings.light ? '#ffffff' : '#050510');
-    if (isNative()) import('@capacitor/status-bar').then(({ StatusBar, Style }) => { StatusBar.setStyle({ style: p.settings.light ? Style.Light : Style.Dark }).catch(() => {}); StatusBar.setBackgroundColor?.({ color: p.settings.light ? '#ffffff' : '#050510' }).catch(() => {}); });
-  }, [p.profile.theme, p.settings.reducedMotion, p.settings.light]);
+    const look = lookOf(p.settings.look ?? (p.settings.light ? 'minimal' : 'neon'));
+    document.documentElement.dataset.look = look.id;
+    document.documentElement.dataset.mode = look.mode;
+    if (look.id !== 'neon') document.documentElement.dataset.theme = 'cyan'; // accent cosmetics belong to the Neon look
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.mode === 'light' ? '#ffffff' : '#050510');
+    if (isNative()) import('@capacitor/status-bar').then(({ StatusBar, Style }) => { StatusBar.setStyle({ style: look.mode === 'light' ? Style.Light : Style.Dark }).catch(() => {}); StatusBar.setBackgroundColor?.({ color: look.mode === 'light' ? '#ffffff' : '#050510' }).catch(() => {}); });
+  }, [p.profile.theme, p.settings.reducedMotion, p.settings.light, p.settings.look]);
 
   // daily login reward (after onboarding)
   useEffect(() => {
@@ -148,7 +160,6 @@ export function Shell({ children }: { children: ReactNode }) {
             <div className="flex-1 lg:hidden" />
 
             <WalletPill className="lg:mr-1" />
-            <ThemeToggle className="hidden sm:grid" />
             <IconButton icon={Bell} label="Notifications" onClick={() => setNotices(true)} badge={mounted ? unread : 0} />
             <IconButton icon={Settings} label="Settings" href="/settings/" active={isActive('/settings/')} className="hidden sm:grid" />
           </div>

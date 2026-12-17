@@ -88,16 +88,19 @@ export function IconButton({ icon: Icon, label, onClick, href, active, className
   return <button aria-label={label} title={label} onClick={onClick} className={cls}><Icon className="w-5 h-5" />{b}</button>;
 }
 
-export function SectionTitle({ children, action, kicker }: { children: ReactNode; action?: ReactNode; kicker?: string }) {
+/** Section heading. (The old small "kicker" line above titles is no longer shown — the UI explains itself.) */
+export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode; kicker?: string }) {
   return (
     <div className="flex items-end justify-between gap-3 mb-3">
-      <div>
-        {kicker && <div className="text-[11px] tracking-[0.25em] uppercase text-mute font-hud font-semibold">{kicker}</div>}
-        <h2 className="font-display text-[15px] sm:text-base font-bold tracking-wider uppercase">{children}</h2>
-      </div>
+      <h2 className="font-display text-[15px] sm:text-base font-bold tracking-wider uppercase">{children}</h2>
       {action}
     </div>
   );
+}
+
+/** Horizontal, snap-scrolling row: one card fills the width and a quarter of the next peeks in (grid on large screens). */
+export function Rail({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx('rail no-scrollbar', className)}>{children}</div>;
 }
 
 export function Progress({ value, className, color }: { value: number; className?: string; color?: string }) {
@@ -192,12 +195,12 @@ export function Modal({ open, onClose, children, title, wide, dismissable = true
   );
 }
 
-export function Empty({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body: ReactNode; action?: ReactNode }) {
+export function Empty({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body?: ReactNode; action?: ReactNode }) {
   return (
     <div className="text-center py-10 px-4">
       <div className="mx-auto w-14 h-14 rounded-2xl grid place-items-center border border-white/10 bg-white/5 mb-3"><Icon className="w-6 h-6 text-[color:var(--accent)]" /></div>
       <div className="font-display font-bold tracking-wide">{title}</div>
-      <div className="text-sm text-sub mt-1 max-w-sm mx-auto">{body}</div>
+      {body && <div className="text-sm text-sub mt-1 max-w-sm mx-auto">{body}</div>}
       {action && <div className="mt-4 flex justify-center gap-2 flex-wrap">{action}</div>}
     </div>
   );

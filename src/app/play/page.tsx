@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
-import { Card, Chip, fmt } from '@/components/ui';
+import { Card, Chip, Rail, SectionTitle, fmt } from '@/components/ui';
 import { GemIcon } from '@/components/Wallet';
 import { MODES, EXTRAS } from '@/lib/catalog';
 import { usePlayer, type PlayerData } from '@/lib/store';
@@ -51,37 +51,45 @@ function progressLine(id: string, p: PlayerData): string | null {
   }
 }
 
+const SECTIONS: { title: string; ids: string[] }[] = [
+  { title: 'Solo', ids: ['classic', 'time', 'level', 'survival', 'daily', 'size'] },
+  { title: 'Versus', ids: ['battle', 'ai', 'ghost', 'challenge', 'tournament'] },
+  { title: 'Create', ids: ['custom', 'academy'] },
+];
+
 export default function PlayPage() {
   const p = usePlayer();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const all = [...MODES, ...EXTRAS];
   return (
-    <div>
+    <div className="grid gap-6">
       <h1 className="font-display font-black text-2xl tracking-wider">PLAY</h1>
-      <p className="text-sub text-sm mt-1">Every mode runs on the same seeded engine — fair, replayable and verifiable.</p>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
-        {all.map((m) => {
-          const lockId = LOCK[m.id];
-          const locked = mounted && !!lockId && !owns(p, lockId);
-          const price = lockId ? MODE_ITEMS.find((x) => x.id === lockId)?.price.gems : undefined;
-          const line = mounted ? progressLine(m.id, p) : null;
-          return (
-            <Card key={m.id} href={locked ? `/shop/?item=${lockId}` : m.href} className="p-5 overflow-hidden group min-h-44">
-              <div className="absolute -right-10 -bottom-10 w-40 h-40 rounded-full blur-3xl opacity-25 group-hover:opacity-50 transition" style={{ background: m.color }} />
-              <div className="flex items-start justify-between">
-                <div className="w-12 h-12 rounded-2xl grid place-items-center" style={{ background: `color-mix(in srgb, ${m.color} 15%, transparent)`, color: m.color }}><m.icon className="w-6 h-6" /></div>
-                {m.online && <Chip color={backendEnabled() ? '#39FF14' : '#696987'}>{backendEnabled() ? 'Online' : 'Needs backend'}</Chip>}
-                {locked && <span className="clear-badge inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-hud font-bold"><Lock className="w-3 h-3" /><GemIcon className="w-3.5 h-3.5" />{price}</span>}
-              </div>
-              <div className="font-display font-bold tracking-wide mt-4">{m.name}</div>
-              <div className="text-[11px] font-hud font-bold tracking-widest uppercase mt-0.5" style={{ color: m.color }}>{m.tag}</div>
-              <p className="text-sm text-sub mt-2 relative">{m.desc}</p>
-              {line && !m.online && <div className="mode-progress relative mt-3 text-xs font-semibold rounded-lg px-2.5 py-1.5 inline-block">{locked ? `Unlock for ${price} gems` : line}</div>}
-            </Card>
-          );
-        })}
-      </div>
+      {SECTIONS.map((sec) => (
+        <section key={sec.title}>
+          <SectionTitle>{sec.title}</SectionTitle>
+          <Rail>
+            {sec.ids.map((id) => all.find((m) => m.id === id)!).filter(Boolean).map((m) => {
+              const lockId = LOCK[m.id];
+              const locked = mounted && !!lockId && !owns(p, lockId);
+              const price = lockId ? MODE_ITEMS.find((x) => x.id === lockId)?.price.gems : undefined;
+              const line = mounted ? progressLine(m.id, p) : null;
+              return (
+                <Card key={m.id} href={locked ? `/shop/?item=${lockId}` : m.href} className="p-5 min-h-44">
+                  <div className="flex items-start justify-between">
+                    <div className="w-12 h-12 rounded-2xl grid place-items-center" style={{ background: `color-mix(in srgb, ${m.color} 15%, transparent)`, color: m.color }}><m.icon className="w-6 h-6" /></div>
+                    {m.online && !backendEnabled() && <Chip color="#696987">Offline</Chip>}
+                    {locked && <span className="clear-badge inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-hud font-bold"><Lock className="w-3 h-3" /><GemIcon className="w-3.5 h-3.5" />{price}</span>}
+                  </div>
+                  <div className="font-display font-bold tracking-wide mt-4">{m.name}</div>
+                  <div className="text-[11px] font-hud font-bold tracking-widest uppercase mt-0.5" style={{ color: m.color }}>{m.tag}</div>
+                  {line && !m.online && <div className="mode-progress mt-3 text-xs font-semibold rounded-lg px-2.5 py-1.5 inline-block">{locked ? `${price} gems` : line}</div>}
+                </Card>
+              );
+            })}
+          </Rail>
+        </section>
+      ))}
     </div>
   );
 }

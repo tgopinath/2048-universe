@@ -26,7 +26,7 @@ export default function Academy() {
   const [open, setOpen] = useState<TutorialId | null>(null);
   return (
     <div className="grid gap-6 max-w-5xl">
-      <div><h1 className="font-display font-black text-2xl tracking-wider flex items-center gap-2"><GraduationCap className="w-6 h-6 text-[color:var(--accent)]" />TRAINING ACADEMY</h1><p className="text-sub text-sm mt-1">Hands-on lessons for every special mechanic, plus a coached game where the AI suggests moves.</p></div>
+      <div><h1 className="font-display font-black text-2xl tracking-wider flex items-center gap-2"><GraduationCap className="w-6 h-6 text-[color:var(--accent)]" />TRAINING ACADEMY</h1></div>
       <Card hi className="p-5 flex flex-wrap items-center gap-4">
         <Lightbulb className="w-10 h-10 text-gold" />
         <div className="flex-1 min-w-48"><div className="font-display font-bold tracking-wide">Coached game</div><div className="text-sm text-sub">Classic rules with unlimited hints and undo. The coach uses the same expectimax AI as the Legend rival.</div></div>

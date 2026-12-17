@@ -92,7 +92,6 @@ function Create() {
   return (
     <Wrap wide>
       <h1 className="font-display font-black text-2xl tracking-wider">FRIEND CHALLENGE</h1>
-      <p className="text-sub text-sm mt-1">Pick the rules, send the link. Your friend plays the exact same board and the results compare automatically.</p>
       <div className="grid lg:grid-cols-[1fr_340px] gap-5 mt-5">
         <Card hi className="p-5 grid gap-4">
           <Field label="Mode">

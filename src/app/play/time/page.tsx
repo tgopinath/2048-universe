@@ -11,7 +11,6 @@ export default function TimePage() {
   return (
     <div className="max-w-3xl">
       <h1 className="font-display font-black text-2xl tracking-wider">TIME ATTACK</h1>
-      <p className="text-sub text-sm mt-1">Make the target tile before the clock runs out. There is no move limit. Every second left adds 10 bonus points. Clear a level to open the next.</p>
       <div className="mt-3"><Chip color="#39FF14">{cleared}/{TIME_OPTIONS.length} cleared</Chip></div>
       <div className="grid sm:grid-cols-2 gap-3 mt-4">
         {TIME_OPTIONS.map((o, i) => {

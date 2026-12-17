@@ -11,7 +11,7 @@ export default function Tournaments() {
   useEffect(() => setList(upcomingTournaments()), []);
   return (
     <div className="grid gap-6">
-      <div><h1 className="font-display font-black text-2xl tracking-wider">TOURNAMENTS</h1><p className="text-sub text-sm mt-1">Daily, weekly and monthly events plus knockout brackets and clan groups. Every entry is played on the event seed and verified by the server.</p></div>
+      <div><h1 className="font-display font-black text-2xl tracking-wider">TOURNAMENTS</h1></div>
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         {list.map((t) => <TournamentCard key={t.id} t={t} />)}
       </div>
