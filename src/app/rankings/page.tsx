@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { AchievementsSection } from '@/components/Achievements';
 import { Search, ChevronLeft, ChevronRight, Trophy, Crown, User } from 'lucide-react';
 import { Avatar, Card, Empty, SectionTitle, Skeleton, cx, flag, fmt } from '@/components/ui';
 import { OnlineGate } from '@/components/Auth';
@@ -19,10 +20,10 @@ export default function Rankings() {
   const personal = Object.entries(p.totals.bestByMode).filter(([, v]) => v).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
   return (
     <div className="grid gap-6">
-      <div><h1 className="font-display font-black text-2xl tracking-wider">LEADERBOARDS</h1></div>
+      <div><h1 className="font-display font-black text-2xl tracking-wider">RANKS</h1></div>
       <OnlineGate feature="Leaderboards"><Board /></OnlineGate>
       <section>
-        <SectionTitle kicker="This device">Your personal records</SectionTitle>
+        <SectionTitle>Your records</SectionTitle>
         <Card className="p-1">
           {!mounted || personal.length === 0 ? <Empty icon={User} title="No records yet" body="Your best score in each mode shows here." /> : (
             <ul className="divide-y divide-white/5">{personal.map(([k, v]) => (
@@ -31,6 +32,7 @@ export default function Rankings() {
           )}
         </Card>
       </section>
+      <AchievementsSection />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Play, Map as MapIcon, Flame, Trophy, Target, Crown, Medal, Zap, CheckCircle2, Users, Clock, Gamepad2, Globe, ChevronRight, Gift } from 'lucide-react';
 import { Avatar, Button, Card, Chip, Empty, Progress, Rail, SectionTitle, Stat, fmt, timeAgo, cx, myPhoto } from '@/components/ui';
+import { ProfileHub, CustomizeFolds } from '@/components/ProfileParts';
 import { usePlayer } from '@/lib/store';
 import { MODES } from '@/lib/catalog';
 import { ACHIEVEMENTS, dailyMissions, todaysSessions, claimMission, levelFromXp, rankTitle, seasonInfo } from '@/lib/progression';
@@ -63,36 +64,7 @@ export default function Home() {
 
   return (
     <div className="grid gap-6">
-      {/* hero */}
-      <section className="relative overflow-hidden rounded-3xl glass glass-hi p-5 sm:p-7">
-        <HeroTiles />
-        <div className="relative max-w-xl">
-          <div className="flex items-center gap-3">
-            <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={myPhoto(p.profile)} size={52} />
-            <div className="min-w-0">
-              <h1 className="font-display font-black text-xl sm:text-3xl tracking-wide truncate">{p.profile.name}</h1>
-              <div className="text-xs font-hud font-bold tracking-wider neon-text">LVL {lvl.level}</div>
-            </div>
-          </div>
-          <div className="mt-4 grid grid-cols-4 gap-2 max-w-md">
-            {[
-              { k: 'Best', v: fmt(p.totals.bestScore) },
-              { k: 'Tile', v: p.totals.bestTile ? String(p.totals.bestTile) : '—' },
-              { k: 'Wins', v: fmt(p.totals.wins) },
-              { k: 'Streak', v: String(p.totals.streak) },
-            ].map((x) => (
-              <div key={x.k} className="card-info rounded-xl px-2 py-2 text-center">
-                <div className="font-hud font-bold text-base tabular-nums leading-tight truncate">{x.v}</div>
-                <div className="text-[10px] font-hud font-bold tracking-[0.15em] uppercase text-mute">{x.k}</div>
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-2 gap-2 mt-4 max-w-md">
-            <Button href="/game/?m=classic" icon={Play} size="lg" className="w-full !px-3">Play</Button>
-            <Button href={`/game/?m=level&l=${nextLevel}`} icon={MapIcon} size="lg" variant="ghost" className="w-full !px-3" title={`Level ${nextLevel} · ${world.name}`}>Level {nextLevel}</Button>
-          </div>
-        </div>
-      </section>
+      <ProfileHub nextLevel={nextLevel} />
 
       {claimable.length > 0 && <section><SectionTitle>Rewards ready</SectionTitle>{missionList(claimable)}</section>}
 
@@ -109,6 +81,8 @@ export default function Home() {
           ))}
         </Rail>
       </section>
+
+      <section><SectionTitle>Customize</SectionTitle><CustomizeFolds /></section>
 
       <button onClick={() => setMore((v) => !v)} className="justify-self-center inline-flex items-center gap-1.5 rounded-full px-4 h-10 !text-[14px] font-semibold text-sub hover:text-white bg-white/[0.05]">
         {more ? 'Show less' : 'Show more'}<ChevronRight className={cx('w-4 h-4 transition-transform', more ? '-rotate-90' : 'rotate-90')} />

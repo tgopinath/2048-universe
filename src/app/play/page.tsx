@@ -4,6 +4,7 @@ import { Lock } from 'lucide-react';
 import { Card, Chip, Rail, SectionTitle, fmt } from '@/components/ui';
 import { GemIcon } from '@/components/Wallet';
 import { MODES, EXTRAS } from '@/lib/catalog';
+import { BattleSections } from '@/components/BattleSections';
 import { usePlayer, type PlayerData } from '@/lib/store';
 import { backendEnabled } from '@/lib/backend';
 import { MODE_ITEMS, owns } from '@/lib/economy';
@@ -53,7 +54,7 @@ function progressLine(id: string, p: PlayerData): string | null {
 
 const SECTIONS: { title: string; ids: string[] }[] = [
   { title: 'Solo', ids: ['classic', 'time', 'level', 'survival', 'daily', 'size'] },
-  { title: 'Versus', ids: ['battle', 'ai', 'ghost', 'challenge', 'tournament'] },
+  { title: 'Versus', ids: ['challenge', 'ghost', 'tournament'] },
   { title: 'Create', ids: ['custom', 'academy'] },
 ];
 
@@ -90,6 +91,7 @@ export default function PlayPage() {
           </Rail>
         </section>
       ))}
+      <BattleSections />
     </div>
   );
 }

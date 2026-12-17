@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check, ArrowLeft, ShoppingBag,
+  Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check, ArrowLeft, ShoppingBag, MoreHorizontal,
 } from 'lucide-react';
 import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, cx, timeAgo, myPhoto } from './ui';
 import { usePlayer, update, getData } from '@/lib/store';
@@ -32,20 +32,25 @@ const SIDE = [
   { href: '/settings/', label: 'Settings', icon: Settings },
 ];
 const TABS = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/play/', label: 'Play', icon: Gamepad2, also: ['/campaign/', '/game/'] },
-  { href: '/battle/', label: 'Battle', icon: Swords, also: ['/tournaments/', '/friends/'] },
-  { href: '/rankings/', label: 'Rankings', icon: Trophy },
-  { href: '/profile/', label: 'Profile', icon: User, also: ['/stats/', '/achievements/', '/settings/'] },
+  { href: '/', label: 'Home', icon: Home, also: ['/profile/'] },
+  { href: '/play/', label: 'Play', icon: Gamepad2, also: ['/campaign/', '/game/', '/battle/', '/tournaments/', '/academy/', '/editor/', '/challenge/'] },
+  { href: '/rankings/', label: 'Ranks', icon: Trophy, also: ['/achievements/'] },
+];
+/** Pages reached from the More tab. */
+const MORE = [
+  { href: '/shop/', label: 'Shop', icon: ShoppingBag },
+  { href: '/stats/', label: 'Analytics', icon: BarChart3 },
+  { href: '/friends/', label: 'Friends', icon: Users },
+  { href: '/settings/', label: 'Settings', icon: Settings },
 ];
 
 const FULLSCREEN = ['/game/', '/challenge/', '/replay/'];
 /** Main tab pages have no back button; every other page goes back to the menu it belongs to. */
-const ROOTS = ['/', '/play/', '/battle/', '/rankings/', '/profile/'];
+const ROOTS = ['/', '/play/', '/rankings/'];
 const PARENT: [string, string][] = [
   ['/play/', '/play/'], ['/campaign/', '/play/'], ['/academy/', '/play/'], ['/editor/', '/play/'],
-  ['/tournaments/', '/battle/'], ['/friends/', '/battle/'],
-  ['/stats/', '/profile/'], ['/achievements/', '/profile/'], ['/settings/', '/profile/'], ['/shop/', '/profile/'], ['/u/', '/rankings/'],
+  ['/tournaments/', '/play/'], ['/friends/', '/'],
+  ['/stats/', '/'], ['/achievements/', '/rankings/'], ['/settings/', '/'], ['/shop/', '/'], ['/u/', '/rankings/'],
 ];
 /** One soft spring for every tab-bar motion, so the pill, widths and labels move together. */
 const TAB_SPRING = { type: 'spring', stiffness: 320, damping: 32, mass: 0.9 } as const;
@@ -57,6 +62,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const p = usePlayer();
   const [notices, setNotices] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => { setMoreOpen(false); }, [norm]);
   const [login, setLogin] = useState<{ day: number; xp: number } | null>(null);
   const [mounted, setMounted] = useState(false);
   const full = FULLSCREEN.some((f) => norm.startsWith(f));
@@ -149,7 +156,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="h-16 px-4 lg:px-8 flex items-center gap-3 max-w-[1280px] mx-auto">
             {!ROOTS.includes(norm) && <IconButton icon={ArrowLeft} label="Back" href={parentOf(norm)} />}
             <Link href="/" className="lg:hidden flex items-center gap-2"><LogoMark className="w-9 h-9" />{ROOTS.includes(norm) && <Logo size="sm" stacked />}</Link>
-            <Link href="/profile/" className="lg:hidden self-start mt-[18px] -ml-1 text-[11px] font-hud font-bold neon-text tracking-wider" aria-label={`Level ${lvl.level}`}>LVL {lvl.level}</Link>
+            <Link href="/" className="lg:hidden self-start mt-[18px] -ml-1 text-[11px] font-hud font-bold neon-text tracking-wider" aria-label={`Level ${lvl.level}`}>LVL {lvl.level}</Link>
             <div className="hidden lg:flex items-center gap-3 flex-1">
               <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={myPhoto(p.profile)} size={36} />
               <div className="min-w-0">
@@ -193,9 +200,34 @@ export function Shell({ children }: { children: ReactNode }) {
               </motion.div>
             );
           })}
+          {(() => {
+            const a = moreOpen || MORE.some((m) => norm.startsWith(m.href));
+            return (
+              <motion.div key="more" layout transition={TAB_SPRING} className={cx('relative h-[54px]', a ? 'flex-none' : 'flex-1 min-w-0')}>
+                <button onClick={() => { haptic('light'); setMoreOpen((o) => !o); }} aria-expanded={moreOpen}
+                  className={cx('relative h-full w-full flex items-center justify-center rounded-full', a ? 'px-5' : 'px-1')}>
+                  {a && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[#ffffff]" transition={TAB_SPRING} />}
+                  <motion.span layout="position" transition={TAB_SPRING} className={cx('relative flex items-center', a ? 'flex-row gap-2 text-[#16181d] !text-[15px] font-semibold' : 'flex-col gap-1 text-[#c9cbd3] !text-[10.5px] font-medium')}>
+                    <motion.span layout="position" transition={TAB_SPRING} className="grid"><MoreHorizontal className="w-[22px] h-[22px]" strokeWidth={a ? 2 : 1.8} /></motion.span>
+                    <motion.span layout="position" transition={TAB_SPRING} className="whitespace-nowrap">More</motion.span>
+                  </motion.span>
+                </button>
+              </motion.div>
+            );
+          })()}
         </div>
         </div>
       </nav>
+
+      <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
+        <div className="grid grid-cols-2 gap-2.5">
+          {MORE.map((m) => (
+            <Link key={m.href} href={m.href} onClick={() => setMoreOpen(false)} className="card-link glass rounded-2xl p-4 flex flex-col gap-3 active:scale-[0.98] transition">
+              <m.icon className="w-6 h-6 text-[color:var(--accent)]" /><span className="font-semibold">{m.label}</span>
+            </Link>
+          ))}
+        </div>
+      </Modal>
 
       <Modal open={notices} onClose={() => { setNotices(false); update((d) => { d.notices = d.notices.map((n) => ({ ...n, read: true })); }); }} title="Notifications">
         {p.notices.length === 0 ? <p className="text-sm text-sub py-6 text-center">Nothing yet. Achievements, level-ups and challenge results show up here.</p> : (
