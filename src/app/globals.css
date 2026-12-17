@@ -502,3 +502,12 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 :root[data-mode="light"] .wallet-pill { background: #f4f3fa; border-color: #e2e0ee; }
 .mode-progress { background: rgba(255, 255, 255, 0.06); color: var(--color-ink); }
 :root[data-mode="light"] .mode-progress { background: #f1f0f8; color: #2a2850; }
+
+/* tappable vs info cards */
+.card-link { border-color: color-mix(in srgb, var(--accent) 28%, rgba(140, 140, 230, 0.3)); }
+.card-link:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.card-arrow { color: color-mix(in srgb, var(--accent) 80%, #fff); opacity: 0.85; }
+.card-info { background: rgba(255, 255, 255, 0.035); border: 1px solid transparent; }
+:root[data-mode="light"] .card-link { border-color: #cfcbe6; }
+:root[data-mode="light"] .card-arrow { color: var(--accent); }
+:root[data-mode="light"] .card-info { background: #f5f4fa; border-color: transparent; }

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Sun, Moon, Check, Circle, type LucideIcon } from 'lucide-react';
+import { X, Sun, Moon, Check, Circle, ChevronRight, type LucideIcon } from 'lucide-react';
 import { usePlayer, update } from '@/lib/store';
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { sfx } from '@/lib/sound';
@@ -44,9 +44,11 @@ export function LogoMark({ className = 'w-8 h-8' }: { className?: string }) {
 }
 
 export function Card({ children, className, hi, as = 'div', href, onClick }: { children: ReactNode; className?: string; hi?: boolean; as?: 'div' | 'section'; href?: string; onClick?: () => void }) {
-  const cls = cx('glass rounded-2xl relative', hi && 'glass-hi', (href || onClick) && 'transition hover:-translate-y-0.5 hover:border-[color:var(--accent)]/40 active:scale-[0.99]', className);
-  if (href) return <Link href={href} className={cx(cls, 'block')}>{children}</Link>;
-  if (onClick) return <button onClick={onClick} className={cx(cls, 'block text-left w-full')}>{children}</button>;
+  const cls = cx('glass rounded-2xl relative', hi && 'glass-hi', (href || onClick) && 'card-link transition active:scale-[0.98]', className);
+  // tappable cards carry an arrow so they read differently from info-only cards
+  const arrow = <ChevronRight className="card-arrow absolute right-3 bottom-3 w-[18px] h-[18px]" aria-hidden />;
+  if (href) return <Link href={href} className={cx(cls, 'block')}>{children}{arrow}</Link>;
+  if (onClick) return <button onClick={onClick} className={cx(cls, 'block text-left w-full')}>{children}{arrow}</button>;
   const Tag = as;
   return <Tag className={cls}>{children}</Tag>;
 }
@@ -108,7 +110,7 @@ export function Progress({ value, className, color }: { value: number; className
 
 export function Stat({ label, value, sub, icon: Icon, color = 'var(--accent)' }: { label: string; value: ReactNode; sub?: ReactNode; icon?: LucideIcon; color?: string }) {
   return (
-    <div className="glass rounded-2xl p-3.5 min-w-0">
+    <div className="card-info rounded-2xl p-3.5 min-w-0">
       <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-mute font-hud font-semibold">
         {Icon && <Icon className="w-3.5 h-3.5" style={{ color }} />}<span className="truncate">{label}</span>
       </div>
