@@ -16,8 +16,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Play Store upload key: passed at build time as Gradle props (ORG_GRADLE_PROJECT_u2048.release.*),
+    // never stored in this repo. Keystore lives in the private tgopinath/android-signing-keys repo.
+    signingConfigs {
+        release {
+            if (project.hasProperty('u2048.release.storeFile')) {
+                storeFile file(project.property('u2048.release.storeFile'))
+                storePassword project.property('u2048.release.storePassword')
+                keyAlias project.property('u2048.release.keyAlias')
+                keyPassword project.property('u2048.release.keyPassword')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (project.hasProperty('u2048.release.storeFile')) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
