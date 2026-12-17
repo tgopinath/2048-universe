@@ -140,10 +140,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </div>
             </div>
             <div className="flex-1 lg:hidden" />
-            <div className="lg:hidden flex flex-col items-end mr-1">
-              <span className="text-[10px] font-hud font-bold neon-text tracking-wider">LVL {lvl.level}</span>
-              <Progress value={lvl.pct} className="w-16 h-1 mt-1" />
-            </div>
+            <span className="lg:hidden mr-1 text-[12px] font-hud font-bold neon-text tracking-wider">LVL {lvl.level}</span>
             <ThemeToggle />
             <IconButton icon={Bell} label="Notifications" onClick={() => setNotices(true)} badge={mounted ? unread : 0} />
             <IconButton icon={Settings} label="Settings" href="/settings/" active={isActive('/settings/')} className="hidden sm:grid" />
