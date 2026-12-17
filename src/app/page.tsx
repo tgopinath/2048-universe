@@ -67,10 +67,27 @@ export default function Home() {
       <section className="relative overflow-hidden rounded-3xl glass glass-hi p-5 sm:p-7">
         <HeroTiles />
         <div className="relative max-w-xl">
-          <h1 className="font-display font-black text-2xl sm:text-4xl tracking-wide flex items-center gap-3">
-            <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={myPhoto(p.profile)} size={44} className="sm:hidden" />{p.profile.name}
-          </h1>
-          <div className="grid grid-cols-2 gap-2 mt-5 max-w-md">
+          <div className="flex items-center gap-3">
+            <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={myPhoto(p.profile)} size={52} />
+            <div className="min-w-0">
+              <h1 className="font-display font-black text-xl sm:text-3xl tracking-wide truncate">{p.profile.name}</h1>
+              <div className="text-xs font-hud font-bold tracking-wider neon-text">LVL {lvl.level}</div>
+            </div>
+          </div>
+          <div className="mt-4 grid grid-cols-4 gap-2 max-w-md">
+            {[
+              { k: 'Best', v: fmt(p.totals.bestScore) },
+              { k: 'Tile', v: p.totals.bestTile ? String(p.totals.bestTile) : '—' },
+              { k: 'Wins', v: fmt(p.totals.wins) },
+              { k: 'Streak', v: String(p.totals.streak) },
+            ].map((x) => (
+              <div key={x.k} className="card-info rounded-xl px-2 py-2 text-center">
+                <div className="font-hud font-bold text-base tabular-nums leading-tight truncate">{x.v}</div>
+                <div className="text-[10px] font-hud font-bold tracking-[0.15em] uppercase text-mute">{x.k}</div>
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2 mt-4 max-w-md">
             <Button href="/game/?m=classic" icon={Play} size="lg" className="w-full !px-3">Play</Button>
             <Button href={`/game/?m=level&l=${nextLevel}`} icon={MapIcon} size="lg" variant="ghost" className="w-full !px-3" title={`Level ${nextLevel} · ${world.name}`}>Level {nextLevel}</Button>
           </div>
@@ -99,16 +116,6 @@ export default function Home() {
 
       {more && (
         <div className="grid gap-6">
-          <section>
-            <SectionTitle>Stats</SectionTitle>
-            <Rail>
-              <Stat label="Best score" value={fmt(p.totals.bestScore)} icon={Trophy} color="#FFD700" sub={`Best tile ${p.totals.bestTile || '—'}`} />
-              <Stat label="Games" value={fmt(p.totals.games)} icon={Gamepad2} sub={`${p.totals.wins} wins`} />
-              <Stat label="Campaign" value={`${Object.keys(p.levels).length}/100`} icon={MapIcon} color="#9D4EDD" sub={`${Object.values(p.levels).reduce((a, l) => a + l.stars, 0)} stars`} />
-              <Stat label={season.name} value={`Tier ${season.tier}`} icon={Crown} color="#FF2E93" sub={`${season.daysLeft} days left`} />
-              <Stat label="Streak" value={`${p.totals.streak}`} icon={Flame} color="#FF8A00" sub={`${p.login.streak}-day login`} />
-            </Rail>
-          </section>
 
           <section>
             <SectionTitle>Daily challenge</SectionTitle>
