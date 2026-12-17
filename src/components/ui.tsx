@@ -8,8 +8,16 @@ import { sfx } from '@/lib/sound';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
-export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+export function Logo({ size = 'md', stacked }: { size?: 'sm' | 'md' | 'lg'; stacked?: boolean }) {
   const s = size === 'lg' ? 'text-4xl sm:text-5xl' : size === 'sm' ? 'text-base' : 'text-xl';
+  if (stacked) {
+    return (
+      <span className={cx('font-display font-black leading-none inline-flex flex-col items-start', s)}>
+        <span className="grad-text tracking-[0.12em] text-[1.15em]">2048</span>
+        <span className="text-white/90 text-[0.5em] tracking-[0.42em] mt-[0.3em]">UNIVERSE</span>
+      </span>
+    );
+  }
   return (
     <span className={cx('font-display font-black tracking-[0.12em] leading-none inline-flex items-baseline gap-1.5', s)}>
       <span className="grad-text">2048</span>

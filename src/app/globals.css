@@ -379,3 +379,8 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 [data-motion="reduced"] .claim-btn, [data-motion="reduced"] .claim-btn::after, [data-motion="reduced"] .claim-ring { animation: none !important; }
 .progress-track { background: rgba(255, 255, 255, 0.07); }
 :root[data-mode="light"] .progress-track { background: #e6e4f1; }
+
+/* tab bar corners: dark fillets that round off the page where it meets the bar */
+.nav-cap { background: transparent !important; }
+.nav-corner { position: absolute; bottom: 0; width: 34px; height: 34px; background: radial-gradient(circle at 100% 0, transparent 33.5px, #16181d 34px); }
+.nav-corner-r { background: radial-gradient(circle at 0 0, transparent 33.5px, #16181d 34px); }

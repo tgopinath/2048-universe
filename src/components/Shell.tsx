@@ -131,7 +131,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div>
           <div className="h-16 px-4 lg:px-8 flex items-center gap-3 max-w-[1280px] mx-auto">
             {!ROOTS.includes(norm) && <IconButton icon={ArrowLeft} label="Back" href={parentOf(norm)} />}
-            <Link href="/" className="lg:hidden flex items-center gap-2"><LogoMark className="w-8 h-8" />{ROOTS.includes(norm) && <Logo size="sm" />}</Link>
+            <Link href="/" className="lg:hidden flex items-center gap-2"><LogoMark className="w-9 h-9" />{ROOTS.includes(norm) && <Logo size="sm" stacked />}</Link>
             <div className="hidden lg:flex items-center gap-3 flex-1">
               <Avatar id={p.profile.avatar} frame={p.profile.frame} size={36} />
               <div className="min-w-0">
@@ -158,8 +158,10 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* bottom tabs */}
       {/* tab bar: the page ends in big rounded corners over a dark base that runs to the
           bottom edge; the active tab is a white pill with icon + label */}
-      <nav className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-[#16181d]" style={{ paddingBottom: 'max(6px, calc(var(--safe-bottom) - 16px))' }}>
-        <div className="nav-cap h-8 rounded-b-[34px]" aria-hidden />
+      <nav className="lg:hidden fixed inset-x-0 bottom-0 z-30 pointer-events-none">
+        {/* only the two dark corner curves: content stays visible until it meets the bar */}
+        <div className="nav-cap relative h-[34px]" aria-hidden><span className="nav-corner left-0" /><span className="nav-corner nav-corner-r right-0" /></div>
+        <div className="pointer-events-auto bg-[#16181d]" style={{ paddingBottom: 'max(6px, calc(var(--safe-bottom) - 16px))' }}>
         <div className="max-w-lg mx-auto h-[70px] flex items-center gap-1 px-3">
           {TABS.map((t) => {
             const a = isActive(t.href, t.also);
@@ -173,6 +175,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
+        </div>
         </div>
       </nav>
 
