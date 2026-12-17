@@ -390,3 +390,9 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 .btn-3d:hover { transform: none; }
 .btn-3d:active { transform: scale(0.97); }
 :root[data-mode="light"] .btn-3d, :root[data-mode="light"] .btn-3d:active { box-shadow: none !important; }
+
+/* red "danger" buttons (Sign out, Reset progress, Quit) */
+.btn-danger { background: rgba(239, 68, 68, 0.14); color: #ff6b6b; border-color: rgba(239, 68, 68, 0.5); }
+.btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
+:root[data-mode="light"] .btn-danger { background: #fdecec; color: #d32f2f; border-color: #f3b4b4; }
+:root[data-mode="light"] .btn-danger:hover { background: #fbdcdc; }

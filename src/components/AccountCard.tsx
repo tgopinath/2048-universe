@@ -17,7 +17,7 @@ function GoogleG({ className = 'w-5 h-5' }: { className?: string }) {
 }
 
 /** Sign in with Google so progress follows the player to any device. */
-export function AccountCard() {
+export function AccountCard({ compact }: { compact?: boolean }) {
   const a = useAccount();
   const [busy, setBusy] = useState(false);
   const [embedded, setEmbedded] = useState(false);
@@ -26,6 +26,41 @@ export function AccountCard() {
   if (embedded) {
     return <Card className="p-4 text-sm text-sub flex items-start gap-2"><Cloud className="w-4 h-4 mt-0.5 shrink-0 text-[color:var(--accent)]" />You are playing on games.baniantreee.com — your progress is saved to your Baniantree account there.</Card>;
   }
+  const signIn = async () => { setBusy(true); await signInWithGoogle(); setBusy(false); };
+  const googleBtn = (
+    <button disabled={busy || !a.ready} onClick={signIn}
+      className="w-full h-12 rounded-xl bg-[#ffffff] text-[#1f1f1f] border border-[#dadce0] font-semibold flex items-center justify-center gap-3 disabled:opacity-50 active:scale-[0.98] transition">
+      <GoogleG />{busy ? 'Signing in…' : 'Continue with Google'}
+    </button>
+  );
+  const signOutBtn = <Button variant="danger" size="sm" icon={LogOut} onClick={() => signOutAccount()}>Sign out</Button>;
+  const status = a.syncing
+    ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" />Syncing your progress…</>
+    : <><CloudCheck className="w-3.5 h-3.5 text-green" />Progress saved to your Google account{a.syncedAt ? ` · ${timeAgo(a.syncedAt)}` : ''}</>;
+
+  if (compact) {
+    if (a.account) {
+      return (
+        <div>
+          <div className="flex items-center gap-3">
+            <GoogleG className="w-5 h-5 shrink-0" />
+            <div className="min-w-0 flex-1 text-sm"><div className="text-mute text-xs">Signed in with Google</div><div className="font-medium truncate">{a.account.email}</div></div>
+            {signOutBtn}
+          </div>
+          <div className="mt-2 flex items-center gap-2 text-xs text-sub">{status}</div>
+          {a.error && <p className="text-xs text-pink mt-2">{a.error}</p>}
+        </div>
+      );
+    }
+    return (
+      <div>
+        <p className="text-sm text-sub mb-3">Sign in to save your progress and use your Google name and photo. Play on any device.</p>
+        {googleBtn}
+        {a.error && <p className="text-xs text-pink mt-2">{a.error}</p>}
+      </div>
+    );
+  }
+
   if (a.account) {
     return (
       <Card className="p-4">
@@ -35,10 +70,10 @@ export function AccountCard() {
             <div className="font-semibold truncate">{a.account.name ?? 'Signed in'}</div>
             <div className="text-xs text-sub truncate">{a.account.email}</div>
           </div>
-          <Button variant="ghost" size="sm" icon={LogOut} onClick={() => signOutAccount()}>Sign out</Button>
+          {signOutBtn}
         </div>
         <div className="mt-3 flex items-center gap-2 text-xs text-sub">
-          {a.syncing ? <><RefreshCw className="w-3.5 h-3.5 animate-spin" />Syncing your progress…</> : <><CloudCheck className="w-3.5 h-3.5 text-green" />Progress saved to your Google account{a.syncedAt ? ` · ${timeAgo(a.syncedAt)}` : ''}</>}
+          {status}
         </div>
         {a.error && <p className="text-xs text-pink mt-2">{a.error}</p>}
       </Card>

@@ -46,9 +46,8 @@ export default function Profile() {
   return (
     <div className="grid gap-6">
       <section className="relative overflow-hidden rounded-3xl glass glass-hi p-5 sm:p-7">
-        <div className="absolute -left-10 -top-16 w-72 h-72 rounded-full blur-3xl opacity-30" style={{ background: 'radial-gradient(circle,var(--accent),transparent 70%)' }} />
         <div className="relative flex flex-col sm:flex-row sm:items-center gap-5">
-          <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={p.profile.photo} size={96} />
+          <Avatar id={p.profile.avatar} frame={p.profile.frame === 'cyan' ? 'none' : p.profile.frame} photo={p.profile.photo} size={96} />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap"><h1 className="font-display font-black text-2xl tracking-wide truncate">{p.profile.name}</h1><span className="text-xl">{flag(p.profile.country)}</span><Chip color={p.profile.isPublic ? '#39FF14' : '#A5A5C7'}>{p.profile.isPublic ? <><Globe className="w-3 h-3" />Public</> : <><EyeOff className="w-3 h-3" />Private</>}</Chip></div>
             <button onClick={() => { navigator.clipboard.writeText(p.profile.id.slice(0, 8).toUpperCase()); toast({ title: 'Player ID copied', tone: 'green' }); }} className="text-xs text-mute font-hud tracking-widest mt-1 inline-flex items-center gap-1">ID {p.profile.id.slice(0, 8).toUpperCase()} <Copy className="w-3 h-3" /></button>
@@ -57,8 +56,8 @@ export default function Profile() {
           </div>
           <div className="flex gap-2"><Button variant="ghost" icon={Pencil} onClick={() => setEdit(true)}>Edit</Button><Button icon={Share2} onClick={shareProfile}>Share</Button></div>
         </div>
+        <div className="relative mt-5 pt-4 border-t border-white/10"><AccountCard compact /></div>
       </section>
-      <section><SectionTitle kicker="Account">Save your progress</SectionTitle><AccountCard /></section>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
         <Stat label="High score" value={fmt(t.bestScore)} icon={Trophy} color="#FFD700" />

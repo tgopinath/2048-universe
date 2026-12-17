@@ -58,7 +58,7 @@ export function Button({ children, onClick, href, variant = 'neon', className, i
     neon: 'btn-neon',
     ghost: 'bg-white/5 hover:bg-white/10 text-white border border-white/10',
     outline: 'border border-[color:var(--accent)]/60 text-[color:var(--accent)] hover:bg-[color:var(--accent)]/10',
-    danger: 'bg-pink/15 text-pink border border-pink/40 hover:bg-pink/25',
+    danger: 'btn-danger border',
   }[variant];
   const cls = cx('btn-3d inline-flex items-center justify-center gap-2 rounded-xl font-semibold select-none transition disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap', sizes[size], v, className);
   const inner = <>{Icon && <Icon className="w-[1.15em] h-[1.15em]" strokeWidth={2.2} />}{children}</>;
