@@ -91,7 +91,7 @@ export function SectionTitle({ children, action, kicker }: { children: ReactNode
 
 export function Progress({ value, className, color }: { value: number; className?: string; color?: string }) {
   return (
-    <div className={cx('h-2 rounded-full bg-white/8 overflow-hidden', className)} style={{ background: 'rgba(255,255,255,.07)' }}>
+    <div className={cx('progress-track h-2 rounded-full overflow-hidden', className)}>
       <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%`, background: color ?? 'linear-gradient(90deg,var(--accent),var(--accent-2))', boxShadow: '0 0 12px color-mix(in srgb, var(--accent) 70%, transparent)' }} />
     </div>
   );

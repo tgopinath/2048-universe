@@ -151,23 +151,25 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="relative lg:pl-60 pb-[calc(96px+var(--safe-bottom))] lg:pb-10">
+      <main className="relative lg:pl-60 pb-[calc(112px+var(--safe-bottom))] lg:pb-10">
         <div className="max-w-[1280px] mx-auto px-4 lg:px-8 pt-5">{children}</div>
       </main>
 
       {/* bottom tabs */}
-      {/* floating tab bar: dark pill; the active tab becomes a white pill with icon + label */}
-      <nav className="lg:hidden fixed inset-x-0 bottom-0 z-30 px-3 pointer-events-none" style={{ paddingBottom: 'calc(10px + var(--safe-bottom))' }}>
-        <div className="pointer-events-auto max-w-lg mx-auto h-[66px] rounded-[30px] bg-[#16181d] border border-[#2a2d36] flex items-center gap-1 px-2">
+      {/* tab bar: the page ends in big rounded corners over a dark base that runs to the
+          bottom edge; the active tab is a white pill with icon + label */}
+      <nav className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-[#16181d]" style={{ paddingBottom: 'var(--safe-bottom)' }}>
+        <div className="nav-cap h-8 rounded-b-[34px]" aria-hidden />
+        <div className="max-w-lg mx-auto h-[70px] flex items-center gap-1 px-3">
           {TABS.map((t) => {
             const a = isActive(t.href, t.also);
             return (
               <Link key={t.href} href={t.href} aria-current={a ? 'page' : undefined}
-                className={cx('relative h-[52px] flex items-center justify-center rounded-full transition-colors', a ? 'flex-none px-4' : 'flex-1 min-w-0')}>
+                className={cx('relative h-[54px] flex items-center justify-center rounded-full', a ? 'flex-none px-5' : 'flex-1 min-w-0')}>
                 {a && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[#ffffff]" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
                 {a
-                  ? <span className="relative flex items-center gap-1.5 text-[#14161b] !text-[14px] font-semibold"><t.icon className="w-5 h-5" strokeWidth={2.3} />{t.label}</span>
-                  : <span className="relative flex flex-col items-center gap-0.5 text-[#a3a6b4] !text-[10.5px] font-medium"><t.icon className="w-[21px] h-[21px]" strokeWidth={1.9} />{t.label}</span>}
+                  ? <span className="relative flex items-center gap-2 text-[#16181d] !text-[15px] font-semibold"><t.icon className="w-[22px] h-[22px]" strokeWidth={2} />{t.label}</span>
+                  : <span className="relative flex flex-col items-center gap-1 text-[#c9cbd3] !text-[10.5px] font-medium"><t.icon className="w-[22px] h-[22px]" strokeWidth={1.8} />{t.label}</span>}
               </Link>
             );
           })}

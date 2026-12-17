@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Play, Map as MapIcon, Flame, Trophy, Target, Crown, Medal, Zap, CheckCircle2, Users, Clock, Gamepad2, Globe, ChevronRight } from 'lucide-react';
+import { Play, Map as MapIcon, Flame, Trophy, Target, Crown, Medal, Zap, CheckCircle2, Users, Clock, Gamepad2, Globe, ChevronRight, Gift } from 'lucide-react';
 import { Avatar, Button, Card, Chip, Empty, Progress, SectionTitle, Stat, fmt, timeAgo, cx } from '@/components/ui';
 import { usePlayer } from '@/lib/store';
 import { MODES } from '@/lib/catalog';
@@ -128,14 +128,16 @@ export default function Home() {
                 const v = Math.min(m.target, m.progress(today));
                 const done = v >= m.target, claimed = p.missionsClaimed[m.id];
                 return (
-                  <div key={m.id}>
+                  <div key={m.id} className={cx(done && !claimed && 'mission-ready -mx-2 px-2 py-2 rounded-xl')}>
                     <div className="flex items-center justify-between gap-2 text-sm">
                       <span className={cx('font-medium', claimed && 'text-mute line-through')}>{m.label}</span>
                       {claimed ? <CheckCircle2 className="w-4 h-4 text-green" /> : done
-                        ? <button onClick={() => { claimMission(m); toast({ title: `+${m.xp} XP`, body: m.label, tone: 'green' }); }} className="text-xs font-bold px-2.5 h-7 rounded-lg btn-neon">Claim {m.xp}</button>
+                        ? <button onClick={() => { claimMission(m); toast({ title: `+${m.xp} XP`, body: m.label, tone: 'green' }); }} className="claim-btn relative shrink-0 h-9 pl-2.5 pr-3.5 rounded-full inline-flex items-center gap-1.5 !text-[13px] font-extrabold active:scale-95 transition-transform">
+                            <span className="claim-ring" aria-hidden /><Gift className="w-4 h-4 relative" strokeWidth={2.4} /><span className="relative">Claim +{m.xp} XP</span>
+                          </button>
                         : <span className="text-xs text-mute font-hud tabular-nums">{fmt(v)}/{fmt(m.target)} · {m.xp}XP</span>}
                     </div>
-                    <Progress value={v / m.target} className="mt-1.5 h-1.5" />
+                    <Progress value={v / m.target} className="mt-1.5 h-1.5" color={done ? 'linear-gradient(90deg,#ffd54a,#ff8a00)' : undefined} />
                   </div>
                 );
               })}
