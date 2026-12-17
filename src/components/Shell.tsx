@@ -64,8 +64,8 @@ export function Shell({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = p.profile.theme;
     document.documentElement.dataset.motion = p.settings.reducedMotion ? 'reduced' : 'full';
     document.documentElement.dataset.mode = p.settings.light ? 'light' : 'dark';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', p.settings.light ? '#f4f3ff' : '#050510');
-    if (isNative()) import('@capacitor/status-bar').then(({ StatusBar, Style }) => { StatusBar.setStyle({ style: p.settings.light ? Style.Light : Style.Dark }).catch(() => {}); StatusBar.setBackgroundColor?.({ color: p.settings.light ? '#f4f3ff' : '#050510' }).catch(() => {}); });
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', p.settings.light ? '#ffffff' : '#050510');
+    if (isNative()) import('@capacitor/status-bar').then(({ StatusBar, Style }) => { StatusBar.setStyle({ style: p.settings.light ? Style.Light : Style.Dark }).catch(() => {}); StatusBar.setBackgroundColor?.({ color: p.settings.light ? '#ffffff' : '#050510' }).catch(() => {}); });
   }, [p.profile.theme, p.settings.reducedMotion, p.settings.light]);
 
   // daily login reward (after onboarding)
