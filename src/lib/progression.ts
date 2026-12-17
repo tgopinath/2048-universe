@@ -1,5 +1,6 @@
 'use client';
 import { hashSeed, todayKey } from '@/engine';
+import { clearKey } from './levels';
 import { getData, update, pushNotice, uid, type PlayerData, type Session } from './store';
 import { btAfterGame } from './baniantree';
 
@@ -156,6 +157,7 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
   const day = todayKey();
   update((d) => {
     d.sessions = [session, ...d.sessions].slice(0, 300);
+    if (session.result === 'won') { const k = clearKey(session); if (k) (d.cleared ??= {})[k] = session.ts; }
     const t = d.totals;
     t.games++;
     if (session.result === 'won') { t.wins++; t.streak++; t.bestStreak = Math.max(t.bestStreak, t.streak); }

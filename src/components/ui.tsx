@@ -103,14 +103,14 @@ export function Stat({ label, value, sub, icon: Icon, color = 'var(--accent)' }:
       <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] text-mute font-hud font-semibold">
         {Icon && <Icon className="w-3.5 h-3.5" style={{ color }} />}<span className="truncate">{label}</span>
       </div>
-      <div className="font-hud font-bold text-2xl mt-1 tabular-nums truncate" style={{ color: '#fff' }}>{value}</div>
+      <div className="font-hud font-bold text-2xl mt-1 tabular-nums truncate text-white">{value}</div>
       {sub && <div className="text-xs text-sub mt-0.5 truncate">{sub}</div>}
     </div>
   );
 }
 
 export function Chip({ children, color = 'var(--accent)', className }: { children: ReactNode; color?: string; className?: string }) {
-  return <span className={cx('inline-flex items-center gap-1 h-6 px-2 rounded-md text-[11px] font-hud font-bold tracking-wider uppercase', className)} style={{ color, background: `color-mix(in srgb, ${color} 14%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 35%, transparent)` }}>{children}</span>;
+  return <span className={cx('chip inline-flex items-center gap-1 h-6 px-2 rounded-md text-[11px] font-hud font-bold tracking-wider uppercase', className)} style={{ '--chip': color } as React.CSSProperties}>{children}</span>;
 }
 
 const AVATAR_COLORS = [

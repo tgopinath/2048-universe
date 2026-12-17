@@ -10,6 +10,7 @@ export type Objective =
   | { type: 'score'; target: number }
   | { type: 'merges'; target: number }
   | { type: 'locks'; target: number }
+  | { type: 'survive'; target: number }
   | { type: 'endless' };
 
 export interface GameConfig {
@@ -41,6 +42,7 @@ export function objectiveProgress(o: Objective, s: GameState): { value: number; 
     case 'score': return { value: s.score, target: o.target, label: `Score ${o.target.toLocaleString()}` };
     case 'merges': return { value: s.merges, target: o.target, label: `${o.target} merges` };
     case 'locks': return { value: s.locksBroken, target: o.target, label: `Break ${o.target} locks` };
+    case 'survive': return { value: s.moves, target: o.target, label: `Survive ${o.target} moves` };
     default: return { value: s.score, target: 0, label: 'Survive' };
   }
 }
@@ -74,6 +76,10 @@ export function classicConfig(seed: number): GameConfig {
 }
 
 /** Classic on other board sizes. Targets grow with the board; you can keep playing after them. */
+/** Three target levels per board size, easiest first. */
+export const SIZE_TIERS: Record<number, number[]> = {
+  3: [64, 128, 256], 4: [512, 1024, 2048], 5: [1024, 2048, 4096], 6: [2048, 4096, 8192], 7: [4096, 8192, 16384], 8: [8192, 16384, 32768],
+};
 export const SIZE_OPTIONS = [
   { n: 3, target: 256, note: 'Tiny and tense' },
   { n: 4, target: 2048, note: 'The original' },
@@ -83,29 +89,48 @@ export const SIZE_OPTIONS = [
   { n: 8, target: 32768, note: 'Huge board' },
 ];
 
-export function sizeConfig(seed: number, n: number): GameConfig {
+export function sizeConfig(seed: number, n: number, target?: number): GameConfig {
   const opt = SIZE_OPTIONS.find((o) => o.n === n) ?? SIZE_OPTIONS[1];
+  const tiers = SIZE_TIERS[opt.n];
+  const goal = target && tiers.includes(target) ? target : opt.target;
   return {
-    mode: 'size', title: `Classic ${opt.n}×${opt.n}`, rules: { ...DEFAULT_RULES, size: opt.n, startTiles: opt.n >= 6 ? 3 : 2 },
-    objective: { type: 'tile', target: opt.target }, seed, undo: 3, hints: opt.n <= 5 ? 3 : 0, continueAfterWin: true,
+    mode: 'size', title: `${opt.n}×${opt.n} · Level ${tiers.indexOf(goal) + 1}`, rules: { ...DEFAULT_RULES, size: opt.n, startTiles: opt.n >= 6 ? 3 : 2 },
+    objective: { type: 'tile', target: goal }, seed, undo: 3, hints: opt.n <= 5 ? 3 : 0, continueAfterWin: true,
   };
 }
 
+/** Time Attack levels, easiest first. `sec` is unique: it keys bests and links. */
 export const TIME_OPTIONS = [
+  { sec: 20, target: 32 },
   { sec: 30, target: 64 },
+  { sec: 25, target: 64 },
   { sec: 60, target: 128 },
+  { sec: 45, target: 128 },
+  { sec: 40, target: 128 },
   { sec: 120, target: 256 },
+  { sec: 90, target: 256 },
+  { sec: 75, target: 256 },
   { sec: 300, target: 512 },
+  { sec: 210, target: 512 },
+  { sec: 180, target: 512 },
+  { sec: 420, target: 1024 },
+  { sec: 360, target: 1024 },
+  { sec: 600, target: 2048 },
 ];
 
 export function timeAttackConfig(seed: number, sec: number): GameConfig {
   const opt = TIME_OPTIONS.find((o) => o.sec === sec) ?? TIME_OPTIONS[1];
-  return { mode: 'time', title: `Time Attack · ${fmtSec(opt.sec)}`, rules: { ...DEFAULT_RULES }, objective: { type: 'tile', target: opt.target }, seed, timeLimit: opt.sec, undo: 0, hints: 1 };
+  return { mode: 'time', title: `Time Attack · Level ${TIME_OPTIONS.indexOf(opt) + 1}`, rules: { ...DEFAULT_RULES }, objective: { type: 'tile', target: opt.target }, seed, timeLimit: opt.sec, undo: 0, hints: 1 };
 }
 
-export function survivalConfig(seed: number): GameConfig {
+/** Survival levels: last this many moves under rising pressure. */
+export const SURVIVAL_LEVELS = [50, 100, 150, 200, 275, 350, 450, 550, 700, 900];
+
+export function survivalConfig(seed: number, target?: number): GameConfig {
+  const lv = target ? SURVIVAL_LEVELS.indexOf(target) : -1;
   return {
-    mode: 'survival', title: 'Survival', seed, undo: 0, hints: 0, objective: { type: 'endless' },
+    mode: 'survival', title: lv >= 0 ? `Survival · Level ${lv + 1}` : 'Survival · Endless', seed, undo: 0, hints: 0,
+    objective: lv >= 0 ? { type: 'survive', target: SURVIVAL_LEVELS[lv] } : { type: 'endless' }, continueAfterWin: lv >= 0,
     rules: { ...DEFAULT_RULES, rampEvery: 45, lockEvery: 30, spawn4: 0.2 },
   };
 }

@@ -101,7 +101,7 @@ function Create() {
           <Field label="Target tile">
             <div className="grid grid-cols-5 gap-2">{[128, 256, 512, 1024, 2048].map((t) => <Pick key={t} on={target === t} onClick={() => setTarget(t)}>{t}</Pick>)}</div>
           </Field>
-          {base === 'time' && <Field label="Time limit"><div className="grid grid-cols-4 gap-2">{TIME_OPTIONS.map((o) => <Pick key={o.sec} on={time === o.sec} onClick={() => setTime(o.sec)}>{fmtSec(o.sec)}</Pick>)}</div></Field>}
+          {base === 'time' && <Field label="Time limit"><div className="grid grid-cols-4 gap-2">{TIME_OPTIONS.filter((o) => [30, 60, 120, 300].includes(o.sec)).map((o) => <Pick key={o.sec} on={time === o.sec} onClick={() => setTime(o.sec)}>{fmtSec(o.sec)}</Pick>)}</div></Field>}
           <Field label="Expires after"><div className="grid grid-cols-3 gap-2">{[1, 3, 7].map((d) => <Pick key={d} on={days === d} onClick={() => setDays(d)}>{d} day{d > 1 ? 's' : ''}</Pick>)}</div></Field>
           <div className="grid sm:grid-cols-2 gap-2 pt-1">
             <Button icon={MessageCircle} size="lg" onClick={() => window.open(whatsappUrl(text, make()), '_blank')}>Send on WhatsApp</Button>

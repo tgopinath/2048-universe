@@ -42,6 +42,8 @@ export interface PlayerData {
   };
   activity: Record<string, { games: number; score: number; sec: number; xp: number }>;
   levels: Record<number, { stars: number; best: number }>;
+  /** cleared Time Attack / Board Size / Survival levels: key → time */
+  cleared?: Record<string, number>;
   achievements: Record<string, number>;
   inventory: string[];
   daily: { attempts: Record<string, number>; best: Record<string, number>; streak: number; lastDay: string };

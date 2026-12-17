@@ -1,20 +1,21 @@
 import { Grid3x3, Infinity as Inf, Timer, Map, Swords, Users, ShieldAlert, CalendarDays, Crown, Ghost, Bot, Puzzle, GraduationCap, type LucideIcon } from 'lucide-react';
 import {
   classicConfig, sizeConfig, timeAttackConfig, survivalConfig, dailyConfig, levelConfig, randomSeed, decodeBoard, decodeMoves,
-  AI_LEVELS, DEFAULT_RULES, TIME_OPTIONS, SIZE_OPTIONS, fmtSec, type AiLevel, type GameConfig,
+  AI_LEVELS, DEFAULT_RULES, TIME_OPTIONS, SIZE_OPTIONS, SIZE_TIERS, SURVIVAL_LEVELS, fmtSec, type AiLevel, type GameConfig,
 } from '@/engine';
 import type { Opponent } from '@/components/GameScreen';
 import { getData } from './store';
 import { bestSession } from './progression';
+import { levelUnlocked, sizeUnlocked, survivalUnlocked, timeUnlocked, worldStars, WORLD_STAR_GATE } from './levels';
 
 export interface ModeCard { id: string; name: string; tag: string; desc: string; icon: LucideIcon; color: string; href: string; online?: boolean }
 
 export const MODES: ModeCard[] = [
   { id: 'classic', name: 'Classic', tag: 'Endless', desc: 'Pure merging. No timer. Chase 2048 and beyond.', icon: Inf, color: '#00F5FF', href: '/game/?m=classic' },
-  { id: 'time', name: 'Time Attack', tag: '30s – 5m', desc: 'Hit the target tile before the clock runs out.', icon: Timer, color: '#FF8A00', href: '/play/time/' },
+  { id: 'time', name: 'Time Attack', tag: '15 levels', desc: 'Hit the target tile before the clock runs out.', icon: Timer, color: '#FF8A00', href: '/play/time/' },
   { id: 'level', name: 'Level Journey', tag: '100 levels', desc: '10 worlds, new mechanics, boss boards.', icon: Map, color: '#9D4EDD', href: '/campaign/' },
   { id: 'battle', name: 'Multiplayer', tag: '1v1 · 2v2', desc: 'Same seed, live scores, real opponents.', icon: Swords, color: '#FF2E93', href: '/battle/', online: true },
-  { id: 'survival', name: 'Survival', tag: 'Rising pressure', desc: 'Spawns ramp up and locks rain down. Last as long as you can.', icon: ShieldAlert, color: '#39FF14', href: '/game/?m=survival' },
+  { id: 'survival', name: 'Survival', tag: '10 levels + endless', desc: 'Spawns ramp up and locks rain down. Last as long as you can.', icon: ShieldAlert, color: '#39FF14', href: '/play/survival/' },
   { id: 'daily', name: 'Daily Challenge', tag: '3 attempts', desc: 'One board for the whole world, every day.', icon: CalendarDays, color: '#FFD700', href: '/game/?m=daily' },
   { id: 'challenge', name: 'Friend Challenge', tag: 'Share a link', desc: 'Set a target and time, send it on WhatsApp.', icon: Users, color: '#276BFF', href: '/challenge/' },
   { id: 'tournament', name: 'Tournaments', tag: 'Daily · weekly', desc: 'Bracket and points events with rewards.', icon: Crown, color: '#C77DFF', href: '/tournaments/', online: true },
@@ -22,7 +23,7 @@ export const MODES: ModeCard[] = [
 
 export const EXTRAS: ModeCard[] = [
   { id: 'ai', name: 'AI Rival', tag: '4 levels', desc: 'Race a machine on the same board.', icon: Bot, color: '#FF2E93', href: '/battle/#ai' },
-  { id: 'size', name: 'Board Sizes', tag: '3×3 – 8×8', desc: 'Classic on a tiny 3×3 up to a huge 8×8.', icon: Grid3x3, color: '#FFD700', href: '/play/sizes/' },
+  { id: 'size', name: 'Board Sizes', tag: '18 levels', desc: 'Classic on a tiny 3×3 up to a huge 8×8.', icon: Grid3x3, color: '#FFD700', href: '/play/sizes/' },
   { id: 'ghost', name: 'Ghost Run', tag: 'Your best', desc: 'Replay your best seed against your own ghost.', icon: Ghost, color: '#A5A5C7', href: '/game/?m=ghost' },
   { id: 'custom', name: 'Custom Boards', tag: 'Create & share', desc: 'Design a puzzle and send it to friends.', icon: Puzzle, color: '#39FF14', href: '/editor/' },
   { id: 'academy', name: 'Training Academy', tag: 'Learn', desc: 'Interactive lessons and a coached game.', icon: GraduationCap, color: '#00F5FF', href: '/academy/' },
@@ -38,17 +39,34 @@ export function buildGame(q: URLSearchParams): Built {
       const t = Number(q.get('t') ?? 60);
       const i = TIME_OPTIONS.findIndex((o) => o.sec === t);
       const nx = i >= 0 ? TIME_OPTIONS[i + 1] : undefined;
-      return { config: timeAttackConfig(randomSeed(), t), backHref: '/play/time/', next: nx ? `/game/?m=time&t=${nx.sec}` : '/game/?m=survival', nextLabel: nx ? `Next: ${nx.target} in ${fmtSec(nx.sec)}` : 'Next: Survival' };
+      if (i > 0 && !timeUnlocked(getData(), i)) return { config: timeAttackConfig(randomSeed(), t), backHref: '/play/time/', error: `Clear Time Attack level ${i} first to open level ${i + 1}.` };
+      return { config: timeAttackConfig(randomSeed(), t), backHref: '/play/time/', next: nx ? `/game/?m=time&t=${nx.sec}` : '/play/survival/', nextLabel: nx ? `Next: level ${i + 2} · ${nx.target} in ${fmtSec(nx.sec)}` : 'Next: Survival' };
     }
     case 'size': {
       const n = Number(q.get('n') ?? 5);
-      const nx = SIZE_OPTIONS.find((o) => o.n === n + 1);
-      return { config: sizeConfig(randomSeed(), n), backHref: '/play/sizes/', next: nx ? `/game/?m=size&n=${nx.n}` : '/game/?m=survival', nextLabel: nx ? `Next: ${nx.n}×${nx.n} board` : 'Next: Survival' };
+      const cfg = sizeConfig(randomSeed(), n, Number(q.get('g')) || undefined);
+      const tiers = SIZE_TIERS[cfg.rules.size], t = cfg.objective.type === 'tile' ? cfg.objective.target : 0, ti = tiers.indexOf(t);
+      if (!sizeUnlocked(getData(), cfg.rules.size, t)) return { config: cfg, backHref: '/play/sizes/', error: `Make a ${tiers[ti - 1].toLocaleString()} tile on the ${n}×${n} board first.` };
+      const nxT = tiers[ti + 1], nxN = SIZE_OPTIONS.find((o) => o.n === cfg.rules.size + 1);
+      const next = nxT ? `/game/?m=size&n=${cfg.rules.size}&g=${nxT}` : nxN ? `/game/?m=size&n=${nxN.n}&g=${SIZE_TIERS[nxN.n][0]}` : '/play/survival/';
+      const nextLabel = nxT ? `Next: ${nxT.toLocaleString()} on ${n}×${n}` : nxN ? `Next: ${nxN.n}×${nxN.n} board` : 'Next: Survival';
+      return { config: cfg, backHref: '/play/sizes/', next, nextLabel };
     }
-    case 'survival': return { config: survivalConfig(randomSeed()), backHref: '/play/' };
+    case 'survival': {
+      const g = Number(q.get('g')) || undefined;
+      const i = g ? SURVIVAL_LEVELS.indexOf(g) : -1;
+      const cfg = survivalConfig(randomSeed(), i >= 0 ? g : undefined);
+      if (i > 0 && !survivalUnlocked(getData(), i)) return { config: cfg, backHref: '/play/survival/', error: `Clear Survival level ${i} first to open level ${i + 1}.` };
+      const nx = i >= 0 ? SURVIVAL_LEVELS[i + 1] : undefined;
+      return { config: cfg, backHref: '/play/survival/', next: i < 0 ? undefined : nx ? `/game/?m=survival&g=${nx}` : '/game/?m=survival', nextLabel: nx ? `Next: survive ${nx} moves` : 'Next: Endless survival' };
+    }
     case 'daily': return { config: dailyConfig(), backHref: '/' };
     case 'level': {
       const l = Number(q.get('l') ?? 1);
+      if (!levelUnlocked(getData(), l)) {
+        const w = Math.ceil(l / 10);
+        return { config: levelConfig(l), backHref: '/campaign/', error: l % 10 === 1 && getData().levels[l - 1] ? `Earn ${WORLD_STAR_GATE} stars in World ${w - 1} to open World ${w} — you have ${worldStars(getData(), w - 1)}. Replay its levels with fewer moves for more stars.` : 'Clear the level before this one first.' };
+      }
       return { config: levelConfig(l), backHref: '/campaign/', next: l < 100 ? `/game/?m=level&l=${l + 1}` : undefined, nextLabel: l % 10 === 0 ? 'Next world' : 'Next level' };
     }
     case 'ai': {
@@ -84,6 +102,6 @@ export function buildGame(q: URLSearchParams): Built {
         backHref: '/editor/',
       };
     }
-    default: return { config: classicConfig(randomSeed()), backHref: '/play/', next: '/game/?m=size&n=5', nextLabel: 'Next: 5×5 board' };
+    default: return { config: classicConfig(randomSeed()), backHref: '/play/', next: '/play/sizes/', nextLabel: 'Next: Board sizes' };
   }
 }

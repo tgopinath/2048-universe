@@ -16,7 +16,7 @@ function Game() {
   const built = useMemo(() => (mounted ? buildGame(new URLSearchParams(key)) : null), [key, mounted]);
   if (!built) return <div className="h-dvh" />;
   if (built.error) return <div className="pt-24"><Empty icon={Ghost} title="Can't start this game" body={built.error} action={<Button href={built.backHref}>Back</Button>} /></div>;
-  return <GameScreen key={key + built.config.seed} config={built.config} opponent={built.opponent} backHref={built.backHref} onNext={built.next ? () => router.push(built.next!) : undefined} nextLabel={built.nextLabel} />;
+  return <GameScreen key={key + built.config.seed} config={built.config} opponent={built.opponent} backHref={built.backHref} onNext={built.next ? () => { const nb = buildGame(new URLSearchParams(built.next!.split('?')[1] ?? '')); router.push(built.next!.startsWith('/game/') && nb.error ? nb.backHref : built.next!); } : undefined} nextLabel={built.nextLabel} />;
 }
 
 export default function GamePage() {

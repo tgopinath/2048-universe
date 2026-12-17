@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, Pause, Play, Undo2, Lightbulb, RotateCcw, Volume2, VolumeX, Trophy, Star, Share2, Film, Swords, Home,
-  ChevronRight, Timer, Footprints, Target, Ghost, Bot, Zap, Skull, LayoutGrid,
+  ArrowLeft, Pause, Play, Undo2, Lightbulb, RotateCcw, Volume2, VolumeX, Trophy, Star, Share2, Film, Home,
+  ChevronRight, Timer, Footprints, Target, Ghost, Bot, Zap, Skull, LayoutGrid, Grid3x3, Lock,
 } from 'lucide-react';
 import {
   move, newGame, bestMove, objectiveMet, aiPick, AI_LEVELS, replay, objectiveProgress, status as gameStatus, stars as calcStars, timeBonus,
@@ -20,6 +20,8 @@ import { usePlayer, update, getData, type Session } from '@/lib/store';
 import { submitGame, backendEnabled } from '@/lib/backend';
 import { Tutorial } from './Tutorial';
 import { MODES } from '@/lib/catalog';
+import { endReason, goalText, limitText, twistText } from '@/lib/rules-text';
+import { worldStars, WORLD_STAR_GATE } from '@/lib/levels';
 
 const QUICK_MODES = MODES.filter((m) => !m.online && ['classic', 'time', 'level', 'survival', 'daily', 'size', 'ai', 'challenge'].includes(m.id));
 
@@ -63,10 +65,12 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
   const [targetHit, setTargetHit] = useState(false);
   const celebrated = useRef(false);
   const winAt = useRef<number | null>(null);
-  const [result, setResult] = useState<null | { outcome: 'won' | 'lost'; session: Session; xp: number; unlocked: Achievement[]; levelUp: boolean; bonus: number; verified?: string }>(null);
+  const [result, setResult] = useState<null | { outcome: 'won' | 'lost'; session: Session; xp: number; unlocked: Achievement[]; levelUp: boolean; bonus: number; verified?: string; reason: { title: string; detail: string }; gate?: string }>(null);
   const finished = useRef(false);
   const [wonOnce, setWonOnce] = useState(false);
   const [modesOpen, setModesOpen] = useState(false);
+  /** mission briefing shown before the first game of this screen */
+  const [briefOpen, setBriefOpen] = useState(true);
   const world = cfg.level ? levelWorld(cfg.level) : null;
   const [tutorialOpen, setTutorialOpen] = useState(() => !!(world?.tutorial && cfg.level && (cfg.level - 1) % 10 === 0 && !getData().tutorialsSeen[world.tutorial]));
 
@@ -87,12 +91,12 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
 
   // ── countdown ──
   useEffect(() => {
-    if (phase !== 'countdown' || tutorialOpen) return;
+    if (phase !== 'countdown' || tutorialOpen || briefOpen) return;
     if (count <= 0) { sfx.countdown(true); setPhase('playing'); started.current = true; return; }
     sfx.countdown();
     const t = setTimeout(() => setCount((c) => c - 1), 700);
     return () => clearTimeout(t);
-  }, [phase, count, tutorialOpen]);
+  }, [phase, count, tutorialOpen, briefOpen]);
 
   // ── clock ──
   useEffect(() => {
@@ -170,7 +174,12 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     if (silent) return;
     realOutcome === 'won' ? sfx.victory() : sfx.defeat();
     haptic(realOutcome === 'won' ? 'heavy' : 'medium');
-    setResult({ outcome: realOutcome, ...rec, bonus });
+    let gate: string | undefined;
+    if (cfg.mode === 'boss' && realOutcome === 'won' && cfg.level && cfg.level < 100) {
+      const w = Math.ceil(cfg.level / 10), have = worldStars(getData(), w);
+      if (have < WORLD_STAR_GATE) gate = `World ${w + 1} opens at ${WORLD_STAR_GATE}★ in this world — you have ${have}★. Replay levels with fewer moves for more stars.`;
+    }
+    setResult({ outcome: realOutcome, ...rec, bonus, reason: endReason(cfg, finalState, el, realOutcome), gate });
     rec.unlocked.forEach((a, i) => setTimeout(() => { sfx.achievement(); toast({ title: `Achievement · ${a.name}`, body: `${a.desc} · +${a.xp} XP`, tone: 'gold' }); }, 900 + i * 700));
     // ranked results are validated by replaying the moves on the server
     if (backendEnabled() && (cfg.ranked || ['classic', 'time', 'survival', 'level', 'boss'].includes(cfg.mode))) {
@@ -224,7 +233,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
   }, []);
   useEffect(() => () => { if (queueTimer.current) clearTimeout(queueTimer.current); }, []);
   const doMove = useCallback((d: Dir) => {
-    if (phase !== 'playing' || targetHit || (celebrated.current && !wonOnce)) return;
+    if (phase !== 'playing' || briefOpen || tutorialOpen || targetHit || (celebrated.current && !wonOnce)) return;
     const r = move(state, d, cfg.rules);
     if (!r.moved) { sfx.invalid(); boardRef.current?.shake(); return; }
     if (!started.current) {
@@ -246,7 +255,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     if (r.bestMerge >= 128) {
       r.state.cells.forEach((c, i) => { if (c && r.mergedIds.includes(c.id)) boardRef.current?.burst(i, c.v); });
     }
-  }, [phase, state, cfg, last, targetHit, wonOnce]);
+  }, [phase, state, cfg, last, targetHit, wonOnce, briefOpen, tutorialOpen]);
   doMoveRef.current = doMove;
 
   const undo = useCallback(() => {
@@ -364,9 +373,10 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
             <Target className="w-4 h-4 shrink-0 text-[color:var(--accent)]" />
             <div className="flex-1 min-w-0">
               <div className="flex justify-between text-xs font-hud font-semibold tracking-wider uppercase">
-                <span className="truncate">{prog.label}{cfg.continueAfterWin ? ' · then keep going' : ''}</span>
+                <span className="truncate">{goalText(cfg)}</span>
                 {prog.target > 0 && <span className="text-sub tabular-nums">{fmt(Math.min(prog.value, prog.target))}/{fmt(prog.target)}</span>}
               </div>
+              <div className="text-[11px] text-mute mt-0.5 truncate">{[cfg.moveLimit ? `${cfg.moveLimit} moves max` : cfg.timeLimit ? `${fmtSec(cfg.timeLimit)} on the clock` : 'No limit — ends when the board is full', ...twistText(cfg).slice(0, 1)].join(' · ')}</div>
               {prog.target > 0 && <div className="h-1.5 mt-1.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full transition-all" style={{ width: `${Math.min(1, prog.value / prog.target) * 100}%`, background: 'linear-gradient(90deg,var(--accent),var(--accent-2))' }} /></div>}
             </div>
             <RuleBadges cfg={cfg} />
@@ -378,7 +388,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
       <div className="my-auto"><div className="relative mt-3">
         <Board ref={boardRef} state={state} last={last} onMove={requestMove} hint={hint} skin={skin} tiles={tiles} dim={phase === 'paused'} />
         <AnimatePresence>
-          {phase === 'countdown' && !tutorialOpen && (
+          {phase === 'countdown' && !tutorialOpen && !briefOpen && (
             <motion.div className="absolute inset-0 z-30 grid place-items-center rounded-[22px] bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <motion.div key={count} initial={{ scale: 2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="font-display font-black text-7xl neon-text">{count > 0 ? count : 'GO'}</motion.div>
             </motion.div>
@@ -447,47 +457,72 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
         )}
       </AnimatePresence>
 
+      {/* mission briefing */}
+      <Modal open={briefOpen && !tutorialOpen} onClose={() => setBriefOpen(false)} title={cfg.title}>
+        <div className="grid gap-3">
+          <BriefRow icon={Target} k="Goal" tone="text-gold">
+            {opponent?.kind === 'ai' ? `Score more than the ${opponent.name} AI before the clock runs out` : ghostScores ? `Beat ${opponent?.kind === 'ghost' ? 'your best run' : opponent?.name ?? 'your rival'} (${fmt(opponent?.finalScore ?? ghostScores[ghostScores.length - 1])} points) on the same board` : goalText(cfg)}
+          </BriefRow>
+          <BriefRow icon={cfg.timeLimit || opponent?.kind === 'ai' ? Timer : Footprints} k="Limit" tone="text-cyan">
+            {opponent?.kind === 'ai' ? `${fmtSec(matchTime ?? 120)} on the clock` : limitText(cfg)}
+          </BriefRow>
+          {twistText(cfg).length > 0 && (
+            <BriefRow icon={Zap} k="Watch out" tone="text-pink">
+              <ul className="grid gap-0.5">{twistText(cfg).map((t) => <li key={t}>{t}</li>)}</ul>
+            </BriefRow>
+          )}
+          {cfg.mode === 'time' && <BriefRow icon={Star} k="Bonus" tone="text-green">Every second left adds 10 points</BriefRow>}
+          {cfg.continueAfterWin && cfg.objective.type !== 'endless' && <p className="text-xs text-mute">After you reach the goal you can keep playing for a higher score.</p>}
+          <p className="text-xs text-mute">Swipe on the board{typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches ? ' or use the arrow keys' : ''} to slide every tile. Two equal tiles merge into one.</p>
+        </div>
+        <Button icon={Play} size="lg" className="w-full mt-5" onClick={() => setBriefOpen(false)}>Start</Button>
+      </Modal>
+
       {/* results */}
-      <Modal open={!!result} title={result?.outcome === 'won' ? 'Victory' : cfg.mode === 'survival' ? 'Overrun' : 'Game over'} dismissable={false}>
+      <Modal open={!!result} title={result?.outcome === 'won' ? 'Victory' : 'Game over'} dismissable={false}>
         {result && (
           <div>
             <div className="text-center">
-              <div className={cx('mx-auto w-16 h-16 rounded-2xl grid place-items-center mb-3', result.outcome === 'won' ? 'bg-gold/15 text-gold' : 'bg-pink/15 text-pink')} style={{ boxShadow: `0 0 30px ${result.outcome === 'won' ? '#FFD70055' : '#FF2E9355'}` }}>
-                {result.outcome === 'won' ? <Trophy className="w-8 h-8" /> : <Skull className="w-8 h-8" />}
+              <div className={cx('inline-flex items-center gap-2 font-display font-bold text-lg tracking-wide', result.outcome === 'won' ? 'text-gold' : 'text-pink')}>
+                {result.outcome === 'won' ? <Trophy className="w-5 h-5" /> : <Skull className="w-5 h-5" />}{result.session.opponent ? (result.outcome === 'won' ? 'You win' : 'You lose') : result.reason.title}
               </div>
+              {!result.session.opponent && <p className="text-sm text-sub mt-1.5 max-w-[22rem] mx-auto leading-snug">{result.reason.detail}</p>}
               {result.session.stars !== undefined && (
-                <div className="flex justify-center gap-1 mb-2">{[1, 2, 3].map((i) => <Star key={i} className={cx('w-7 h-7', i <= (result.session.stars ?? 0) ? 'text-gold fill-gold' : 'text-white/15')} />)}</div>
+                <div className="flex justify-center gap-1 mt-3">{[1, 2, 3].map((i) => <Star key={i} className={cx('w-7 h-7', i <= (result.session.stars ?? 0) ? 'text-gold fill-gold' : 'text-white/15')} />)}</div>
               )}
-              <div className="font-hud font-bold text-5xl tabular-nums">{fmt(result.session.score)}</div>
-              {result.bonus > 0 && <div className="text-xs text-green mt-1">includes +{fmt(result.bonus)} time bonus</div>}
+              <div className="font-hud font-bold text-5xl tabular-nums mt-3 leading-none">{fmt(result.session.score)}</div>
+              <div className="text-xs text-mute font-hud tracking-[0.2em] mt-1">POINTS{result.bonus > 0 ? ` · INCL. +${fmt(result.bonus)} TIME BONUS` : ''}</div>
               {result.session.opponent && (
-                <div className="mt-2 text-sm text-sub">{result.session.opponent.kind === 'ghost' ? 'Your ghost' : result.session.opponent.name}{result.session.opponent.kind === 'ai' ? ' AI' : ''}: <b className="text-white">{fmt(result.session.opponent.score)}</b> — {result.session.score > result.session.opponent.score ? <span className="text-green">you win</span> : result.session.score === result.session.opponent.score ? 'draw' : <span className="text-pink">they win</span>}</div>
+                <div className="mt-2 text-sm text-sub">{result.session.opponent.kind === 'ghost' ? 'Your ghost' : result.session.opponent.name}{result.session.opponent.kind === 'ai' ? ' AI' : ''}: <b className="text-white">{fmt(result.session.opponent.score)}</b></div>
               )}
+              <div className="mt-4 flex justify-center flex-wrap gap-x-5 gap-y-1.5 text-sm">
+                <span className="inline-flex items-center gap-1.5"><Grid3x3 className="w-4 h-4 text-gold" /><b>{result.session.maxTile}</b><span className="text-mute">best tile</span></span>
+                <span className="inline-flex items-center gap-1.5"><Footprints className="w-4 h-4 text-cyan" /><b>{state.moves}</b><span className="text-mute">moves</span></span>
+                <span className="inline-flex items-center gap-1.5"><Timer className="w-4 h-4 text-purple" /><b>{fmtDuration(result.session.durationSec)}</b></span>
+              </div>
+              <div className="mt-2 text-sm font-semibold text-green">+{result.xp} XP{result.levelUp ? ' · Level up!' : ''}</div>
             </div>
-            <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-              <MiniStat k="Best tile" v={String(result.session.maxTile)} tone="#F5A400" />
-              <MiniStat k="Moves" v={String(state.moves)} tone="#00B8D9" />
-              <MiniStat k="Time" v={fmtDuration(result.session.durationSec)} tone="#B44DFF" />
-            </div>
-            <div className="hud-card mt-3 flex items-center justify-between glass rounded-xl px-3 py-2 text-sm" style={{ '--tone': '#22B84A' } as React.CSSProperties}>
-              <span className="hud-label font-semibold">XP earned</span><b className="hud-label font-hud text-lg">+{result.xp}</b>
-            </div>
-            {result.levelUp && <div className="mt-2 text-center text-sm text-gold font-display tracking-wider">LEVEL UP!</div>}
-            {result.unlocked.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5 justify-center">{result.unlocked.map((a) => <Chip key={a.id} color="#FFD700">{a.name}</Chip>)}</div>}
+            {result.unlocked.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5 justify-center">{result.unlocked.map((a) => <Chip key={a.id} color="#FFD700">{a.name}</Chip>)}</div>}
+            {result.gate && <p className="mt-3 text-xs text-center text-sub flex items-start justify-center gap-1.5"><Lock className="w-3.5 h-3.5 shrink-0 mt-px" />{result.gate}</p>}
             {result.verified && <div className="mt-2 text-center text-xs text-mute">{result.verified}</div>}
-            <div className="grid gap-2 mt-5">
-              {onNext && result.outcome === 'won' && <Button icon={ChevronRight} size="lg" onClick={onNext}>{nextLabel ?? 'Next level'}</Button>}
-              <div className="grid grid-cols-3 gap-2">
-                <Button icon={RotateCcw} size="lg" className="col-span-1 !px-2" variant={onNext && result.outcome === 'won' ? 'ghost' : 'neon'} onClick={restart} disabled={cfg.mode === 'daily' && (player.daily.attempts[todayKey()] ?? 0) >= DAILY_ATTEMPTS}>{cfg.mode === 'daily' ? `Retry (${Math.max(0, DAILY_ATTEMPTS - (player.daily.attempts[todayKey()] ?? 0))})` : 'Again'}</Button>
-                <Button icon={LayoutGrid} size="lg" variant="ghost" className="!px-2" onClick={() => setModesOpen((o) => !o)}>Modes</Button>
-                <Button icon={Home} size="lg" variant="ghost" className="!px-2" href="/">Home</Button>
+
+            <div className="mt-5 grid gap-1.5">
+              {onNext && result.outcome === 'won'
+                ? <Button icon={ChevronRight} size="lg" onClick={onNext}>{nextLabel ?? 'Next level'}</Button>
+                : <Button icon={RotateCcw} size="lg" onClick={restart} disabled={cfg.mode === 'daily' && (player.daily.attempts[todayKey()] ?? 0) >= DAILY_ATTEMPTS}>{cfg.mode === 'daily' ? `Try again (${Math.max(0, DAILY_ATTEMPTS - (player.daily.attempts[todayKey()] ?? 0))} left)` : 'Play again'}</Button>}
+              <div className="flex justify-center">
+                {onNext && result.outcome === 'won' && <PlainBtn icon={RotateCcw} onClick={restart}>Again</PlainBtn>}
+                <PlainBtn icon={LayoutGrid} onClick={() => setModesOpen((o) => !o)}>Modes</PlainBtn>
+                <PlainBtn icon={Home} onClick={() => router.push('/')}>Home</PlainBtn>
+                <PlainBtn icon={Share2} onClick={() => shareResult()}>Share</PlainBtn>
+                <PlainBtn icon={Film} onClick={() => router.push(`/replay/?id=${result.session.id}`)}>Replay</PlainBtn>
               </div>
               <AnimatePresence initial={false}>
                 {modesOpen && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                     <div className="grid grid-cols-2 gap-2 pt-1">
                       {QUICK_MODES.map((m) => (
-                        <a key={m.id} href={m.href} onClick={(e) => { e.preventDefault(); router.push(m.href); }} className="btn-3d glass rounded-xl px-3 py-2.5 flex items-center gap-2 text-left">
+                        <a key={m.id} href={m.href} onClick={(e) => { e.preventDefault(); router.push(m.href); }} className="rounded-xl px-3 py-2.5 flex items-center gap-2 text-left bg-white/[0.04] hover:bg-white/[0.08] transition">
                           <m.icon className="w-5 h-5 shrink-0" style={{ color: m.color }} />
                           <span className="min-w-0"><span className="block text-sm font-semibold truncate">{m.name}</span><span className="block text-[11px] text-mute truncate">{m.tag}</span></span>
                         </a>
@@ -496,11 +531,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
                   </motion.div>
                 )}
               </AnimatePresence>
-              <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                <div className="flex items-start gap-2 text-xs text-sub"><Swords className="w-4 h-4 shrink-0 text-[color:var(--accent)] mt-px" /><span><b className="text-white">Challenge a friend:</b> share a link to this exact board. They play the same tiles and try to beat your {fmt(result.session.score)}.</span></div>
-                <Button icon={Share2} className="w-full mt-2.5" onClick={() => shareResult()}>Share</Button>
-              </div>
-              <Button icon={Film} variant="ghost" size="sm" className="justify-self-center" href={`/replay/?id=${result.session.id}`}>Watch replay</Button>
+              <p className="text-[11px] text-mute text-center">Share sends a friend this exact board to beat your {fmt(result.session.score)}.</p>
             </div>
           </div>
         )}
@@ -589,8 +620,21 @@ function Confetti() {
   );
 }
 
-function MiniStat({ k, v, tone }: { k: string; v: string; tone?: string }) {
-  return <div className="hud-card glass rounded-xl py-2" style={tone ? ({ '--tone': tone } as React.CSSProperties) : undefined}><div className="hud-label text-[10px] uppercase tracking-[0.2em] text-mute font-hud font-bold">{k}</div><div className="font-hud font-bold text-lg">{v}</div></div>;
+function BriefRow({ icon: Icon, k, tone, children }: { icon: typeof Undo2; k: string; tone: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3">
+      <Icon className={cx('w-5 h-5 shrink-0 mt-0.5', tone)} />
+      <div className="min-w-0"><div className="text-[10px] font-hud font-bold tracking-[0.22em] uppercase text-mute">{k}</div><div className="text-[15px] font-semibold leading-snug">{children}</div></div>
+    </div>
+  );
+}
+
+function PlainBtn({ icon: Icon, children, onClick }: { icon: typeof Undo2; children: React.ReactNode; onClick: () => void }) {
+  return (
+    <button onClick={() => { sfx.click(); onClick(); }} className="flex-1 min-w-0 grid justify-items-center gap-1 rounded-xl py-2 !text-[12px] font-semibold text-sub hover:text-white hover:bg-white/5 active:scale-95 transition">
+      <Icon className="w-5 h-5" />{children}
+    </button>
+  );
 }
 
 /** Ghost run (your own best) for a mode key, if one exists. */
