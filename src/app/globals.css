@@ -298,3 +298,11 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 .switch.on { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
 :root[data-mode="light"] .switch { background: #d9d7ea; }
 :root[data-mode="light"] .switch.on { background: color-mix(in srgb, var(--accent) 80%, #0a6f80); box-shadow: none; }
+
+/* cleared / not cleared challenge marks */
+.clear-badge { color: var(--color-mute); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+.clear-badge.done { color: #39ff14; background: rgba(57, 255, 20, 0.12); border-color: rgba(57, 255, 20, 0.45); }
+.card-cleared { border-color: rgba(57, 255, 20, 0.45) !important; }
+:root[data-mode="light"] .clear-badge { background: #f1f0f8; border-color: #e1dfee; }
+:root[data-mode="light"] .clear-badge.done { color: #138a2e; background: #e3f7e7; border-color: #a9e2b5; }
+:root[data-mode="light"] .card-cleared { border-color: #a9e2b5 !important; }

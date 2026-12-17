@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check,
+  Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check, ArrowLeft,
 } from 'lucide-react';
 import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, ThemeToggle, cx, timeAgo } from './ui';
 import { usePlayer, update } from '@/lib/store';
@@ -35,6 +35,14 @@ const TABS = [
 ];
 
 const FULLSCREEN = ['/game/', '/challenge/', '/replay/'];
+/** Main tab pages have no back button; every other page goes back to the menu it belongs to. */
+const ROOTS = ['/', '/play/', '/battle/', '/rankings/', '/profile/'];
+const PARENT: [string, string][] = [
+  ['/play/', '/play/'], ['/campaign/', '/play/'], ['/academy/', '/play/'], ['/editor/', '/play/'],
+  ['/tournaments/', '/battle/'], ['/friends/', '/battle/'],
+  ['/stats/', '/profile/'], ['/achievements/', '/profile/'], ['/settings/', '/profile/'], ['/u/', '/rankings/'],
+];
+const parentOf = (path: string) => PARENT.find(([p]) => path.startsWith(p))?.[1] ?? '/';
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() || '/';
@@ -121,7 +129,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-20 lg:pl-60 bg-void/90 border-b border-white/5" style={{ paddingTop: 'var(--safe-top)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}>
         <div>
           <div className="h-16 px-4 lg:px-8 flex items-center gap-3 max-w-[1280px] mx-auto">
-            <Link href="/" className="lg:hidden flex items-center gap-2"><LogoMark className="w-8 h-8" /><Logo size="sm" /></Link>
+            {!ROOTS.includes(norm) && <IconButton icon={ArrowLeft} label="Back" href={parentOf(norm)} />}
+            <Link href="/" className="lg:hidden flex items-center gap-2"><LogoMark className="w-8 h-8" />{ROOTS.includes(norm) && <Logo size="sm" />}</Link>
             <div className="hidden lg:flex items-center gap-3 flex-1">
               <Avatar id={p.profile.avatar} frame={p.profile.frame} size={36} />
               <div className="min-w-0">

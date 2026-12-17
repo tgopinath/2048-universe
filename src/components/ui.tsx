@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Sun, Moon, type LucideIcon } from 'lucide-react';
+import { X, Sun, Moon, Check, Circle, type LucideIcon } from 'lucide-react';
 import { usePlayer, update } from '@/lib/store';
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { sfx } from '@/lib/sound';
@@ -61,6 +61,13 @@ export function Button({ children, onClick, href, variant = 'neon', className, i
 export function ThemeToggle({ className }: { className?: string }) {
   const light = !!usePlayer().settings.light;
   return <IconButton icon={light ? Moon : Sun} label={light ? 'Switch to dark theme' : 'Switch to light theme'} onClick={() => { sfx.click(); update((d) => { d.settings.light = !light; }); }} className={className} />;
+}
+
+/** "Cleared" (green tick) or "Not cleared yet" on challenge cards. */
+export function ClearBadge({ done, className }: { done: boolean; className?: string }) {
+  return done
+    ? <span className={cx('clear-badge done inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-hud font-bold tracking-wider uppercase', className)}><Check className="w-3.5 h-3.5" strokeWidth={3} />Cleared</span>
+    : <span className={cx('clear-badge inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-hud font-bold tracking-wider uppercase', className)}><Circle className="w-3 h-3" strokeWidth={2.5} />Not cleared yet</span>;
 }
 
 export function IconButton({ icon: Icon, label, onClick, href, active, className, badge }: { icon: LucideIcon; label: string; onClick?: () => void; href?: string; active?: boolean; className?: string; badge?: number }) {
