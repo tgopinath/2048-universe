@@ -151,14 +151,14 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="relative lg:pl-60 pb-[calc(112px+var(--safe-bottom))] lg:pb-10">
+      <main className="relative lg:pl-60 pb-[calc(104px+var(--safe-bottom))] lg:pb-10">
         <div className="max-w-[1280px] mx-auto px-4 lg:px-8 pt-5">{children}</div>
       </main>
 
       {/* bottom tabs */}
       {/* tab bar: the page ends in big rounded corners over a dark base that runs to the
           bottom edge; the active tab is a white pill with icon + label */}
-      <nav className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-[#16181d]" style={{ paddingBottom: 'var(--safe-bottom)' }}>
+      <nav className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-[#16181d]" style={{ paddingBottom: 'max(6px, calc(var(--safe-bottom) - 16px))' }}>
         <div className="nav-cap h-8 rounded-b-[34px]" aria-hidden />
         <div className="max-w-lg mx-auto h-[70px] flex items-center gap-1 px-3">
           {TABS.map((t) => {
