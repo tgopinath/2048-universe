@@ -127,13 +127,18 @@ const AVATAR_COLORS = [
   ['#FF2E93', '#FFD700'], ['#00F5FF', '#39FF14'], ['#C77DFF', '#00F5FF'], ['#FF4FA5', '#276BFF'], ['#FFFFFF', '#9D4EDD'], ['#39FF14', '#FFD700'],
 ];
 /** Original geometric neon avatars generated in SVG. */
-export function Avatar({ id = 0, size = 44, frame = 'cyan', className, online }: { id?: number; size?: number; frame?: string; className?: string; online?: boolean }) {
+export function Avatar({ id = 0, size = 44, frame = 'cyan', className, online, photo }: { id?: number; size?: number; frame?: string; className?: string; online?: boolean; photo?: string | null }) {
   const [a, b] = AVATAR_COLORS[id % AVATAR_COLORS.length];
   const uid = useId().replace(/:/g, '');
   const shape = id % 4;
   const ring = { none: 'transparent', cyan: '#00F5FF', magenta: '#FF2E93', gold: '#FFD700', prism: `url(#prism${uid})` }[frame] ?? '#00F5FF';
   return (
     <span className={cx('relative inline-block shrink-0', className)} style={{ width: size, height: size }}>
+      {photo ? (
+        <span className="block rounded-full overflow-hidden" style={{ width: size, height: size, padding: frame === 'none' ? 0 : Math.max(2, size * 0.052), background: frame === 'prism' ? 'linear-gradient(135deg,#00F5FF,#FF2E93,#FFD700)' : ring }}>
+          <img src={photo} alt="" referrerPolicy="no-referrer" className="block w-full h-full rounded-full object-cover" />
+        </span>
+      ) : (
       <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden>
         <defs>
           <linearGradient id={`av${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>
@@ -145,6 +150,7 @@ export function Avatar({ id = 0, size = 44, frame = 'cyan', className, online }:
         {shape === 2 && <><rect x="13" y="11" width="22" height="22" rx="6" fill={`url(#av${uid})`} transform="rotate(45 24 22)" /><circle cx="20" cy="22" r="2.2" fill="#050510" /><circle cx="28" cy="22" r="2.2" fill="#050510" /></>}
         {shape === 3 && <><path d="M12 30 L24 10 L36 30 Z" fill={`url(#av${uid})`} /><path d="M16 36 H32" stroke={b} strokeWidth="3" strokeLinecap="round" /><circle cx="24" cy="24" r="3" fill="#050510" /></>}
       </svg>
+      )}
       {online !== undefined && <span className={cx('absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-night', online ? 'bg-green shadow-[0_0_8px_#39FF14]' : 'bg-mute')} />}
     </span>
   );

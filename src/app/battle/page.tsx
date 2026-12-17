@@ -28,7 +28,7 @@ function Lobby() {
       <section className="relative overflow-hidden rounded-3xl glass p-6 sm:p-8 scanlines" style={{ background: 'linear-gradient(110deg, rgba(0,245,255,.12), rgba(10,10,30,.9) 40%, rgba(10,10,30,.9) 60%, rgba(255,46,147,.14))' }}>
         <div className="absolute inset-x-0 bottom-0 h-32 bg-floor opacity-50" />
         <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-4 max-w-2xl mx-auto">
-          <div className="text-center"><Avatar id={p.profile.avatar} frame={p.profile.frame} size={72} className="mx-auto" /><div className="font-display font-bold mt-2 truncate">{p.profile.name}</div><div className="text-xs text-[#00F5FF] font-hud tracking-widest">YOU</div></div>
+          <div className="text-center"><Avatar id={p.profile.avatar} frame={p.profile.frame} photo={p.profile.photo} size={72} className="mx-auto" /><div className="font-display font-bold mt-2 truncate">{p.profile.name}</div><div className="text-xs text-[#00F5FF] font-hud tracking-widest">YOU</div></div>
           <div className="font-display font-black text-4xl sm:text-6xl" style={{ background: 'linear-gradient(90deg,#00F5FF,#9D4EDD,#FF2E93)', WebkitBackgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 0 20px rgba(157,78,221,.6))' }}>VS</div>
           <div className="text-center"><div className="w-[72px] h-[72px] mx-auto rounded-full border-2 border-dashed border-pink/60 grid place-items-center text-pink"><Swords className="w-7 h-7" /></div><div className="font-display font-bold mt-2">Opponent</div><div className="text-xs text-pink font-hud tracking-widest">FIND A MATCH</div></div>
         </div>

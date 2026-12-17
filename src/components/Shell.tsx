@@ -117,7 +117,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link href="/admin/" className={cx('mt-2 flex items-center gap-3 h-10 px-3 rounded-xl text-[13px] transition', isActive('/admin/') ? 'text-white bg-white/5' : 'text-mute hover:text-sub')}><Shield className="w-4 h-4" />Admin</Link>
         </nav>
         <Link href="/profile/" className="glass rounded-2xl p-3 flex items-center gap-3 mt-3">
-          <Avatar id={p.profile.avatar} frame={p.profile.frame} size={40} />
+          <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={p.profile.photo} size={40} />
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold truncate">{mounted ? p.profile.name : '…'}</div>
             <div className="text-[11px] text-mute font-hud tracking-wider">LVL {lvl.level} · {rankTitle(lvl.level).toUpperCase()}</div>
@@ -132,15 +132,16 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="h-16 px-4 lg:px-8 flex items-center gap-3 max-w-[1280px] mx-auto">
             {!ROOTS.includes(norm) && <IconButton icon={ArrowLeft} label="Back" href={parentOf(norm)} />}
             <Link href="/" className="lg:hidden flex items-center gap-2"><LogoMark className="w-9 h-9" />{ROOTS.includes(norm) && <Logo size="sm" stacked />}</Link>
+            <Link href="/profile/" className="lg:hidden self-start mt-[18px] -ml-1 text-[11px] font-hud font-bold neon-text tracking-wider" aria-label={`Level ${lvl.level}`}>LVL {lvl.level}</Link>
             <div className="hidden lg:flex items-center gap-3 flex-1">
-              <Avatar id={p.profile.avatar} frame={p.profile.frame} size={36} />
+              <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={p.profile.photo} size={36} />
               <div className="min-w-0">
                 <div className="text-sm font-semibold leading-tight">{mounted ? p.profile.name : '…'}</div>
                 <div className="flex items-center gap-2 mt-1"><span className="text-[11px] font-hud font-bold neon-text">LVL {lvl.level}</span><Progress value={lvl.pct} className="w-40 h-1.5" /><span className="text-[11px] text-mute font-hud tabular-nums">{lvl.into}/{lvl.need} XP</span></div>
               </div>
             </div>
             <div className="flex-1 lg:hidden" />
-            <span className="lg:hidden mr-1 text-[12px] font-hud font-bold neon-text tracking-wider">LVL {lvl.level}</span>
+
             <ThemeToggle />
             <IconButton icon={Bell} label="Notifications" onClick={() => setNotices(true)} badge={mounted ? unread : 0} />
             <IconButton icon={Settings} label="Settings" href="/settings/" active={isActive('/settings/')} className="hidden sm:grid" />
@@ -231,7 +232,7 @@ function Onboarding() {
           <button key={i} onClick={() => setAvatar(i)} className={cx('rounded-xl p-1.5 border', avatar === i ? 'border-[color:var(--accent)] bg-[color:var(--accent)]/10' : 'border-white/10')} aria-label={`Avatar ${i + 1}`}><Avatar id={i} size={40} frame="none" /></button>
         ))}
       </div>
-      <Button className="w-full mt-5" size="lg" disabled={name.trim().length < 2} onClick={() => update((d) => { d.profile.name = name.trim(); d.profile.avatar = avatar; d.profile.onboarded = true; })}>Enter the Universe</Button>
+      <Button className="w-full mt-5" size="lg" disabled={name.trim().length < 2} onClick={() => update((d) => { if (name.trim() !== d.profile.name) d.profile.nameSource = 'user'; d.profile.name = name.trim(); d.profile.avatar = avatar; d.profile.onboarded = true; })}>Enter the Universe</Button>
     </Modal>
   );
 }

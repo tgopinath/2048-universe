@@ -31,6 +31,10 @@ export interface PlayerData {
   version: 1;
   profile: {
     id: string; name: string; country: string; avatar: number; frame: string; theme: string;
+    /** Google profile photo while signed in */
+    photo?: string | null;
+    /** 'user' once the player typed their own name, so Google sign-in won't overwrite it */
+    nameSource?: 'google' | 'user';
     tileSkin: string; boardSkin: string; isPublic: boolean; createdAt: number; onboarded: boolean;
   };
   settings: { sfx: number; music: number; muted: boolean; haptics: boolean; reducedMotion: boolean; light?: boolean };

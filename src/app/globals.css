@@ -384,3 +384,9 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 .nav-cap { background: transparent !important; }
 .nav-corner { position: absolute; bottom: 0; width: 34px; height: 34px; background: radial-gradient(circle at 100% 0, transparent 33.5px, #16181d 34px); }
 .nav-corner-r { background: radial-gradient(circle at 0 0, transparent 33.5px, #16181d 34px); }
+
+/* no solid ledges on any button: flat faces, a light press on tap */
+.btn-3d:not(.btn-neon), .btn-3d:not(.btn-neon):active { box-shadow: none !important; }
+.btn-3d:hover { transform: none; }
+.btn-3d:active { transform: scale(0.97); }
+:root[data-mode="light"] .btn-3d, :root[data-mode="light"] .btn-3d:active { box-shadow: none !important; }

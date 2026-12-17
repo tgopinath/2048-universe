@@ -8,7 +8,7 @@
    handed to the web SDK. Firebase loads only when needed. */
 import { useEffect, useState } from 'react';
 import { isNative } from './platform';
-import { getData, setAfterPersist } from './store';
+import { getData, setAfterPersist, update } from './store';
 import { mergeSnapshot, snapshot, type Snap } from './baniantree';
 
 // Public web config (not a secret) — same app as games.baniantreee.com.
@@ -85,8 +85,18 @@ function schedulePush() {
   }, 2500);
 }
 
+/** Use the Google name and photo for the player profile (a name the player typed themselves is kept). */
+function applyGoogleProfile(a: Account) {
+  update((d) => {
+    if (a.photo) d.profile.photo = a.photo;
+    if (a.name && d.profile.nameSource !== 'user') { d.profile.name = a.name.trim().slice(0, 24); d.profile.nameSource = 'google'; }
+    d.profile.onboarded = true;
+  });
+}
+
 async function onSignedIn(a: Account) {
   set({ account: a, ready: true, syncing: true, error: null });
+  applyGoogleProfile(a);
   try { await pull(a.uid); await push(a.uid); set({ syncing: false, syncedAt: Date.now() }); }
   catch { set({ syncing: false, error: 'Signed in, but your progress could not be synced yet.' }); }
 }
@@ -149,6 +159,7 @@ export async function signOutAccount() {
   if (isNative()) { try { const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication'); await FirebaseAuthentication.signOut(); } catch { /* ignore */ } }
   await A.signOut(auth);
   localStorage.removeItem('u2048:acct');
+  update((d) => { d.profile.photo = null; });
 }
 
 export function useAccount() {

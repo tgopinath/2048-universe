@@ -47,7 +47,7 @@ export default function Home() {
         <div className="relative max-w-xl">
           <div className="text-[11px] font-hud font-bold tracking-[0.3em] text-mute uppercase">Welcome back</div>
           <h1 className="font-display font-black text-2xl sm:text-4xl tracking-wide mt-1 flex items-center gap-3">
-            <Avatar id={p.profile.avatar} frame={p.profile.frame} size={44} className="sm:hidden" />{p.profile.name}
+            <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={p.profile.photo} size={44} className="sm:hidden" />{p.profile.name}
           </h1>
           <p className="text-sub mt-1.5 text-sm sm:text-base">{rankTitle(lvl.level)}-class · Level {lvl.level} · {fmt(p.xp)} XP total</p>
           <div className="flex flex-wrap gap-2 mt-4">
