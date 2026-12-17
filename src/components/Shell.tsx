@@ -82,7 +82,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = p.profile.theme;
     document.documentElement.dataset.motion = p.settings.reducedMotion ? 'reduced' : 'full';
-    const look = lookOf(p.settings.look ?? (p.settings.light ? 'minimal' : 'neon'));
+    const look = lookOf(p.settings.look ?? 'minimal');
     document.documentElement.dataset.look = look.id;
     document.documentElement.dataset.mode = look.mode;
     if (look.id !== 'neon') document.documentElement.dataset.theme = 'cyan'; // accent cosmetics belong to the Neon look

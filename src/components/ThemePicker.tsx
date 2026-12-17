@@ -11,7 +11,7 @@ import { sfx } from '@/lib/sound';
 export function ThemePicker() {
   const p = usePlayer();
   const toast = useToast();
-  const current = p.settings.look ?? (p.settings.light ? 'minimal' : 'neon');
+  const current = p.settings.look ?? 'minimal';
   const choose = (l: Look) => {
     if (!lookOwned(p.inventory, l)) {
       if (!l.price || !canAfford(p, l.price)) { toast({ title: 'Not enough yet', body: 'Win games or watch an ad in the Shop to earn more.', tone: 'pink' }); return; }

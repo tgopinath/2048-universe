@@ -36,10 +36,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${orbitron.variable} ${rajdhani.variable} ${inter.variable} ${pixel.variable} ${bubbly.variable} ${hand.variable} ${round.variable}`} data-theme="cyan" suppressHydrationWarning>
+    <html lang="en" className={`${orbitron.variable} ${rajdhani.variable} ${inter.variable} ${pixel.variable} ${bubbly.variable} ${hand.variable} ${round.variable}`} data-theme="cyan" data-look="minimal" data-mode="light" suppressHydrationWarning>
       <body className="bg-void text-ink antialiased">
         {/* apply the saved light/dark choice before first paint */}
-        <script dangerouslySetInnerHTML={{ __html: "try{var s=(JSON.parse(localStorage.getItem('u2048:v1')||'{}').settings)||{};var l=s.look||(s.light?'minimal':'neon');var d=document.documentElement;d.dataset.look=l;d.dataset.mode=['minimal','paper','candy','zen'].indexOf(l)>-1?'light':'dark'}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{var s=(JSON.parse(localStorage.getItem('u2048:v1')||'{}').settings)||{};var l=s.look||'minimal';var d=document.documentElement;d.dataset.look=l;d.dataset.mode=['minimal','paper','candy','zen'].indexOf(l)>-1?'light':'dark'}catch(e){}" }} />
         <script async id="btsdk" src="https://games.baniantreee.com/sdk/baniantree.js" />
         <ToastProvider>
           <Shell>{children}</Shell>
