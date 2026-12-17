@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Play, Map as MapIcon, Flame, Trophy, Target, Crown, Medal, Zap, CheckCircle2, Users, Clock, Gamepad2, Globe, ChevronRight, Gift } from 'lucide-react';
 import { Avatar, Button, Card, CardArt, Chip, Empty, Progress, Rail, SectionTitle, Stat, fmt, timeAgo, cx, myPhoto } from '@/components/ui';
-import { ProfileHub, CustomizeFolds } from '@/components/ProfileParts';
+import { ProfileHub } from '@/components/ProfileParts';
 import { usePlayer } from '@/lib/store';
 import { MODES } from '@/lib/catalog';
 import { ACHIEVEMENTS, dailyMissions, todaysSessions, claimMission, levelFromXp, rankTitle, seasonInfo } from '@/lib/progression';
@@ -70,7 +70,7 @@ export default function Home() {
 
       {/* modes */}
       <section>
-        <SectionTitle action={<Link href="/play/" className="text-xs text-[color:var(--accent)] font-semibold">All</Link>}>Game modes</SectionTitle>
+        <SectionTitle count={MODES.length} action={<Link href="/play/" className="text-xs text-[color:var(--accent)] font-semibold">All</Link>}>Game modes</SectionTitle>
         <Rail>
           {MODES.map((m) => (
             <Card key={m.id} href={m.href} className="p-3 pb-4">
@@ -81,8 +81,6 @@ export default function Home() {
           ))}
         </Rail>
       </section>
-
-      <section><SectionTitle>Customize</SectionTitle><CustomizeFolds /></section>
 
       <button onClick={() => setMore((v) => !v)} className="justify-self-center inline-flex items-center gap-1.5 rounded-full px-4 h-10 !text-[14px] font-semibold text-sub hover:text-white bg-white/[0.05]">
         {more ? 'Show less' : 'Show more'}<ChevronRight className={cx('w-4 h-4 transition-transform', more ? '-rotate-90' : 'rotate-90')} />

@@ -16,7 +16,7 @@ export function BattleSections() {
     <div className="grid gap-6">
 
       <section id="ai">
-        <SectionTitle>AI rivals</SectionTitle>
+        <SectionTitle count={AI_LEVELS.length}>AI rivals</SectionTitle>
         <Rail>
           {AI_LEVELS.map((a, i) => {
             const wins = p.sessions.filter((s) => s.mode === 'ai' && s.opponent?.name === a.name && s.result === 'won').length;
@@ -32,7 +32,7 @@ export function BattleSections() {
       </section>
 
       <section>
-        <SectionTitle>Online</SectionTitle>
+        <SectionTitle count={3}>Online</SectionTitle>
         <Rail className="battle-rail">
           <div className="glass rounded-2xl p-3"><CardArt name="online-quick" /><div className="text-sm font-semibold my-2 px-1">Quick match</div><OnlineGate feature="Multiplayer" compact><QuickMatch /></OnlineGate></div>
           <div className="glass rounded-2xl p-3"><CardArt name="online-room" /><div className="text-sm font-semibold my-2 px-1">Private room</div><OnlineGate feature="Private rooms" compact><Rooms /></OnlineGate></div>

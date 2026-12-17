@@ -29,7 +29,7 @@ export function ProfileHub({ nextLevel }: { nextLevel: number }) {
     if (r === 'copied') toast({ title: 'Profile link copied', tone: 'green' });
   };
   return (
-    <section className="relative overflow-hidden rounded-3xl glass glass-hi p-5 sm:p-7">
+    <section className="relative overflow-hidden rounded-3xl glass p-5 sm:p-7">
       <div className="flex items-center gap-3">
         <Avatar id={p.profile.avatar} frame={p.profile.frame === 'cyan' ? 'none' : p.profile.frame} photo={myPhoto(p.profile)} size={60} />
         <div className="min-w-0 flex-1">

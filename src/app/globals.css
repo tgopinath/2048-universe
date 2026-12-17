@@ -661,3 +661,5 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 :root[data-mode="light"] .theme-pick-foot { background: #f4f3fa; }
 /* let sliding rails scroll inside grid/flex layouts instead of widening the page */
 section, .grid > * { min-width: 0; }
+.section-count { background: rgba(255, 255, 255, 0.08); color: var(--color-sub); letter-spacing: 0; }
+:root[data-mode="light"] .section-count { background: #eeedf6; color: #4a4a72; }

@@ -8,7 +8,7 @@ import { haptic, platform } from '@/lib/platform';
 import { backendEnabled, sb } from '@/lib/backend';
 import { useUser } from '@/components/Auth';
 import { AccountCard } from '@/components/AccountCard';
-import { ThemePicker } from '@/components/ThemePicker';
+import { CustomizeFolds } from '@/components/ProfileParts';
 
 export default function SettingsPage() {
   const p = usePlayer();
@@ -23,8 +23,8 @@ export default function SettingsPage() {
     <div className="max-w-2xl grid gap-6">
       <h1 className="font-display font-black text-2xl tracking-wider">SETTINGS</h1>
       <section>
-        <SectionTitle>Theme</SectionTitle>
-        <ThemePicker />
+        <SectionTitle>Customize</SectionTitle>
+        <CustomizeFolds />
       </section>
       <section>
         <SectionTitle kicker="Account">Sign in</SectionTitle>

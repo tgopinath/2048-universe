@@ -89,10 +89,10 @@ export function IconButton({ icon: Icon, label, onClick, href, active, className
 }
 
 /** Section heading. (The old small "kicker" line above titles is no longer shown — the UI explains itself.) */
-export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode; kicker?: string }) {
+export function SectionTitle({ children, action, count }: { children: ReactNode; action?: ReactNode; kicker?: string; count?: number }) {
   return (
     <div className="flex items-end justify-between gap-3 mb-3">
-      <h2 className="font-display text-[15px] sm:text-base font-bold tracking-wider uppercase">{children}</h2>
+      <h2 className="font-display text-[15px] sm:text-base font-bold tracking-wider uppercase flex items-baseline gap-2">{children}{count !== undefined && <span className="section-count font-hud !text-[12px] font-bold tabular-nums rounded-full px-2 py-0.5 self-center">{count}</span>}</h2>
       {action}
     </div>
   );

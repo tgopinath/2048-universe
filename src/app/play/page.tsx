@@ -68,7 +68,7 @@ export default function PlayPage() {
       <h1 className="font-display font-black text-2xl tracking-wider">PLAY</h1>
       {SECTIONS.map((sec) => (
         <section key={sec.title}>
-          <SectionTitle>{sec.title}</SectionTitle>
+          <SectionTitle count={sec.ids.length}>{sec.title}</SectionTitle>
           <Rail>
             {sec.ids.map((id) => all.find((m) => m.id === id)!).filter(Boolean).map((m) => {
               const lockId = LOCK[m.id];
