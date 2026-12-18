@@ -29,7 +29,7 @@ export function ProfileHub({ nextLevel }: { nextLevel: number }) {
     if (r === 'copied') toast({ title: 'Profile link copied', tone: 'green' });
   };
   return (
-    <section className="relative overflow-hidden rounded-3xl glass p-5 sm:p-7">
+    <section className="profile-hero relative overflow-hidden rounded-3xl glass p-5 sm:p-7">
       <div className="flex items-center gap-3">
         <Avatar id={p.profile.avatar} frame={p.profile.frame === 'cyan' ? 'none' : p.profile.frame} photo={myPhoto(p.profile)} size={60} />
         <div className="min-w-0 flex-1">
@@ -40,7 +40,7 @@ export function ProfileHub({ nextLevel }: { nextLevel: number }) {
         <button aria-label="Share profile" onClick={shareProfile} className="w-10 h-10 grid place-items-center rounded-xl bg-white/5 text-sub hover:text-white shrink-0"><Share2 className="w-[18px] h-[18px]" /></button>
       </div>
       <div className="mt-4 grid grid-cols-4 gap-2 max-w-md">
-        {[{ k: 'Best', v: fmt(t.bestScore) }, { k: 'Tile', v: t.bestTile ? String(t.bestTile) : '—' }, { k: 'Wins', v: fmt(t.wins) }, { k: 'Streak', v: String(t.streak) }].map((x) => (
+        {[{ k: 'Best', v: t.bestScore >= 10000 ? `${(t.bestScore / 1000).toFixed(t.bestScore >= 100000 ? 0 : 1)}K` : fmt(t.bestScore) }, { k: 'Tile', v: t.bestTile ? String(t.bestTile) : '—' }, { k: 'Wins', v: fmt(t.wins) }, { k: 'Streak', v: String(t.streak) }].map((x) => (
           <div key={x.k} className="card-info rounded-xl px-2 py-2 text-center">
             <div className="font-hud font-bold text-base tabular-nums leading-tight truncate">{x.v}</div>
             <div className="text-[10px] font-hud font-bold tracking-[0.15em] uppercase text-mute">{x.k}</div>
