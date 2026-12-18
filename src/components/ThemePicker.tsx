@@ -30,9 +30,9 @@ export function ThemePicker() {
             className={cx('relative rounded-2xl overflow-hidden text-left border-2 transition active:scale-[0.98]', on ? 'border-[color:var(--accent)]' : 'border-transparent')}>
             <div className="h-28 grid place-items-center relative" style={{ background: l.swatch }}>
               <div className="flex gap-1.5">
-                {l.tiles.map((c, i) => (
+                {l.tiles.map(([bg, fg], i) => (
                   <span key={i} className="w-9 h-9 grid place-items-center !text-[13px] font-bold"
-                    style={{ background: c, color: i === 0 && l.mode === 'light' ? '#333' : '#fff', fontFamily: l.font, borderRadius: { retro: 0, candy: 12, zen: 16, paper: 4 }[l.id] ?? 8, border: l.id === 'paper' ? '1.5px solid #3b3022' : undefined }}>
+                    style={{ background: bg, color: fg, fontFamily: l.font, borderRadius: { retro: 0, candy: 12, zen: 16, paper: 4 }[l.id] ?? 8, border: l.id === 'paper' ? '1.5px solid #3b3022' : undefined }}>
                     {[2, 32, 256][i]}
                   </span>
                 ))}
