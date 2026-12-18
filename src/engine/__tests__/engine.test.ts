@@ -276,6 +276,22 @@ describe('clear-out (sweep)', () => {
     expect(levelConfig(5).rules.sweep).toBeUndefined();
     expect(dailyConfig('2026-12-02').rules.sweep).toBeUndefined();
   });
+  it('new tiles start at 4 from 64 and at 8 from 512 (clear-out modes only)', () => {
+    const spawns = (rules: Rules, maxTile: number) => {
+      const out = new Set<number>();
+      for (let seed = 1; seed < 200; seed++) {
+        const st = board([[maxTile, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [8, 0, 0, 0]]);
+        st.maxTile = maxTile; st.rng = seed;
+        const r = move(st, 'right', { ...rules, spawnCount: 1 });
+        r.state.cells.forEach((c) => { if (c && r.spawnedIds.includes(c.id)) out.add(c.v); });
+      }
+      return out;
+    };
+    expect([...spawns(R, 32)].sort()).toEqual([2, 4]);
+    expect([...spawns(R, 64)].sort((a, b) => a - b)).toEqual([4, 8]);
+    expect([...spawns(R, 512)].sort((a, b) => a - b)).toEqual([8, 16]);
+    expect(spawns({ ...R, sweep: undefined }, 512).has(2)).toBe(true);
+  });
   it('is off when the rule is not set', () => {
     const st = board([[32, 32, 0, 0], [2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
     st.maxTile = 32;

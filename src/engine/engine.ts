@@ -2,6 +2,10 @@ import { nextRandom } from './rng';
 import type { Cell, Dir, GameState, Motion, MoveResult, Rules, Tile } from './types';
 import { DIRS } from './types';
 
+/** best tile from which new tiles start at 4, and at 8 (clear-out modes only) */
+export const MIN4_AT = 64;
+export const MIN8_AT = 512;
+
 const REVERSE: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
 export function cloneState(s: GameState): GameState {
@@ -144,7 +148,10 @@ export function spawnTile(s: GameState, rules: Rules, forceKind?: 'lock'): numbe
   if (!empty.length) return -1;
   const at = empty[Math.floor(rand(s) * empty.length)];
   const four = rand(s) < rules.spawn4;
-  const v = four ? 4 : 2;
+  // with the clear-out on, the smallest new tile rises with the best tile:
+  // from 64 new tiles are 4 (or 8), from 512 they are 8 (or 16)
+  const base = !rules.sweep ? 2 : s.maxTile >= MIN8_AT ? 8 : s.maxTile >= MIN4_AT ? 4 : 2;
+  const v = four ? base * 2 : base;
   const id = s.nextId++;
   let tile: Tile = { id, v, k: 'n' };
   if (forceKind === 'lock') {
