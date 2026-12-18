@@ -735,18 +735,19 @@ section, .grid > * { min-width: 0; }
 /* Minimal: stronger contrast so the board reads clearly on white */
 :root[data-look="minimal"] .board[data-skin="default"] { background: #cfd6e6; border: 1px solid #bcc5d9; }
 :root[data-look="minimal"] .board[data-skin="default"] .cell-slot { background: #e4e9f3; border: 0; box-shadow: none; }
-/* dark glass tiles: deep jewel tones with white numbers, each value its own hue */
-:root[data-look="minimal"] [data-tiles="neon"] .tile { box-shadow: 0 2px 4px rgba(10, 15, 40, 0.18) !important; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-2 { background: #2b3553; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-4 { background: #1f3b6e; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-8 { background: #0e5566; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-16 { background: #0d5e48; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-32 { background: #3d2c78; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-64 { background: #5e1f72; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-128 { background: #7d1a4c; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-256 { background: #8c2a17; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-512 { background: #7a4600; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-1024 { background: #5e5000; color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-2048 { background: #14141c; color: #ffd54a; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-max { background: #050508; color: #ffd54a; }
+/* bright glass tiles: purple → pink → orange → yellow, each value its own colour */
+:root[data-look="minimal"] [data-tiles="neon"] .tile { box-shadow: 0 2px 6px rgba(80, 20, 90, 0.20) !important; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-2 { background: linear-gradient(150deg, #9b6bff, #7c3aed); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-4 { background: linear-gradient(150deg, #b56bff, #9333ea); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-8 { background: linear-gradient(150deg, #e05cf0, #c026d3); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-16 { background: linear-gradient(150deg, #ff5fa8, #db2777); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-32 { background: linear-gradient(150deg, #ff5c7a, #e11d48); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-64 { background: linear-gradient(150deg, #ff8a3d, #ea580c); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-128 { background: linear-gradient(150deg, #ffa53d, #f97316); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-256 { background: linear-gradient(150deg, #ffc94d, #f59e0b); color: #3a1f00; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-512 { background: linear-gradient(150deg, #ffe45c, #facc15); color: #3a2a00; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-1024 { background: linear-gradient(150deg, #ff6ec4, #ff2e93); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-2048 { background: linear-gradient(150deg, #ffe14d, #ff7a00); color: #3a1500; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-max { background: linear-gradient(150deg, #ff4fd8, #7c3aed); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-256 .tile-num, :root[data-look="minimal"] [data-tiles="neon"] .t-512 .tile-num, :root[data-look="minimal"] [data-tiles="neon"] .t-2048 .tile-num { text-shadow: 0 1px 0 rgba(255,255,255,.45); }
 :root[data-mode="light"] .board[data-skin="default"] { border-color: #c9c5e0; }
