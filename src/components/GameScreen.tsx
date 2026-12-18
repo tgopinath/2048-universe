@@ -387,12 +387,12 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
           <div className="font-display font-black leading-none truncate text-[34px]">{cfg.title.split(' · ')[0]}</div>
           {cfg.title.includes(' · ') && <div className="text-[12px] font-hud font-bold tracking-[0.18em] uppercase text-mute mt-1.5 truncate">{cfg.title.split(' · ').slice(1).join(' · ')}</div>}
         </div>
-        <div className="score-box relative">
+        <div className="score-box score-box-score relative">
           <div className="score-box-label">Score</div>
           <div className="score-box-num font-hud font-bold tabular-nums">{fmt(state.score)}</div>
           <AnimatePresence>{gainPop && <motion.span key={gainPop.k} className="score-pop font-hud font-bold text-[color:var(--accent)] text-sm">+{gainPop.v}</motion.span>}</AnimatePresence>
         </div>
-        <div className="score-box">
+        <div className="score-box score-box-best">
           <div className="score-box-label">Best</div>
           <div className="score-box-num font-hud font-bold tabular-nums">{fmt(Math.max(best, state.score))}</div>
         </div>
