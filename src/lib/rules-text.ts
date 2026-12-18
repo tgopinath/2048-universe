@@ -38,6 +38,7 @@ export function twistText(cfg: GameConfig): string[] {
   if (r.special?.mystery) out.push('Mystery tiles show their number after a few moves');
   if (r.special?.x2) out.push('×2 tiles double a merge');
   if (r.reverse) out.push('Controls are reversed');
+  if (r.sweep) out.push(`Clear-out: each new biggest tile from ${n(r.sweep)} up shatters every tile of the smallest number`);
   if (r.gravity) out.push('Gravity pulls tiles down after each move');
   return out;
 }

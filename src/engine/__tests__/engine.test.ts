@@ -234,3 +234,26 @@ describe('board sizes', () => {
     expect(sizeConfig(1, 99).rules.size).toBe(4);
   });
 });
+
+describe('clear-out (sweep)', () => {
+  const rowVals = (s: GameState) => s.cells.map((c) => (c ? c.v : 0));
+  it('a new biggest tile of 256+ removes every tile of the smallest number', () => {
+    const s = board([[128, 128, 0, 0], [2, 4, 0, 0], [2, 8, 0, 0], [0, 0, 0, 2]]);
+    s.maxTile = 128;
+    const r = move(s, 'left', R);
+    expect(r.swept?.value).toBe(2);
+    expect(r.swept?.tiles.length).toBe(3);
+    expect(rowVals(r.state).filter((v) => v === 2).length).toBe(0);
+    expect(rowVals(r.state)).toContain(256);
+  });
+  it('does nothing when the merge is not a new record', () => {
+    const s = board([[128, 128, 512, 0], [2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+    s.maxTile = 512;
+    expect(move(s, 'left', R).swept).toBeUndefined();
+  });
+  it('is off when the rule is not set', () => {
+    const s = board([[128, 128, 0, 0], [2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+    s.maxTile = 128;
+    expect(move(s, 'left', { ...R, sweep: undefined }).swept).toBeUndefined();
+  });
+});

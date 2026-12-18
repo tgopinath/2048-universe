@@ -157,6 +157,54 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 }
 @keyframes merge-ring { 0% { opacity: 1; } 100% { opacity: 0; } }
 .tile-gone { z-index: 0; }
+
+/* ── glass tiles: a clear pane over the tile colour — bright rim, curved top reflection,
+   diagonal streak, soft inner depth. Static layers only (no backdrop blur), so it stays fast on Android. */
+.tile:not(.t-sp) .tile-inner::before { display: none !important; }
+.tile-inner > .tile-glass {
+  position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 30% -18%, rgba(255,255,255,.62) 0%, rgba(255,255,255,.18) 46%, rgba(255,255,255,0) 62%),
+    linear-gradient(118deg, rgba(255,255,255,0) 52%, rgba(255,255,255,.22) 58%, rgba(255,255,255,0) 66%),
+    linear-gradient(180deg, rgba(255,255,255,0) 60%, rgba(0,0,0,.10) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.55),
+    inset 0 1.5px 0 rgba(255,255,255,.85),
+    inset 0 -6px 12px -6px rgba(0,0,0,.22),
+    inset 0 0 14px rgba(255,255,255,.10);
+}
+/* a bright pinpoint reflection in the top-left corner */
+.tile-inner > .tile-glass::before {
+  content: ""; position: absolute; left: 9%; top: 8%; width: 18%; height: 9%; border-radius: 50%;
+  background: rgba(255,255,255,.75); filter: blur(1px); transform: rotate(-24deg);
+}
+/* merge: light runs across the glass like a pane catching the sun */
+.tile-inner > .tile-glass::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0));
+  transform: translateX(-160%) skewX(-18deg); opacity: 0;
+}
+.tile-merged .tile-inner > .tile-glass::after { animation: glass-shine 560ms cubic-bezier(.3,.7,.3,1) 110ms both; }
+@keyframes glass-shine { 0% { transform: translateX(-160%) skewX(-18deg); opacity: 1; } 100% { transform: translateX(330%) skewX(-18deg); opacity: .9; } }
+.tile-merged .tile-inner { animation: glass-pop 300ms cubic-bezier(.3,1.6,.5,1) 110ms both; }
+@keyframes glass-pop { 0% { transform: scale(.86); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
+[data-tiles="outline"] .tile-inner > .tile-glass { background: radial-gradient(120% 70% at 30% -18%, rgba(255,255,255,.22), rgba(255,255,255,0) 60%); box-shadow: none; }
+
+/* clear-out: the tile cracks, flashes white and breaks away */
+.tile-shatter { z-index: 4 !important; }
+.tile-shatter .tile-inner { animation: glass-break 520ms cubic-bezier(.4,0,.6,1) 120ms both; }
+.tile-shatter .tile-inner > .tile-glass {
+  background:
+    linear-gradient(32deg, rgba(255,255,255,0) 46%, rgba(255,255,255,.95) 47.5%, rgba(255,255,255,0) 49%),
+    linear-gradient(-58deg, rgba(255,255,255,0) 54%, rgba(255,255,255,.9) 55.5%, rgba(255,255,255,0) 57%),
+    linear-gradient(98deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.8) 31.2%, rgba(255,255,255,0) 32.5%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.55), rgba(255,255,255,.1) 60%);
+}
+@keyframes glass-break {
+  0% { transform: scale(1); opacity: 1; filter: brightness(1); }
+  30% { transform: scale(1.06) rotate(-2deg); opacity: 1; filter: brightness(1.5); }
+  100% { transform: scale(.4) rotate(8deg); opacity: 0; filter: brightness(2); }
+}
 @keyframes tile-in { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes tile-pop { 0% { transform: scale(0.7); opacity: 0; } 20% { opacity: 1; } 45% { transform: scale(1.18); filter: brightness(1.6); } 100% { transform: scale(1); } }
 
@@ -223,6 +271,8 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 }
 [data-motion="reduced"] .tile, [data-motion="reduced"] .tile-inner, [data-motion="reduced"] .t-max, [data-motion="reduced"] .tile-merged::after { animation: none !important; transition-duration: 0ms !important; }
 [data-motion="reduced"] .tile-merged::after { opacity: 0; }
+[data-motion="reduced"] .tile-glass::after, [data-motion="reduced"] .tile-shatter .tile-inner { animation: none !important; }
+[data-motion="reduced"] .tile-shatter { opacity: 0; }
 
 /* ───────── light theme ─────────
    Most surfaces use white-on-dark utilities (text-white, bg-white/5, border-white/10).
@@ -346,7 +396,7 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 /* ───────── day mode: no glows anywhere ─────────
    Turns off every box/text shadow (also inline ones), then restores only the
    solid, blur-free edges that carry meaning: 3D button ledges, level rings, tile outlines. */
-:root[data-mode="light"] *:not(.tile-inner), :root[data-mode="light"] *::before, :root[data-mode="light"] *::after { box-shadow: none !important; text-shadow: none !important; }
+:root[data-mode="light"] *:not(.tile-inner):not(.tile-glass), :root[data-mode="light"] *::before, :root[data-mode="light"] *::after { box-shadow: none !important; text-shadow: none !important; }
 :root[data-mode="light"] .btn-3d { box-shadow: 0 3px 0 #dddaec !important; }
 :root[data-mode="light"] .btn-3d.btn-neon { box-shadow: 0 3px 0 color-mix(in srgb, var(--accent-2) 65%, #1a1040) !important; }
 :root[data-mode="light"] .btn-3d:active { box-shadow: none !important; }

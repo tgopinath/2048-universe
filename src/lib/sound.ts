@@ -65,11 +65,19 @@ function noise(dur: number, gain = 0.08, hp = 2000) {
 
 export const sfx = {
   move: () => noise(0.05, 0.05, 3000),
+  /** glass clink: a bright struck tone with inharmonic overtones, rising with the tile value */
   merge: (value: number) => {
     const n = Math.log2(Math.max(2, value));
-    const f = 220 * Math.pow(2, n / 4);
-    tone(f, 0.12, 'triangle', 0.18);
-    tone(f * 1.5, 0.1, 'sine', 0.08, 0.02);
+    const f = 1050 * Math.pow(2, n / 12);
+    tone(f, 0.22, 'sine', 0.13);
+    tone(f * 2.76, 0.12, 'sine', 0.05, 0.004);
+    tone(f * 5.4, 0.06, 'sine', 0.025, 0.006);
+    noise(0.018, 0.03, 7000);
+  },
+  /** many panes breaking: a crash of high noise and falling tinkles */
+  shatter: () => {
+    noise(0.28, 0.16, 3500);
+    [2400, 3100, 1900, 2750, 2200, 3500].forEach((f, i) => tone(f, 0.16, 'sine', 0.06, 0.04 + i * 0.045));
   },
   bigMerge: (value: number) => {
     const n = Math.log2(value);

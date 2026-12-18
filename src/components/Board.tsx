@@ -4,7 +4,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Bomb, Lock, Snowflake, Spark
 import type { Dir, GameState, MoveResult, Tile } from '@/engine';
 import { cx } from './ui';
 
-export interface BoardHandle { burst: (index: number, value: number) => void; shake: () => void }
+export interface BoardHandle { burst: (index: number, value: number) => void; shatter: (index: number, value: number, strong?: boolean) => void; shake: () => void }
 
 interface Props {
   state: GameState;
@@ -41,15 +41,19 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
 
   // Tiles consumed by the last merge stay on screen (same key, same list) just long
   // enough to slide into place. prevTiles still holds the previous board during render.
-  const ghosts = last?.moved && expired !== last
-    ? last.motions.filter((m) => m.gone).map((m) => ({ tile: prevTiles.current.get(m.id)!, to: m.to })).filter((g) => g.tile)
+  const ghosts: { tile: Tile; to: number; shatter?: boolean }[] = last?.moved && expired !== last
+    ? [
+      ...last.motions.filter((m) => m.gone).map((m) => ({ tile: prevTiles.current.get(m.id)!, to: m.to })).filter((g) => g.tile),
+      // clear-out: removed tiles stay a moment to crack and break apart
+      ...(last.swept?.tiles ?? []).map((t) => ({ tile: { id: t.id, v: t.v, k: 'n' as const }, to: t.at, shatter: true })),
+    ]
     : [];
   useEffect(() => {
     const map = new Map<number, Tile>();
     state.cells.forEach((c) => c && map.set(c.id, c));
     prevTiles.current = map;
     if (!last?.moved) return;
-    const t = setTimeout(() => setExpired(last), 170);
+    const t = setTimeout(() => setExpired(last), last.swept ? 560 : 170);
     return () => clearTimeout(t);
   }, [state, last]);
 
@@ -65,6 +69,8 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
   useEffect(() => { setDpr(Math.min(3, Math.max(1, window.devicePixelRatio || 1))); }, []);
   const sparks = useRef<{ x: number; y: number; vx: number; vy: number; life: number; color: string; r: number }[]>([]);
   const rings = useRef<{ x: number; y: number; r: number; max: number; life: number; color: string }[]>([]);
+  // glass shards: small bright triangles that spin and fall
+  const shards = useRef<{ x: number; y: number; vx: number; vy: number; rot: number; vr: number; life: number; s: number; color: string }[]>([]);
   const raf = useRef<number | null>(null);
   const tick = () => {
     const c = canvasRef.current;
@@ -90,8 +96,21 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
       ctx.globalAlpha = a;
       ctx.beginPath(); ctx.arc(p.x * k, p.y * k, p.r * k, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    raf.current = sparks.current.length || rings.current.length ? requestAnimationFrame(tick) : null;
+    ctx.globalCompositeOperation = 'source-over';
+    shards.current = shards.current.filter((p) => p.life > 0);
+    for (const p of shards.current) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.vx *= 0.98; p.rot += p.vr; p.life -= 0.024;
+      const a = Math.max(0, p.life);
+      ctx.save();
+      ctx.translate(p.x * k, p.y * k); ctx.rotate(p.rot);
+      const z = p.s * k;
+      ctx.beginPath(); ctx.moveTo(0, -z); ctx.lineTo(z * 0.8, z * 0.7); ctx.lineTo(-z * 0.6, z * 0.5); ctx.closePath();
+      ctx.globalAlpha = a * 0.55; ctx.fillStyle = p.color; ctx.fill();
+      ctx.globalAlpha = a * 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8 * k; ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    raf.current = sparks.current.length || rings.current.length || shards.current.length ? requestAnimationFrame(tick) : null;
   };
   useImperativeHandle(ref, () => ({
     burst(index, value) {
@@ -107,6 +126,25 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
       for (let i = 0; i < Math.min(count, room); i++) {
         const a = Math.random() * Math.PI * 2, sp = (big ? 3.4 : value >= 128 ? 2.2 : 1.5) * (0.4 + Math.random());
         sparks.current.push({ x: cxp, y: cyp, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: value >= 128 ? 1 : 0.7, color: big ? ['#FFD700', '#00F5FF', '#FF2E93', '#fff'][i % 4] : color, r: (value >= 128 ? 1.2 : 0.9) + Math.random() * 2 });
+      }
+      if (!raf.current) raf.current = requestAnimationFrame(tick);
+    },
+    shatter(index, value, strong) {
+      if (!px) return;
+      if (typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced')) return;
+      const p = pos(index);
+      const cxp = p.x + cell / 2, cyp = p.y + cell / 2;
+      const count = strong ? 14 : 5;
+      const room = 220 - shards.current.length;
+      const color = tileColor(value);
+      for (let i = 0; i < Math.min(count, room); i++) {
+        const a = Math.random() * Math.PI * 2, sp = (strong ? 2.6 : 1.4) * (0.5 + Math.random());
+        shards.current.push({
+          x: cxp + Math.cos(a) * cell * 0.2, y: cyp + Math.sin(a) * cell * 0.2,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (strong ? 1.6 : 0.8),
+          rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, life: strong ? 1 : 0.6,
+          s: cell * (strong ? 0.07 + Math.random() * 0.07 : 0.04 + Math.random() * 0.04), color: i % 3 ? '#e8f6ff' : color,
+        });
       }
       if (!raf.current) raf.current = requestAnimationFrame(tick);
     },
@@ -139,15 +177,16 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
   };
   const HintIcon = hint ? { up: ArrowUp, down: ArrowDown, left: ArrowLeft, right: ArrowRight }[hint] : null;
 
-  const renderTile = (t: Tile, at: number, gone = false) => {
+  const renderTile = (t: Tile, at: number, gone = false, shatter = false) => {
     const p = pos(at);
     const special = t.k !== 'n';
     const cls = special ? `t-sp t-${t.k}` : t.v > 2048 ? 't-max' : `t-${t.v}`;
     return (
-      <div key={t.id} className={cx('tile', cls, gone && 'tile-gone', !gone && mergedSet.has(t.id) && 'tile-merged', !gone && spawnSet.has(t.id) && 'tile-new')}
+      <div key={t.id} className={cx('tile', cls, gone && 'tile-gone', shatter && 'tile-shatter', !gone && mergedSet.has(t.id) && 'tile-merged', !gone && spawnSet.has(t.id) && 'tile-new')}
         style={{ width: cell, height: cell, transform: `translate3d(${p.x}px, ${p.y}px, 0)`, fontSize: fontFor(t.v || 2), zIndex: gone ? 1 : 2 }}
         aria-label={special ? t.k : String(t.v)}>
         <div className="tile-inner">
+          {t.k === 'n' && <i className="tile-glass" aria-hidden />}
           {t.k === 'n' && <span>{t.v}</span>}
           {t.k === 'n' && t.x2 && <span className="x2-badge">×2</span>}
           {t.k === 'lock' && <div className="grid place-items-center gap-[6%]"><Lock style={{ width: cell * 0.34, height: cell * 0.34 }} /><span className="flex gap-1">{Array.from({ length: t.c ?? 1 }, (_, i) => <i key={i} className="block rounded-full bg-sub" style={{ width: cell * 0.07, height: cell * 0.07 }} />)}</span></div>}
@@ -170,7 +209,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
           return <div key={'s' + i} className="cell-slot absolute" style={{ width: cell, height: cell, transform: `translate(${p.x}px, ${p.y}px)` }} />;
         })}
         {px > 0 && [
-          ...ghosts.map((g) => renderTile(g.tile, g.to, true)),
+          ...ghosts.map((g) => renderTile(g.tile, g.to, true, g.shatter)),
           ...state.cells.map((t, i) => (t ? renderTile(t, i) : null)),
         ]}
         <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-10" width={Math.round(px * dpr)} height={Math.round(px * dpr)} />

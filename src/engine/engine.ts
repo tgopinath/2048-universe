@@ -268,6 +268,18 @@ export function move(prev: GameState, input: Dir, rules: Rules): MoveResult {
     }
   }
 
+  // clear-out: a new biggest tile removes every tile of the smallest number
+  let swept: MoveResult['swept'];
+  if (rules.sweep && r.bestMerge >= rules.sweep && r.bestMerge > prev.maxTile) {
+    const nums = s.cells.filter((c): c is Tile => !!c && c.k === 'n');
+    const min = Math.min(...nums.map((t) => t.v));
+    if (nums.length && min < r.bestMerge) {
+      const tiles: Array<{ id: number; v: number; at: number }> = [];
+      s.cells.forEach((c, i) => { if (c && c.k === 'n' && c.v === min) { tiles.push({ id: c.id, v: c.v, at: i }); s.cells[i] = null; } });
+      swept = { tiles, value: min };
+    }
+  }
+
   // motions for the renderer
   const motions: Motion[] = [];
   const finalPos = new Map<number, number>();
@@ -275,6 +287,7 @@ export function move(prev: GameState, input: Dir, rules: Rules): MoveResult {
   before.forEach((from, id) => {
     if (finalPos.has(id)) motions.push({ id, from, to: finalPos.get(id)! });
     else if (r.consumed.has(id)) motions.push({ id, from, to: r.consumed.get(id)!, gone: true });
+    else { const sw = swept?.tiles.find((t) => t.id === id); if (sw) motions.push({ id, from, to: sw.at }); }
   });
 
   // spawn
@@ -293,7 +306,7 @@ export function move(prev: GameState, input: Dir, rules: Rules): MoveResult {
   s.over = !canMove(s, rules);
   return {
     state: s, moved: true, gain: r.gain, motions, mergedIds: r.mergedIds, spawnedIds,
-    bestMerge: r.bestMerge, blasts: r.blastAt.length, locksBroken: broken,
+    bestMerge: r.bestMerge, blasts: r.blastAt.length, locksBroken: broken, swept,
   };
 }
 

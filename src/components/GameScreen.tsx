@@ -256,13 +256,21 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     if (r.gain) setGainPop({ v: r.gain, k: Date.now() });
     if (r.blasts) { sfx.blast(); haptic('heavy'); r.motions.filter((m) => m.gone).forEach((m) => boardRef.current?.burst(m.to, 512)); }
     if (r.bestMerge >= 2048) { sfx.milestone(); haptic('heavy'); }
-    else if (r.bestMerge >= 256) { sfx.bigMerge(r.bestMerge); haptic('medium'); }
+    else if (r.bestMerge >= 256) { sfx.bigMerge(r.bestMerge); sfx.merge(r.bestMerge); haptic('medium'); }
     else if (r.bestMerge) { sfx.merge(r.bestMerge); haptic('light'); }
     else sfx.move();
+    // every merge chips a few glass splinters off the new tile
+    if (r.mergedIds.length) setTimeout(() => r.state.cells.forEach((c, i) => { if (c && r.mergedIds.includes(c.id)) boardRef.current?.shatter(i, c.v); }), 110);
     if (r.bestMerge >= 128) {
       r.state.cells.forEach((c, i) => { if (c && r.mergedIds.includes(c.id)) boardRef.current?.burst(i, c.v); });
     }
-  }, [phase, state, cfg, last, targetHit, wonOnce, briefOpen, tutorialOpen]);
+    // clear-out: the new biggest tile breaks every tile of the smallest number
+    if (r.swept) {
+      const sw = r.swept;
+      setTimeout(() => { sfx.shatter(); haptic('heavy'); sw.tiles.forEach((t) => boardRef.current?.shatter(t.at, t.v, true)); }, 200);
+      toast({ title: `New ${r.bestMerge} tile! Every ${sw.value} shattered`, body: `${sw.tiles.length} tile${sw.tiles.length === 1 ? '' : 's'} cleared. Make a bigger tile to clear the next smallest.`, tone: 'cyan' });
+    }
+  }, [phase, state, cfg, last, targetHit, wonOnce, briefOpen, tutorialOpen, toast]);
   doMoveRef.current = doMove;
 
   const undo = useCallback(() => {

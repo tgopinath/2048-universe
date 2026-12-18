@@ -43,6 +43,9 @@ export interface Rules {
   lockEvery?: number;
   /** survival: spawnCount grows by 1 every N moves (max 3) */
   rampEvery?: number;
+  /** clear-out: when a merge makes a new biggest tile of at least this value,
+   *  every tile of the smallest number on the board is removed. Repeats for each new record. */
+  sweep?: number;
   /** pre-placed tiles: [index, tile-without-id] */
   preset?: Array<[number, Omit<Tile, 'id'>]>;
 }
@@ -82,6 +85,8 @@ export interface MoveResult {
   bestMerge: number;
   blasts: number;
   locksBroken: number;
+  /** clear-out this move: the removed tiles (where they ended up) and their value */
+  swept?: { tiles: Array<{ id: number; v: number; at: number }>; value: number };
 }
 
-export const DEFAULT_RULES: Rules = { size: 4, spawn4: 0.1, spawnCount: 1, startTiles: 2 };
+export const DEFAULT_RULES: Rules = { size: 4, spawn4: 0.1, spawnCount: 1, startTiles: 2, sweep: 256 };
