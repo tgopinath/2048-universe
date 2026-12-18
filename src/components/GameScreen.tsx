@@ -488,9 +488,9 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
                 <Button icon={Zap} size="lg" className="w-full" onClick={() => { setTargetHit(false); setWonOnce(true); }}>Continue playing</Button>
                 <div className="flex items-center justify-center gap-1 mt-3">
                   {onNext && <button className="win-link" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); finish('won', state, false, true); onNext(); }}>{nextLabel ?? 'Next challenge'}<ChevronRight className="w-4 h-4" /></button>}
-                  <button aria-label="Share result" className="win-link" onClick={() => { sfx.click(); shareResult(); }}><Share2 className="w-4 h-4" />Share</button>
                 </div>
-                <button className="win-link win-link-red mx-auto mt-1" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); finish('won', state); }}>Finish and see results</button>
+                <button className="win-link !flex w-fit mx-auto mt-1 text-white/70" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); finish('won', state, false, true); router.push(backHref); }}>Close</button>
+                <button aria-label="Share result" className="win-link !flex w-fit mx-auto" onClick={() => { sfx.click(); shareResult(); }}><Share2 className="w-4 h-4" />Share</button>
               </motion.div>
             </motion.div>
             <Confetti />
