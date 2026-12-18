@@ -135,9 +135,13 @@ export function Shell({ children }: { children: ReactNode }) {
     }
     // first gesture unlocks WebAudio
     const EVENTS = ['touchend', 'pointerup', 'click', 'keydown'] as const;
-    const unlock = () => { if (sfx.unlock()) EVENTS.forEach((e) => window.removeEventListener(e, unlock, true)); };
+    // every gesture re-checks it: iOS can stop audio again later (screen change, call, background)
+    const unlock = () => { sfx.unlock(); };
+    const wake = () => { if (!document.hidden) sfx.wake(); };
     EVENTS.forEach((e) => window.addEventListener(e, unlock, true));
-    return () => { remove?.(); offInsets?.(); EVENTS.forEach((e) => window.removeEventListener(e, unlock, true)); };
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('pageshow', wake);
+    return () => { remove?.(); offInsets?.(); EVENTS.forEach((e) => window.removeEventListener(e, unlock, true)); document.removeEventListener('visibilitychange', wake); window.removeEventListener('pageshow', wake); };
   }, []);
 
   const lvl = levelFromXp(p.xp);
@@ -244,10 +248,10 @@ export function Shell({ children }: { children: ReactNode }) {
       </nav>
 
       <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2">
           {MORE.map((m) => (
-            <Link key={m.href} href={m.href} onClick={() => setMoreOpen(false)} className="card-link glass rounded-2xl p-4 flex flex-col gap-3 active:scale-[0.98] transition">
-              <m.icon className="w-6 h-6 text-[color:var(--accent)]" /><span className="font-semibold">{m.label}</span>
+            <Link key={m.href} href={m.href} onClick={() => setMoreOpen(false)} className="card-link glass rounded-xl h-12 px-3 flex items-center gap-2.5 active:scale-[0.98] transition">
+              <m.icon className="w-5 h-5 shrink-0 text-[color:var(--accent)]" /><span className="font-semibold text-[15px] truncate">{m.label}</span>
             </Link>
           ))}
         </div>

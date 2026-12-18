@@ -13,7 +13,7 @@ import {
 } from '@/engine';
 import { Board, type BoardHandle } from './Board';
 import { Button, Chip, Modal, cx, fmt, useToast, fmtDuration } from './ui';
-import { sfx, setMusic } from '@/lib/sound';
+import { sfx, setMusic, refreshMusicVolume } from '@/lib/sound';
 import { haptic, share, publicOrigin } from '@/lib/platform';
 import { recordSession, bestSession, modeKey, type Achievement } from '@/lib/progression';
 import { usePlayer, update, getData, type Session } from '@/lib/store';
@@ -455,7 +455,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
         <div className="grid gap-2">
           <Button icon={Play} onClick={() => setPhase('playing')} size="lg">Resume</Button>
           <Button icon={RotateCcw} variant="ghost" onClick={restart}>Restart</Button>
-          <Button icon={muted ? Volume2 : VolumeX} variant="ghost" onClick={() => update((p) => { p.settings.muted = !p.settings.muted; })}>{muted ? 'Sound on' : 'Mute sound'}</Button>
+          <Button icon={muted ? Volume2 : VolumeX} variant="ghost" onClick={() => { update((p) => { p.settings.muted = !p.settings.muted; }); refreshMusicVolume(); }}>{muted ? 'Sound on' : 'Mute sound'}</Button>
           <Button icon={Home} variant="danger" onClick={() => {
             if (started.current && !finished.current && movesRef.current.length > 3) recordSession({ mode: cfg.mode, title: cfg.title, config: { ...cfg, seed }, moves: encodeMoves(movesRef.current), score: state.score, maxTile: state.maxTile, merges: state.merges, durationSec: Math.round(elapsedRef.current), result: 'quit', undos: usedUndo.current, hints: usedHints.current });
             finished.current = true; router.push(backHref);

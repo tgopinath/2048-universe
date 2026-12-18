@@ -6,18 +6,38 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let musicGain: GainNode | null = null;
 let musicTimer: ReturnType<typeof setInterval> | null = null;
+let stuckCheck: ReturnType<typeof setTimeout> | null = null;
 
+let musicWanted = false; // the game screen asked for music; it plays whenever sound is allowed
+
+function build(): AudioContext | null {
+  const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  if (!C) return null;
+  ctx = new C();
+  master = ctx.createGain();
+  master.connect(ctx.destination);
+  musicGain = null; // re-made on the new context by setMusic
+  return ctx;
+}
+
+/** The audio context, woken up if the phone paused it. iOS can leave it 'suspended' or
+ *  'interrupted' after a screen change, a call, another app's audio or the app going to the
+ *  background — so any state other than 'running' gets a resume. */
 function ac(): AudioContext | null {
   if (typeof window === 'undefined') return null;
-  if (!ctx) {
-    const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!C) return null;
-    ctx = new C();
-    master = ctx.createGain();
-    master.connect(ctx.destination);
-  }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (!ctx || ctx.state === 'closed') build();
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
   return ctx;
+}
+
+/** Throw the context away and make a fresh one (from a tap) when iOS will not resume it. */
+function rebuild() {
+  const old = ctx;
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  ctx = null; master = null; musicGain = null;
+  try { old?.close(); } catch {}
+  ac();
+  if (musicWanted) setMusic(true);
 }
 
 function vol() {
@@ -99,27 +119,38 @@ export const sfx = {
   defeat: () => [440, 349, 294, 220].forEach((f, i) => tone(f, 0.32, 'sawtooth', 0.07, i * 0.14)),
   achievement: () => { tone(988, 0.15, 'sine', 0.15); tone(1319, 0.35, 'sine', 0.15, 0.12); },
   click: () => tone(700, 0.03, 'sine', 0.06),
-  /** Call from a tap: iOS only lets audio start inside a user gesture. Creates/resumes the
-   *  context and plays one silent sample. Returns true once audio is running. */
+  /** Call from every tap: iOS only lets audio start inside a user gesture. Creates/resumes the
+   *  context and plays one silent sample. If iOS still keeps it stopped a moment later, the
+   *  context is rebuilt. Returns true when audio is running. */
   unlock: (): boolean => {
     if (typeof navigator !== 'undefined') {
       // iPhone: play game sounds even when the ringer switch is on silent
       const as = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
-      if (as) try { as.type = 'playback'; } catch {}
+      if (as) try { if (as.type !== 'playback') as.type = 'playback'; } catch {}
     }
     const c = ac();
     if (!c || !master) return false;
+    if (c.state === 'running') return true;
     try {
       const b = c.createBuffer(1, 1, 22050);
       const src = c.createBufferSource();
       src.buffer = b; src.connect(master); src.start(0);
     } catch {}
-    return c.state === 'running';
+    if (!stuckCheck) {
+      stuckCheck = setTimeout(() => {
+        stuckCheck = null;
+        if (ctx && ctx.state !== 'running' && !document.hidden) rebuild();
+      }, 500);
+    }
+    return false;
   },
+  /** App came back to the front: wake the context (a tap will finish the job on iOS). */
+  wake: () => { if (ctx && ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); },
 };
 
 /** Gentle generative synthwave pad + arpeggio. */
 export function setMusic(on: boolean) {
+  musicWanted = on;
   const c = ac();
   if (!c || !master) return;
   const s = getData().settings;
@@ -154,6 +185,9 @@ export function setMusic(on: boolean) {
   play();
   musicTimer = setInterval(play, 450);
 }
+/** Call after changing music volume or mute: applies it, and starts or stops the music. */
 export function refreshMusicVolume() {
-  if (musicGain) { const s = getData().settings; musicGain.gain.value = s.muted ? 0 : s.music * 0.35; }
+  const s = getData().settings;
+  if (musicGain) musicGain.gain.value = s.muted ? 0 : s.music * 0.35;
+  if (musicWanted) setMusic(true);
 }
