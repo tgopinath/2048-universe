@@ -245,24 +245,32 @@ describe('board sizes', () => {
 });
 
 describe('clear-out (sweep)', () => {
-  const rowVals = (s: GameState) => s.cells.map((c) => (c ? c.v : 0));
-  it('a new biggest tile of 256+ removes every tile of the smallest number', () => {
-    const s = board([[128, 128, 0, 0], [2, 4, 0, 0], [2, 8, 0, 0], [0, 0, 0, 2]]);
-    s.maxTile = 128;
-    const r = move(s, 'left', R);
+  const vals1 = (s: GameState) => s.cells.map((c) => (c ? c.v : 0));
+  it('a first 64 clears every 2', () => {
+    const st = board([[32, 32, 0, 0], [2, 4, 0, 0], [2, 8, 0, 0], [0, 0, 0, 2]]);
+    st.maxTile = 32;
+    const r = move(st, 'left', R);
     expect(r.swept?.value).toBe(2);
     expect(r.swept?.tiles.length).toBe(3);
-    expect(rowVals(r.state).filter((v) => v === 2).length).toBe(0);
-    expect(rowVals(r.state)).toContain(256);
+    expect(vals1(r.state)).not.toContain(2);
+    expect(vals1(r.state)).toContain(4);
+  });
+  it('a first 128 clears every 4 (not the 2s)', () => {
+    const st = board([[64, 64, 0, 0], [2, 4, 0, 0], [4, 8, 0, 0], [0, 0, 0, 0]]);
+    st.maxTile = 64;
+    const r = move(st, 'left', R);
+    expect(r.swept?.value).toBe(4);
+    expect(vals1(r.state)).not.toContain(4);
+    expect(vals1(r.state)).toContain(2);
   });
   it('does nothing when the merge is not a new record', () => {
-    const s = board([[128, 128, 512, 0], [2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
-    s.maxTile = 512;
-    expect(move(s, 'left', R).swept).toBeUndefined();
+    const st = board([[32, 32, 512, 0], [2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+    st.maxTile = 512;
+    expect(move(st, 'left', R).swept).toBeUndefined();
   });
   it('is off when the rule is not set', () => {
-    const s = board([[128, 128, 0, 0], [2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
-    s.maxTile = 128;
-    expect(move(s, 'left', { ...R, sweep: undefined }).swept).toBeUndefined();
+    const st = board([[32, 32, 0, 0], [2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+    st.maxTile = 32;
+    expect(move(st, 'left', { ...R, sweep: undefined }).swept).toBeUndefined();
   });
 });

@@ -268,16 +268,14 @@ export function move(prev: GameState, input: Dir, rules: Rules): MoveResult {
     }
   }
 
-  // clear-out: a new biggest tile removes every tile of the smallest number
+  // clear-out: a new biggest tile (from rules.sweep up) removes every tile 32× smaller —
+  // 64 clears the 2s, 128 the 4s, 256 the 8s, and so on
   let swept: MoveResult['swept'];
   if (rules.sweep && r.bestMerge >= rules.sweep && r.bestMerge > prev.maxTile) {
-    const nums = s.cells.filter((c): c is Tile => !!c && c.k === 'n');
-    const min = Math.min(...nums.map((t) => t.v));
-    if (nums.length && min < r.bestMerge) {
-      const tiles: Array<{ id: number; v: number; at: number }> = [];
-      s.cells.forEach((c, i) => { if (c && c.k === 'n' && c.v === min) { tiles.push({ id: c.id, v: c.v, at: i }); s.cells[i] = null; } });
-      swept = { tiles, value: min };
-    }
+    const value = r.bestMerge / 32;
+    const tiles: Array<{ id: number; v: number; at: number }> = [];
+    s.cells.forEach((c, i) => { if (c && c.k === 'n' && c.v === value) { tiles.push({ id: c.id, v: c.v, at: i }); s.cells[i] = null; } });
+    if (tiles.length) swept = { tiles, value };
   }
 
   // motions for the renderer

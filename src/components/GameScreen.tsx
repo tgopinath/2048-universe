@@ -271,7 +271,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     if (r.swept) {
       const sw = r.swept;
       setTimeout(() => { sfx.shatter(); haptic('heavy'); sw.tiles.forEach((t) => boardRef.current?.shatter(t.at, t.v, true)); }, 200);
-      toast({ title: `New ${r.bestMerge} tile! Every ${sw.value} shattered`, body: `${sw.tiles.length} tile${sw.tiles.length === 1 ? '' : 's'} cleared. Make a bigger tile to clear the next smallest.`, tone: 'cyan' });
+      toast({ title: `${r.bestMerge}! Every ${sw.value} shattered`, body: `${sw.tiles.length} tile${sw.tiles.length === 1 ? '' : 's'} cleared. Make ${r.bestMerge * 2} to clear the ${sw.value * 2}s.`, tone: 'cyan' });
     }
   }, [phase, state, cfg, last, targetHit, wonOnce, briefOpen, tutorialOpen, toast]);
   doMoveRef.current = doMove;

@@ -39,7 +39,7 @@ export function twistText(cfg: GameConfig): string[] {
   if (r.special?.x2) out.push('×2 tiles');
   if (r.reverse) out.push('Reversed controls');
   if (r.gravity) out.push('Gravity');
-  if (r.sweep) out.push('New record clears smallest tiles');
+  if (r.sweep) out.push('64 clears 2s, 128 clears 4s…');
   return out;
 }
 
