@@ -89,7 +89,7 @@ export function OnlineMatch({ matchId, userId, spectate, onExit }: { matchId: st
   const doMove = useCallback((d: Dir) => {
     if (spectate || phase !== 'playing' || !state || !cfg) return;
     const r = move(state, d, cfg.rules);
-    if (!r.moved) { sfx.invalid(); return; }
+    if (!r.moved) { sfx.invalid(); haptic('error'); return; }
     movesRef.current.push(d);
     localStorage.setItem(storeKey, encodeMoves(movesRef.current));
     setState(r.state); setLast(r);

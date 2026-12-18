@@ -5,15 +5,17 @@ import { getData } from './store';
 export const isNative = () => typeof window !== 'undefined' && Capacitor.isNativePlatform();
 export const platform = () => (typeof window === 'undefined' ? 'web' : Capacitor.getPlatform());
 
-type Strength = 'light' | 'medium' | 'heavy';
+/** 'error' is a short double buzz: the phone's own "that didn't work" pattern. */
+type Strength = 'light' | 'medium' | 'heavy' | 'error';
 export async function haptic(strength: Strength = 'light') {
   if (!getData().settings.haptics) return;
   try {
     if (isNative()) {
-      const { Haptics, ImpactStyle } = await import('@capacitor/haptics');
+      const { Haptics, ImpactStyle, NotificationType } = await import('@capacitor/haptics');
+      if (strength === 'error') { await Haptics.notification({ type: NotificationType.Error }); return; }
       await Haptics.impact({ style: strength === 'heavy' ? ImpactStyle.Heavy : strength === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light });
     } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator && (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive !== false) {
-      navigator.vibrate(strength === 'heavy' ? 40 : strength === 'medium' ? 20 : 8);
+      navigator.vibrate(strength === 'error' ? [30, 50, 30] : strength === 'heavy' ? 40 : strength === 'medium' ? 20 : 8);
     }
   } catch { /* haptics are best-effort */ }
 }

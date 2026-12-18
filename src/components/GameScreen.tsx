@@ -245,7 +245,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
   const doMove = useCallback((d: Dir) => {
     if (phase !== 'playing' || briefOpen || tutorialOpen || targetHit || (celebrated.current && !wonOnce)) return;
     const r = move(state, d, cfg.rules);
-    if (!r.moved) { sfx.invalid(); boardRef.current?.shake(); return; }
+    if (!r.moved) { sfx.invalid(); haptic('error'); boardRef.current?.shake(); return; }
     if (!started.current) {
       started.current = true;
       if (cfg.mode === 'daily') update((p) => { const k = todayKey(); p.daily.attempts[k] = (p.daily.attempts[k] ?? 0) + 1; });
