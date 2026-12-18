@@ -276,7 +276,7 @@ describe('clear-out (sweep)', () => {
     expect(levelConfig(5).rules.sweep).toBeUndefined();
     expect(dailyConfig('2026-12-02').rules.sweep).toBeUndefined();
   });
-  it('new tiles start at 4 from 64 and at 8 from 512 (clear-out modes only)', () => {
+  it('a cleared number never spawns again', () => {
     const spawns = (rules: Rules, maxTile: number) => {
       const out = new Set<number>();
       for (let seed = 1; seed < 200; seed++) {
@@ -285,12 +285,14 @@ describe('clear-out (sweep)', () => {
         const r = move(st, 'right', { ...rules, spawnCount: 1 });
         r.state.cells.forEach((c) => { if (c && r.spawnedIds.includes(c.id)) out.add(c.v); });
       }
-      return out;
+      return [...out].sort((a, b) => a - b);
     };
-    expect([...spawns(R, 32)].sort()).toEqual([2, 4]);
-    expect([...spawns(R, 64)].sort((a, b) => a - b)).toEqual([4, 8]);
-    expect([...spawns(R, 512)].sort((a, b) => a - b)).toEqual([8, 16]);
-    expect(spawns({ ...R, sweep: undefined }, 512).has(2)).toBe(true);
+    const C = classicConfig(1).rules;
+    expect(spawns(C, 256)).toEqual([2, 4]);
+    expect(spawns(C, 512)).toEqual([4, 8]);
+    expect(spawns(C, 1024)).toEqual([8, 16]);
+    expect(spawns(R, 64)).toEqual([4, 8]); // board sizes: 64 clears 2s
+    expect(spawns({ ...R, sweep: undefined }, 512)).toEqual([2, 4]);
   });
   it('Classic: 512 clears the 2s, 1024 the 4s, 2048 the 8s', () => {
     const C = { ...classicConfig(1).rules, spawnCount: 0, startTiles: 0 };
