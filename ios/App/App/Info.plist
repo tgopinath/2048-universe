@@ -58,6 +58,10 @@
 	<array>
 		<string>armv7</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Voice control listens for commands like up, down, left and right.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Voice control turns what you say into game moves and screen changes.</string>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleLightContent</string>
 	<key>UISupportedInterfaceOrientations</key>

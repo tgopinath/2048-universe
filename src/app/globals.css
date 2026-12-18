@@ -768,3 +768,11 @@ section, .grid > * { min-width: 0; }
 :root[data-look="space"] .text-\[color\:var\(--accent\)\] { color: #c4b5fd; }
 .brief-chip { background: rgba(255,255,255,.1); color: var(--color-sub); }
 :root[data-mode="light"] .brief-chip { background: #efeef6; color: #3d4566; }
+/* voice control */
+.voice-on { background: var(--accent) !important; color: #fff !important; border-color: transparent !important; animation: voice-pulse 1.6s ease-in-out infinite; }
+@keyframes voice-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 0%, transparent); } }
+.voice-bar { background: #15172a; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.voice-dot { background: #ff3b5c; animation: voice-blink 1s ease-in-out infinite; }
+@keyframes voice-blink { 50% { opacity: .35; } }
+.voice-off { background: rgba(255,255,255,.14); }
+:root[data-mode="light"] .voice-on { box-shadow: none; }

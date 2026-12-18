@@ -19,6 +19,8 @@ import { recordSession, bestSession, modeKey, type Achievement } from '@/lib/pro
 import { usePlayer, update, getData, type Session } from '@/lib/store';
 import { submitGame, backendEnabled } from '@/lib/backend';
 import { Tutorial } from './Tutorial';
+import { VoiceButton } from './Voice';
+import { VOICE_EVENT, type VoiceCmd } from '@/lib/voice';
 import { MODES } from '@/lib/catalog';
 import { endReason, goalText, limitText, twistText } from '@/lib/rules-text';
 import { worldStars, WORLD_STAR_GATE } from '@/lib/levels';
@@ -346,12 +348,33 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     if (r === 'copied') toast({ title: 'Challenge link copied', tone: 'green' });
   };
 
+  // voice control: moves and game actions (screen names are handled app-wide in VoiceHub)
+  const voiceRef = useRef<(c: VoiceCmd) => void>(() => {});
+  voiceRef.current = (c) => {
+    if (c.kind === 'move') { if (briefOpen) setBriefOpen(false); else requestMove(c.dir); }
+    else if (c.kind === 'action') {
+      if (c.name === 'undo') undo();
+      else if (c.name === 'hint') showHint();
+      else if (c.name === 'restart') restart();
+      else if (c.name === 'pause') setPhase((p) => (p === 'playing' ? 'paused' : p));
+      else if (c.name === 'resume') setPhase((p) => (p === 'paused' ? 'playing' : p));
+      else if (c.name === 'ready') { setBriefOpen(false); setPhase((p) => (p === 'paused' ? 'playing' : p)); }
+      else if (c.name === 'next' && onNext && (result || targetHit)) onNext();
+    }
+  };
+  useEffect(() => {
+    const on = (e: Event) => voiceRef.current((e as CustomEvent<VoiceCmd>).detail);
+    window.addEventListener(VOICE_EVENT, on);
+    return () => window.removeEventListener(VOICE_EVENT, on);
+  }, []);
+
   return (
     <div className="mx-auto w-full max-w-[560px] px-4 min-h-[100dvh] flex flex-col" style={{ paddingTop: 'calc(10px + var(--safe-top))', paddingBottom: 'calc(24px + var(--safe-bottom))' }}>
       {/* top bar: back · mode · pause (sound lives in the pause menu) */}
       <div className="flex items-center gap-2 h-12">
         <button aria-label="Back" onClick={() => { if (started.current && !finished.current) setPhase('paused'); else router.push(backHref); }} className="play-btn w-11 h-11 grid place-items-center rounded-full"><ArrowLeft className="w-5 h-5" /></button>
         <div className="flex-1 min-w-0 text-center font-display text-[14px] font-bold tracking-[0.14em] uppercase truncate">{cfg.title}</div>
+        <VoiceButton className="w-11 h-11" />
         <button aria-label="Pause" onClick={() => setPhase((p) => (p === 'playing' ? 'paused' : p))} className="play-btn w-11 h-11 grid place-items-center rounded-full"><Pause className="w-5 h-5" /></button>
       </div>
 

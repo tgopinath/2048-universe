@@ -10,6 +10,7 @@ import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, cx, timeAg
 import { usePlayer, update, getData } from '@/lib/store';
 import { levelFromXp, checkLogin, LOGIN_REWARDS, rankTitle, unlockLevelAvatars } from '@/lib/progression';
 import { isNative, haptic } from '@/lib/platform';
+import { VoiceButton, VoiceHub } from './Voice';
 import { sfx } from '@/lib/sound';
 import { initBaniantree } from '@/lib/baniantree';
 import { initAccount } from '@/lib/account';
@@ -142,7 +143,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const lvl = levelFromXp(p.xp);
   const unread = p.notices.filter((n) => !n.read).length;
 
-  if (full) return <div className="bg-universe min-h-dvh relative"><div className="fixed inset-0 bg-grid pointer-events-none" />{children}</div>;
+  if (full) return <div className="bg-universe min-h-dvh relative"><div className="fixed inset-0 bg-grid pointer-events-none" />{children}<VoiceHub /></div>;
 
   return (
     <div className="bg-universe min-h-dvh relative">
@@ -189,6 +190,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <div className="flex-1 lg:hidden" />
 
             <WalletPill className="lg:mr-1" />
+            <VoiceButton className="w-11 h-11" />
             <IconButton icon={Bell} label="Notifications" onClick={() => setNotices(true)} badge={mounted ? unread : 0} />
             <IconButton icon={Settings} label="Settings" href="/settings/" active={isActive('/settings/')} className="hidden sm:grid" />
           </div>
@@ -288,6 +290,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </Modal>
 
       {mounted && !p.profile.onboarded && <Onboarding />}
+      <VoiceHub />
     </div>
   );
 }
