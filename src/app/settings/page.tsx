@@ -35,7 +35,7 @@ export default function SettingsPage() {
       <section>
         <SectionTitle kicker="Audio">Sound</SectionTitle>
         <Card className="p-4 grid gap-5">
-          <Slider icon={Volume2} label="Sound effects" value={s.sfx} onChange={(v) => { update((d) => { d.settings.sfx = v; }); sfx.merge(64); }} />
+          <Slider icon={Volume2} label="Sound effects" value={s.sfx} onChange={(v) => { update((d) => { d.settings.sfx = v; }); sfx.move(); }} />
           <Slider icon={Music} label="Background music" value={s.music} onChange={(v) => { update((d) => { d.settings.music = v; }); refreshMusicVolume(); }} />
           <Toggle icon={VolumeX} label="Mute all sounds" checked={s.muted} onChange={(v) => { update((d) => { d.settings.muted = v; }); refreshMusicVolume(); }} />
         </Card>

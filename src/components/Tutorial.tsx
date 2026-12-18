@@ -5,6 +5,7 @@ import { move, type Dir, type GameState, type MoveResult, type Rules, type Tile,
 import { Board } from './Board';
 import { Button, Modal } from './ui';
 import { sfx } from '@/lib/sound';
+import { haptic } from '@/lib/platform';
 
 type G = (number | string | 0)[][];
 interface Step { title: string; text: string; grid: G; rules?: Partial<Rules>; goal: (s: GameState, r: MoveResult) => boolean; hint: string }
@@ -60,7 +61,7 @@ export function Tutorial({ id, open, onClose }: { id: TutorialId; open: boolean;
     const r = move(state, d, rules);
     if (!r.moved) { sfx.invalid(); return; }
     const s = r.state;
-    sfx.move(); if (r.bestMerge) sfx.merge(r.bestMerge);
+    sfx.move(); if (r.bestMerge) haptic('light');
     setState(s);
     setLast(r);
     if (step.goal(s, r)) { setDone(true); sfx.achievement(); }

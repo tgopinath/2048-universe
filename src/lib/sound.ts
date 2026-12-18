@@ -127,6 +127,10 @@ function piano(freq: number, gain = 0.16, delay = 0, dur = 1.1) {
   src.start(t);
 }
 
+/** White keys C4…C6 (semitones from C4), played one after another by each slide. */
+const KEYS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24];
+let keyStep = 0;
+
 /** Notes for merges, 2 → C5 rising along a major pentatonic scale so any run sounds musical. */
 const PENTA = [0, 2, 4, 7, 9];
 function mergeNote(value: number) {
@@ -136,13 +140,15 @@ function mergeNote(value: number) {
 }
 
 export const sfx = {
-  /** slide: a light glass clink, pitch nudged each time so repeated swipes don't sound robotic */
+  /** slide: the next piano key each time — walks up the white keys C4…C6, then back down, and so on */
   move: () => {
-    const f = 2350 * (0.94 + Math.random() * 0.12);
-    tone(f, 0.11, 'sine', 0.05);
-    tone(f * 2.76, 0.06, 'sine', 0.018, 0.003);
-    noise(0.03, 0.025, 6000);
+    const i = keyStep % (KEYS.length * 2 - 2);
+    const k = i < KEYS.length ? i : KEYS.length * 2 - 2 - i;
+    keyStep++;
+    piano(261.63 * Math.pow(2, KEYS[k] / 12), 0.15, 0, 0.9);
   },
+  /** start the walk again from C (new game) */
+  resetKeys: () => { keyStep = 0; },
   /** merge: one piano note per merge, higher for bigger tiles (2+2 → C5, 4+4 → D5, 8+8 → E5 …) */
   merge: (value: number) => {
     const f = mergeNote(value);

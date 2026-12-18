@@ -128,7 +128,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     return () => document.removeEventListener('visibilitychange', v);
   }, [opponent]);
 
-  useEffect(() => { setMusic(true); return () => setMusic(false); }, []);
+  useEffect(() => { sfx.resetKeys(); setMusic(true); return () => setMusic(false); }, []);
 
   // countdown warnings
   const remaining = matchTime ? Math.max(0, matchTime - elapsed) : null;
@@ -259,9 +259,9 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     if (r.gain) setGainPop({ v: r.gain, k: Date.now() });
     if (r.blasts) { sfx.blast(); haptic('heavy'); r.motions.filter((m) => m.gone).forEach((m) => boardRef.current?.burst(m.to, 512)); }
     if (r.bestMerge >= 2048) { sfx.milestone(); haptic('heavy'); }
-    else if (r.bestMerge >= 256) { sfx.bigMerge(r.bestMerge); sfx.merge(r.bestMerge); haptic('medium'); }
-    else if (r.bestMerge) { sfx.merge(r.bestMerge); haptic('light'); }
-    sfx.move(); // every slide clinks like glass; merges add their piano note on top
+    else if (r.bestMerge >= 256) haptic('medium');
+    else if (r.bestMerge) haptic('light');
+    sfx.move(); // every slide plays the next piano key; merges are felt (haptic), not heard
     // every merge chips a few glass splinters off the new tile
     if (r.mergedIds.length) setTimeout(() => r.state.cells.forEach((c, i) => { if (c && r.mergedIds.includes(c.id)) boardRef.current?.shatter(i, c.v); }), 110);
     if (r.bestMerge >= 128) {
@@ -305,6 +305,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     }
     const nextSeed = !opponent && (cfg.mode === 'classic' || cfg.mode === 'size' || cfg.mode === 'survival' || cfg.mode === 'time') ? (Math.random() * 2 ** 32) >>> 0 : cfg.seed;
     setSeed(nextSeed);
+    sfx.resetKeys();
     setState(newGame(cfg.rules, nextSeed));
     setLast(null); setHistory([]); movesRef.current = []; setUndoLeft(cfg.ranked ? 0 : cfg.undo); setHintLeft(cfg.ranked ? 0 : cfg.hints);
     usedUndo.current = 0; usedHints.current = 0; elapsedRef.current = 0; setElapsed(0); started.current = false; finished.current = false;
