@@ -4,11 +4,8 @@ import type { PlayerData, Session } from './store';
 
 /** Stars (of 30) needed in a world before the next world opens. */
 export const WORLD_STAR_GATE = 24;
-/** Wait before world w can open, counted from when the world before it was started:
- *  a day for the 10 starter worlds, a week for the 250 sectors after them (about five years in all). */
-export const worldWaitMs = (w: number) => (w <= 10 ? 1 : 7) * 864e5;
-/** When world w opens by time (0 = no wait). */
-export const worldOpensAt = (d: PlayerData, w: number) => (w <= 1 ? 0 : (d.worldStart?.[w - 1] ?? 0) + worldWaitMs(w));
+/** Worlds open as soon as the one before is done with enough stars — no waiting. Kept so callers stay simple. */
+export const worldOpensAt = (_d: PlayerData, _w: number) => 0;
 
 /** Stable id of a cleared level ("time-30", "size-5-2048", "survival-100"), or null for modes without levels. */
 export function clearKey(s: { mode: string; config: GameConfig }): string | null {
@@ -38,11 +35,11 @@ export function worldStars(d: PlayerData, w: number) {
   for (let l = (w - 1) * 10 + 1; l <= w * 10; l++) n += d.levels[l]?.stars ?? 0;
   return n;
 }
-/** Campaign: next level after a win; the first level of a world also needs WORLD_STAR_GATE stars in the world before, and its week to have come. */
+/** Campaign: next level after a win; the first level of a world also needs WORLD_STAR_GATE stars in the world before. */
 export function levelUnlocked(d: PlayerData, l: number) {
   if (l === 1 || d.levels[l]) return true;
   if (!d.levels[l - 1]) return false;
-  if (l % 10 === 1) { const w = Math.ceil(l / 10); return worldStars(d, w - 1) >= WORLD_STAR_GATE && Date.now() >= worldOpensAt(d, w); }
+  if (l % 10 === 1) return worldStars(d, Math.ceil(l / 10) - 1) >= WORLD_STAR_GATE;
   return true;
 }
 

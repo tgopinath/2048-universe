@@ -170,8 +170,12 @@ export function computeXp(s: Session): number {
   return Math.round(xp);
 }
 
-export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Session; xp: number; unlocked: Achievement[]; levelUp: boolean; coins: number; gems: number } {
+/** Journey streak rewards: clear a level every day; gems the first time each streak length is reached. */
+export const JOURNEY_REWARDS: Array<[number, number]> = [[3, 2], [7, 5], [14, 10], [30, 25], [60, 40], [100, 75], [365, 200]];
+
+export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Session; xp: number; unlocked: Achievement[]; levelUp: boolean; coins: number; gems: number; journey?: { streak: number; gems: number } } {
   let firstClear = false;
+  let journey: { streak: number; gems: number } | undefined;
   const session: Session = { ...input, id: uid(), ts: Date.now() };
   const xp = computeXp(session);
   const before = levelFromXp(getData().xp).level;
@@ -198,6 +202,15 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
       d.levels[session.config.level] = { stars: Math.max(prev?.stars ?? 0, session.stars ?? 1), best: Math.max(prev?.best ?? 0, session.score) };
       const w = Math.ceil(session.config.level / 10);
       (d.worldStart ??= {})[w] ??= Date.now();
+      // Journey streak: one cleared level a day keeps it going
+      const j = (d.journey ??= { streak: 0, best: 0, lastDay: '' });
+      if (j.lastDay !== day) {
+        j.streak = j.lastDay === todayKey(new Date(Date.now() - 864e5)) ? j.streak + 1 : 1;
+        j.lastDay = day;
+        const hit = JOURNEY_REWARDS.find(([n]) => n === j.streak && j.streak > j.best);
+        j.best = Math.max(j.best, j.streak);
+        journey = { streak: j.streak, gems: hit ? hit[1] : 0 };
+      }
     }
     if (session.mode === 'daily') {
       d.daily.best[day] = Math.max(d.daily.best[day] ?? 0, session.score);
@@ -214,8 +227,9 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
   if (after > before) pushNotice({ title: `Level ${after} reached`, body: `You are now a ${rankTitle(after)}-class player.`, href: '/profile/' });
   btAfterGame(session.mode);
   const reward = rewardFor(session, firstClear);
-  grant(reward.coins, reward.gems);
-  return { session, xp, unlocked, levelUp: after > before, coins: reward.coins, gems: reward.gems };
+  grant(reward.coins, reward.gems + (journey?.gems ?? 0));
+  if (journey?.gems) pushNotice({ title: `${journey.streak}-day Journey streak!`, body: `+${journey.gems} gems. Clear a level every day to keep it going.`, href: '/campaign/' });
+  return { session, xp, unlocked, levelUp: after > before, coins: reward.coins, gems: reward.gems, journey };
 }
 
 export function modeKey(s: Pick<Session, 'mode' | 'config'>) {

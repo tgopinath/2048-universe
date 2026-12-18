@@ -7,14 +7,14 @@ import type { Opponent } from '@/components/GameScreen';
 import { getData } from './store';
 import { bestSession } from './progression';
 import { owns } from './economy';
-import { levelUnlocked, sizeUnlocked, survivalUnlocked, timeUnlocked, worldStars, worldOpensAt, fmtWait, WORLD_STAR_GATE } from './levels';
+import { levelUnlocked, sizeUnlocked, survivalUnlocked, timeUnlocked, worldStars, WORLD_STAR_GATE } from './levels';
 
 export interface ModeCard { id: string; name: string; tag: string; desc: string; icon: LucideIcon; color: string; href: string; online?: boolean }
 
 export const MODES: ModeCard[] = [
   { id: 'classic', name: 'Classic', tag: 'Endless', desc: 'Pure merging. No timer. Chase 2048 and beyond.', icon: Inf, color: '#00F5FF', href: '/game/?m=classic' },
   { id: 'time', name: 'Time Attack', tag: '15 levels', desc: 'Hit the target tile before the clock runs out.', icon: Timer, color: '#FF8A00', href: '/play/time/' },
-  { id: 'level', name: 'Level Journey', tag: '2,600 levels', desc: '260 worlds, a new one every week. About five years to finish.', icon: Map, color: '#9D4EDD', href: '/campaign/' },
+  { id: 'level', name: 'Level Journey', tag: '2,600 levels', desc: '260 worlds, each harder than the last. Years of play.', icon: Map, color: '#9D4EDD', href: '/campaign/' },
   { id: 'battle', name: 'Multiplayer', tag: '1v1 · 2v2', desc: 'Same seed, live scores, real opponents.', icon: Swords, color: '#FF2E93', href: '/battle/', online: true },
   { id: 'survival', name: 'Survival', tag: '10 levels + endless', desc: 'Spawns ramp up and locks rain down. Last as long as you can.', icon: ShieldAlert, color: '#39FF14', href: '/play/survival/' },
   { id: 'daily', name: 'Daily Challenge', tag: '3 attempts', desc: 'One board for the whole world, every day.', icon: CalendarDays, color: '#FFD700', href: '/game/?m=daily' },
@@ -67,10 +67,9 @@ export function buildGame(q: URLSearchParams): Built {
       const l = Number(q.get('l') ?? 1);
       if (!levelUnlocked(getData(), l)) {
         const w = Math.ceil(l / 10);
-        const d = getData(), stars = worldStars(d, w - 1), wait = worldOpensAt(d, w) - Date.now();
+        const d = getData(), stars = worldStars(d, w - 1);
         const why = l % 10 !== 1 || !d.levels[l - 1] ? 'Clear the level before this one first.'
-          : stars < WORLD_STAR_GATE ? `Earn ${WORLD_STAR_GATE} of 30 stars in World ${w - 1} to open World ${w} — you have ${stars}. Replay its levels with fewer moves for more stars.`
-          : `World ${w} opens in ${fmtWait(wait)}. A new world opens each week — keep earning stars meanwhile.`;
+          : `Earn ${WORLD_STAR_GATE} of 30 stars in World ${w - 1} to open World ${w} — you have ${stars}. Replay its levels with fewer moves for more stars.`;
         return { config: levelConfig(l), backHref: '/campaign/', error: why };
       }
       return { config: levelConfig(l), backHref: '/campaign/', next: l < LEVEL_COUNT ? `/game/?m=level&l=${l + 1}` : undefined, nextLabel: l % 10 === 0 ? 'Next world' : 'Next level' };

@@ -50,6 +50,8 @@ export interface PlayerData {
   levels: Record<number, { stars: number; best: number }>;
   /** campaign world → time its first level was won; the next world opens a week later */
   worldStart?: Record<number, number>;
+  /** Journey streak: days in a row with at least one campaign level cleared */
+  journey?: { streak: number; best: number; lastDay: string };
   /** cleared Time Attack / Board Size / Survival levels: key → time */
   cleared?: Record<string, number>;
   achievements: Record<string, number>;
