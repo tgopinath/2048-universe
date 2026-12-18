@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   move, newGame, replay, canMove, legalMoves, bestMove, aiPick, DEFAULT_RULES, levelConfig, dailyConfig,
-  status, encodeChallenge, decodeChallenge, encodeMoves, decodeMoves, LEVEL_COUNT, WORLDS, worldAt, nextRandom,
+  status, encodeChallenge, decodeChallenge, encodeMoves, decodeMoves, LEVEL_COUNT, WORLDS, worldAt, nextRandom, classicConfig, sizeConfig, timeAttackConfig,
   type GameState, type Rules, type Tile, type Dir,
 } from '../index';
 
-const R: Rules = { ...DEFAULT_RULES, spawnCount: 0, startTiles: 0 };
+const R: Rules = { ...DEFAULT_RULES, spawnCount: 0, startTiles: 0, sweep: 64 };
 
 /** Build a state from a row-major grid. Numbers are normal tiles, strings are specials. */
 function board(rows: (number | string | null)[][]): GameState {
@@ -267,6 +267,14 @@ describe('clear-out (sweep)', () => {
     const st = board([[32, 32, 512, 0], [2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
     st.maxTile = 512;
     expect(move(st, 'left', R).swept).toBeUndefined();
+  });
+  it('is on only in Classic and the 4×4-and-up board sizes', () => {
+    expect(classicConfig(1).rules.sweep).toBe(64);
+    expect(sizeConfig(1, 5).rules.sweep).toBe(64);
+    expect(sizeConfig(1, 3).rules.sweep).toBeUndefined();
+    expect(timeAttackConfig(1, 30).rules.sweep).toBeUndefined();
+    expect(levelConfig(5).rules.sweep).toBeUndefined();
+    expect(dailyConfig('2026-12-02').rules.sweep).toBeUndefined();
   });
   it('is off when the rule is not set', () => {
     const st = board([[32, 32, 0, 0], [2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);

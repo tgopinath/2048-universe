@@ -89,4 +89,6 @@ export interface MoveResult {
   swept?: { tiles: Array<{ id: number; v: number; at: number }>; value: number };
 }
 
-export const DEFAULT_RULES: Rules = { size: 4, spawn4: 0.1, spawnCount: 1, startTiles: 2, sweep: 64 };
+export const DEFAULT_RULES: Rules = { size: 4, spawn4: 0.1, spawnCount: 1, startTiles: 2 };
+/** clear-out threshold, used only in Classic and the 4×4-and-bigger board-size levels */
+export const SWEEP_AT = 64;

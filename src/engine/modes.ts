@@ -1,5 +1,5 @@
 import type { GameState, Rules } from './types';
-import { DEFAULT_RULES } from './types';
+import { DEFAULT_RULES, SWEEP_AT } from './types';
 import { hashSeed } from './rng';
 
 export type ModeId =
@@ -72,7 +72,7 @@ export function stars(cfg: GameConfig, s: GameState, elapsedSec: number): number
 // ---------- presets ----------
 
 export function classicConfig(seed: number): GameConfig {
-  return { mode: 'classic', title: 'Classic', rules: { ...DEFAULT_RULES }, objective: { type: 'tile', target: 2048 }, seed, undo: 3, hints: 3, continueAfterWin: true };
+  return { mode: 'classic', title: 'Classic', rules: { ...DEFAULT_RULES, sweep: SWEEP_AT }, objective: { type: 'tile', target: 2048 }, seed, undo: 3, hints: 3, continueAfterWin: true };
 }
 
 /** Classic on other board sizes. Targets grow with the board; you can keep playing after them. */
@@ -94,7 +94,7 @@ export function sizeConfig(seed: number, n: number, target?: number): GameConfig
   const tiers = SIZE_TIERS[opt.n];
   const goal = target && tiers.includes(target) ? target : opt.target;
   return {
-    mode: 'size', title: `${opt.n}×${opt.n} · Level ${tiers.indexOf(goal) + 1}`, rules: { ...DEFAULT_RULES, size: opt.n, startTiles: opt.n >= 6 ? 3 : 2 },
+    mode: 'size', title: `${opt.n}×${opt.n} · Level ${tiers.indexOf(goal) + 1}`, rules: { ...DEFAULT_RULES, size: opt.n, startTiles: opt.n >= 6 ? 3 : 2, sweep: opt.n >= 4 ? SWEEP_AT : undefined },
     objective: { type: 'tile', target: goal }, seed, undo: 3, hints: opt.n <= 5 ? 3 : 0, continueAfterWin: true,
   };
 }

@@ -79,7 +79,7 @@ export function buildGame(q: URLSearchParams): Built {
       const lvl = (q.get('lvl') ?? 'pilot') as AiLevel;
       const info = AI_LEVELS.find((a) => a.id === lvl) ?? AI_LEVELS[1];
       const cfg = classicConfig(randomSeed());
-      return { config: { ...cfg, mode: 'ai', title: `vs ${info.name} AI`, continueAfterWin: true, undo: 0, hints: 0 }, opponent: { kind: 'ai', name: info.name, level: info.id }, backHref: '/battle/' };
+      return { config: { ...cfg, rules: { ...cfg.rules, sweep: undefined }, mode: 'ai', title: `vs ${info.name} AI`, continueAfterWin: true, undo: 0, hints: 0 }, opponent: { kind: 'ai', name: info.name, level: info.id }, backHref: '/battle/' };
     }
     case 'ghost': {
       if (!owns(getData(), 'mode:ghost')) return { config: classicConfig(randomSeed()), backHref: '/shop/?item=mode:ghost', error: 'Ghost Run is locked. Unlock it in the Shop for 5 gems.' };
@@ -95,7 +95,7 @@ export function buildGame(q: URLSearchParams): Built {
       const slug = q.get('slug') ?? '';
       const seed = Number(q.get('seed')) >>> 0;
       const cfg = classicConfig(seed);
-      return { config: { ...cfg, mode: 'tournament', title: q.get('name') ?? 'Tournament', ranked: true, undo: 0, hints: 0, tournament: slug }, backHref: '/tournaments/' };
+      return { config: { ...cfg, rules: { ...cfg.rules, sweep: undefined }, mode: 'tournament', title: q.get('name') ?? 'Tournament', ranked: true, undo: 0, hints: 0, tournament: slug }, backHref: '/tournaments/' };
     }
     case 'coach': {
       const cfg = classicConfig(randomSeed());
