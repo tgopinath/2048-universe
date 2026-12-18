@@ -736,6 +736,19 @@ section, .grid > * { min-width: 0; }
 .play-ctl-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: rgba(255, 255, 255, 0.88); }
 :root[data-mode="light"] .play-ctl { background: #ffffff; border: 1.5px solid #c9cfe0; color: #1f2747; box-shadow: 0 2px 6px rgba(20, 30, 70, 0.12) !important; }
 :root[data-mode="light"] .play-ctl-label { color: #3d4566; }
+/* game stats card: one flat panel, three equal columns, goal row underneath */
+.hud-panel { background: rgba(255, 255, 255, 0.07); border: 1.5px solid rgba(255, 255, 255, 0.14); }
+.hud-cell { padding: 12px 6px 10px; text-align: center; }
+.hud-cell .play-label { margin-bottom: 6px; }
+.hud-cell-mid { border-left: 1px solid rgba(255, 255, 255, 0.12); border-right: 1px solid rgba(255, 255, 255, 0.12); }
+.hud-num { font-size: 22px; line-height: 1; }
+.hud-num-dim { opacity: 0.75; }
+.hud-goal { border-top: 1px solid rgba(255, 255, 255, 0.12); padding: 10px 14px 12px; }
+.hud-goal-text { color: var(--color-white); }
+.hud-goal-chip { flex: none; min-width: 42px; height: 30px; padding: 0 8px; border-radius: 9px; display: grid; place-items: center; font-size: 12px; color: #fff; background: var(--accent); }
+:root[data-mode="light"] .hud-panel { background: #ffffff; border-color: #d9dcea; }
+:root[data-mode="light"] .hud-cell-mid { border-color: #e6e8f2; }
+:root[data-mode="light"] .hud-goal { border-color: #e6e8f2; }
 .score-pop-side { left: auto !important; right: -6px; top: 14px !important; transform: translateX(100%); animation-name: float-up-side !important; }
 @keyframes float-up-side { from { transform: translate(100%, 0); opacity: 1; } to { transform: translate(100%, -28px); opacity: 0; } }
 
