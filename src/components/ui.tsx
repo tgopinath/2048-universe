@@ -1,10 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Sun, Moon, Check, Circle, ChevronRight, Piano, GlassWater, type LucideIcon } from 'lucide-react';
+import { X, Sun, Moon, Check, Circle, ChevronRight, Piano, GlassWater, Music2, Bell, Guitar, Wind, type LucideIcon } from 'lucide-react';
 import { usePlayer, update } from '@/lib/store';
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
-import { sfx } from '@/lib/sound';
+import { sfx, SOUND_STYLES, type SoundStyle } from '@/lib/sound';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -75,21 +75,25 @@ export function ThemeToggle({ className }: { className?: string }) {
 }
 
 /** "Cleared" (green tick) or "Not cleared yet" on challenge cards. */
-/** Piano | Glass: which sounds play for slides and merges. Tapping one plays a preview. */
+/** Which instrument plays the game sounds. Tapping one plays a preview. */
 export function SoundStyleSwitch({ className }: { className?: string }) {
   const style = usePlayer().settings.soundStyle ?? 'piano';
-  const pick = (v: 'piano' | 'glass') => {
+  const icons: Record<SoundStyle, LucideIcon> = { piano: Piano, violin: Music2, musicbox: Bell, guitar: Guitar, flute: Wind, glass: GlassWater };
+  const pick = (v: SoundStyle) => {
     update((d) => { d.settings.soundStyle = v; });
-    if (v === 'piano') sfx.pianoKey(); else sfx.glassMerge(8);
+    if (v === 'glass') sfx.glassMerge(8); else sfx.key(v);
   };
   return (
-    <div role="radiogroup" aria-label="Game sounds" className={cx('sound-switch grid grid-cols-2 gap-1 p-1 rounded-2xl', className)}>
-      {([['piano', 'Piano', Piano], ['glass', 'Glass', GlassWater]] as const).map(([v, label, Icon]) => (
-        <button key={v} role="radio" aria-checked={style === v} onClick={() => pick(v)}
-          className={cx('h-10 rounded-xl inline-flex items-center justify-center gap-2 text-sm font-semibold transition', style === v ? 'sound-switch-on' : 'text-sub')}>
-          <Icon className="w-4 h-4" />{label}
-        </button>
-      ))}
+    <div role="radiogroup" aria-label="Game sounds" className={cx('sound-switch grid grid-cols-3 gap-1 p-1 rounded-2xl', className)}>
+      {SOUND_STYLES.map(({ id, label }) => {
+        const Icon = icons[id];
+        return (
+          <button key={id} role="radio" aria-checked={style === id} onClick={() => pick(id)}
+            className={cx('h-10 rounded-xl inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold transition min-w-0 px-1', style === id ? 'sound-switch-on' : 'text-sub')}>
+            <Icon className="w-4 h-4 shrink-0" /><span className="truncate">{label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

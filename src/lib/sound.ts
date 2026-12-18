@@ -127,6 +127,126 @@ function piano(freq: number, gain = 0.16, delay = 0, dur = 1.1) {
   src.start(t);
 }
 
+/** A struck/bell-like note from sine partials: [multiple, level, decay share of dur]. */
+function struck(freq: number, partials: [number, number, number][], gain: number, dur: number, attack = 0.004) {
+  const c = ac();
+  if (!c || !master) return;
+  const v = vol();
+  if (!v) return;
+  const t = c.currentTime;
+  for (const [m, lvl, dk] of partials) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq * m, t);
+    const d = Math.max(0.05, dur * dk);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain * lvl * v, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(master);
+    o.start(t); o.stop(t + d + 0.03);
+  }
+}
+
+/** Plucked string (Karplus–Strong): a noise burst ringing through a short, softly damped delay line. */
+function pluck(freq: number, gain = 0.2, dur = 1.3) {
+  const c = ac();
+  if (!c || !master) return;
+  const v = vol();
+  if (!v) return;
+  const sr = c.sampleRate, n = Math.floor(sr * dur), period = Math.max(2, Math.round(sr / freq));
+  const buf = c.createBuffer(1, n, sr);
+  const out = buf.getChannelData(0);
+  const ring = new Float32Array(period);
+  for (let i = 0; i < period; i++) ring[i] = Math.random() * 2 - 1;
+  let idx = 0;
+  for (let i = 0; i < n; i++) {
+    const next = (idx + 1) % period;
+    const val = 0.996 * 0.5 * (ring[idx] + ring[next]);
+    out[i] = ring[idx];
+    ring[idx] = val;
+    idx = next;
+  }
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(8000, freq * 6);
+  const g = c.createGain(); g.gain.value = gain * v;
+  src.connect(lp).connect(g).connect(master);
+  src.start();
+}
+
+/** Violin: a bowed sawtooth, shaped by body resonances, with a slow bow-in and a vibrato that blooms. */
+function violin(freq: number, gain = 0.09) {
+  const c = ac();
+  if (!c || !master) return;
+  const v = vol();
+  if (!v) return;
+  const t = c.currentTime, end = t + 0.85;
+  const o = c.createOscillator(), o2 = c.createOscillator();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(freq, t);
+  o2.type = 'sawtooth'; o2.frequency.setValueAtTime(freq * 1.003, t); // a hair detuned: richer string
+  const lfo = c.createOscillator(), lfoG = c.createGain();
+  lfo.frequency.value = 5.6;
+  lfoG.gain.setValueAtTime(0, t); lfoG.gain.linearRampToValueAtTime(freq * 0.007, t + 0.3); // vibrato comes in after the attack
+  lfo.connect(lfoG); lfoG.connect(o.frequency); lfoG.connect(o2.frequency);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, freq * 5); lp.Q.value = 0.7;
+  const body1 = c.createBiquadFilter(); body1.type = 'peaking'; body1.frequency.value = 450; body1.gain.value = 6; body1.Q.value = 1.5;
+  const body2 = c.createBiquadFilter(); body2.type = 'peaking'; body2.frequency.value = 2800; body2.gain.value = 5; body2.Q.value = 2;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain * v, t + 0.09);
+  g.gain.setValueAtTime(gain * v, t + 0.45);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  o.connect(lp); o2.connect(lp); lp.connect(body1).connect(body2).connect(g).connect(master);
+  [o, o2, lfo].forEach((x) => { x.start(t); x.stop(end + 0.05); });
+}
+
+/** Soft flute: sine with a breathy onset and a gentle vibrato. */
+function flute(freq: number, gain = 0.13) {
+  const c = ac();
+  if (!c || !master) return;
+  const v = vol();
+  if (!v) return;
+  const t = c.currentTime;
+  const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(freq, t);
+  o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2, t);
+  const lfo = c.createOscillator(), lfoG = c.createGain();
+  lfo.frequency.value = 5.2; lfoG.gain.value = freq * 0.006;
+  lfo.connect(lfoG); lfoG.connect(o.frequency); lfoG.connect(o2.frequency);
+  const g2 = c.createGain(); g2.gain.value = 0.18;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain * v, t + 0.06);
+  g.gain.setValueAtTime(gain * v, t + 0.22);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+  o.connect(g); o2.connect(g2).connect(g); g.connect(master);
+  [o, o2, lfo].forEach((x) => { x.start(t); x.stop(t + 0.65); });
+  // breath
+  const len = Math.floor(c.sampleRate * 0.12), nb = c.createBuffer(1, len, c.sampleRate), ch = nb.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const ns = c.createBufferSource(); ns.buffer = nb;
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq * 2; bp.Q.value = 2;
+  const ng = c.createGain(); ng.gain.value = gain * 0.3 * v;
+  ns.connect(bp).connect(ng).connect(master); ns.start(t);
+}
+
+export type SoundStyle = 'piano' | 'violin' | 'musicbox' | 'guitar' | 'flute' | 'glass';
+/** Every choice in the game-sounds picker, in order. */
+export const SOUND_STYLES: { id: SoundStyle; label: string }[] = [
+  { id: 'piano', label: 'Piano' }, { id: 'violin', label: 'Violin' }, { id: 'musicbox', label: 'Bells' },
+  { id: 'guitar', label: 'Guitar' }, { id: 'flute', label: 'Flute' }, { id: 'glass', label: 'Glass' },
+];
+
+/** One note on the chosen instrument (f = the C4–C6 key picked for this slide). */
+function playInstrument(style: SoundStyle, f: number) {
+  switch (style) {
+    case 'violin': violin(f); break;
+    case 'musicbox': struck(f * 2, [[1, 1, 1], [2.0, 0.25, 0.55], [5.4, 0.12, 0.18]], 0.11, 1.5, 0.002); break;
+    case 'guitar': pluck(f / 2, 0.22); break;
+    case 'flute': flute(f); break;
+    default: piano(f, 0.15, 0, 0.9);
+  }
+}
+
 /** Keys a slide can play: C major pentatonic C4…C6, in semitones from C4. */
 const SLIDE_KEYS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 let lastKey = -1;
@@ -140,19 +260,20 @@ function mergeNote(value: number) {
 }
 
 export const sfx = {
-  /** slide: a random piano key each time, never the same one twice in a row. Keys come from the
-   *  C major pentatonic (C D E G A over two octaves) so any random run still sounds musical. */
-  pianoKey: () => {
+  /** A random key on an instrument (the chosen one by default), never the same key twice in a row.
+   *  Keys come from the C major pentatonic (C D E G A over two octaves) so any random run sounds musical. */
+  key: (style?: SoundStyle) => {
     let k = Math.floor(Math.random() * SLIDE_KEYS.length);
     if (k === lastKey) k = (k + 1 + Math.floor(Math.random() * (SLIDE_KEYS.length - 1))) % SLIDE_KEYS.length;
     lastKey = k;
-    piano(261.63 * Math.pow(2, SLIDE_KEYS[k] / 12), 0.15, 0, 0.9);
+    playInstrument(style ?? getData().settings.soundStyle ?? 'piano', 261.63 * Math.pow(2, SLIDE_KEYS[k] / 12));
   },
   /** One move's sound, by the chosen style.
-   *  piano: a random piano key per slide, merges are felt (haptic) not heard.
+   *  instruments: a random key per slide, merges are felt (haptic) not heard.
    *  glass: silent slides, a glass clink per merge, a whoosh from 256. */
   slide: (bestMerge = 0) => {
-    if ((getData().settings.soundStyle ?? 'piano') === 'piano') { sfx.pianoKey(); return; }
+    const style = getData().settings.soundStyle ?? 'piano';
+    if (style !== 'glass') { sfx.key(style); return; }
     if (bestMerge >= 256) { sfx.bigMerge(bestMerge); sfx.glassMerge(bestMerge); }
     else if (bestMerge) sfx.glassMerge(bestMerge);
     // a slide with no merge is silent in glass mode

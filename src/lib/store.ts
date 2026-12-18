@@ -39,7 +39,7 @@ export interface PlayerData {
     nameSource?: 'google' | 'user';
     tileSkin: string; boardSkin: string; isPublic: boolean; createdAt: number; onboarded: boolean;
   };
-  settings: { sfx: number; music: number; muted: boolean; haptics: boolean; reducedMotion: boolean; light?: boolean; /** voice control language: auto (phone language), en, ta, hi */ voiceLang?: 'auto' | 'en' | 'ta' | 'hi'; /** app theme (look) id */ look?: string; /** slide & merge sounds: piano (default) or the original glass set */ soundStyle?: 'piano' | 'glass' };
+  settings: { sfx: number; music: number; muted: boolean; haptics: boolean; reducedMotion: boolean; light?: boolean; /** voice control language: auto (phone language), en, ta, hi */ voiceLang?: 'auto' | 'en' | 'ta' | 'hi'; /** app theme (look) id */ look?: string; /** slide & merge sounds: an instrument (piano default) or the original glass set */ soundStyle?: 'piano' | 'violin' | 'musicbox' | 'guitar' | 'flute' | 'glass' };
   xp: number;
   sessions: Session[];
   totals: {
