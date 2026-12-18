@@ -813,3 +813,14 @@ section, .grid > * { min-width: 0; }
 .brief-card { background: #1a1846; border: 1.5px solid rgba(255, 255, 255, 0.14); }
 :root[data-mode="light"] .brief-card { background: #ffffff; border-color: #e2e1f0; }
 .brief-tile { width: 92px; height: 92px; border-radius: 22px; color: #fff; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent)); box-shadow: none !important; }
+
+/* game header: score/best boxes and the text controls above the board */
+.score-box { min-width: 78px; padding: 6px 10px 7px; border-radius: 12px; text-align: center; background: rgba(255, 255, 255, 0.1); border: 1.5px solid rgba(255, 255, 255, 0.14); }
+.score-box-label { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-mute); }
+.score-box-num { font-size: 19px; line-height: 1.15; }
+:root[data-mode="light"] .score-box { background: #cfd6e6; border-color: #bcc5d9; }
+:root[data-mode="light"] .score-box-label { color: #56607d; }
+:root[data-mode="light"] .score-box-num { color: #1f2747; }
+.text-ctl { color: var(--accent); }
+:root[data-mode="light"] .text-ctl { color: color-mix(in srgb, var(--accent) 80%, #14143a); }
+.text-ctl:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }

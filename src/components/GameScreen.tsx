@@ -373,59 +373,59 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
 
   return (
     <div className="mx-auto w-full max-w-[560px] px-4 min-h-[100dvh] flex flex-col" style={{ paddingTop: 'calc(10px + var(--safe-top))', paddingBottom: 'calc(24px + var(--safe-bottom))' }}>
-      {/* top bar: back · mode · pause (sound lives in the pause menu) */}
+      {/* top bar: back · pause */}
       <div className="flex items-center gap-2 h-12">
         <button aria-label="Back" onClick={() => { if (started.current && !finished.current) setPhase('paused'); else router.push(backHref); }} className="play-btn w-11 h-11 grid place-items-center rounded-full"><ArrowLeft className="w-5 h-5" /></button>
-        <div className="flex-1 min-w-0 font-display text-[13px] font-bold tracking-[0.12em] uppercase truncate">{cfg.title}</div>
-        <TopBtn icon={RotateCcw} label="Restart" onClick={restart} />
-        <TopBtn icon={Undo2} label="Undo" count={undoLeft} onClick={undo} disabled={!undoLeft || !history.length || phase !== 'playing'} />
-        <TopBtn icon={Lightbulb} label="Hint" count={hintLeft} onClick={showHint} disabled={!hintLeft || phase !== 'playing'} />
+        <div className="flex-1" />
         <VoiceButton className="w-11 h-11" />
         <button aria-label="Pause" onClick={() => setPhase((p) => (p === 'playing' ? 'paused' : p))} className="play-btn w-11 h-11 grid place-items-center rounded-full"><Pause className="w-5 h-5" /></button>
       </div>
 
-      {/* stats card: score · time · best, then the goal with its progress */}
-      <div className="hud-panel mt-3 rounded-[20px]">
-        <div className="grid grid-cols-3">
-          <div className="hud-cell relative">
-            <div className="play-label">Score</div>
-            <div className="hud-num font-hud font-bold tabular-nums">{fmt(state.score)}</div>
-            <AnimatePresence>{gainPop && <motion.span key={gainPop.k} className="score-pop font-hud font-bold text-[color:var(--accent)] text-sm">+{gainPop.v}</motion.span>}</AnimatePresence>
-          </div>
-          <div className="hud-cell hud-cell-mid">
-            <div className="play-label flex items-center justify-center gap-1">{remaining !== null || !(movesLeft !== null || cfg.mode === 'survival') ? <Timer className="w-3 h-3" /> : <Footprints className="w-3 h-3" />}{remaining !== null ? 'Time' : movesLeft !== null ? 'Moves' : cfg.mode === 'survival' ? 'Moves' : 'Time'}</div>
-            <div className={cx('hud-num font-hud font-bold tabular-nums', ((remaining !== null && remaining <= 10) || (movesLeft !== null && movesLeft <= 10)) && 'text-pink')}>
-              {remaining !== null ? fmtSec(Math.ceil(remaining)) : movesLeft !== null ? movesLeft : cfg.mode === 'survival' ? state.moves : fmtSec(elapsed)}
-            </div>
-          </div>
-          <div className="hud-cell">
-            <div className="play-label flex items-center justify-center gap-1"><Trophy className="w-3 h-3" />Best</div>
-            <div className={cx('hud-num font-hud font-bold tabular-nums', state.score > 0 && state.score >= best ? 'text-[color:var(--accent)]' : 'hud-num-dim')}>{fmt(Math.max(best, state.score))}</div>
-          </div>
+      {/* title + score boxes, then one info line */}
+      <div className="mt-2 flex items-center gap-3">
+        <div className="flex-1 min-w-0">
+          <div className="font-display font-black leading-none truncate text-[34px]">{cfg.title.split(' · ')[0]}</div>
+          {cfg.title.includes(' · ') && <div className="text-[12px] font-hud font-bold tracking-[0.18em] uppercase text-mute mt-1.5 truncate">{cfg.title.split(' · ').slice(1).join(' · ')}</div>}
         </div>
-
-        <div className="hud-goal">
-          {opponent?.kind === 'ai' && ai ? (
-            <VsBar me={state.score} them={ai.state.score} themName={`${opponent.name} AI`} icon={Bot} />
-          ) : ghostScore !== null ? (
-            <VsBar me={state.score} them={ghostScore} themName={opponent?.kind === 'ghost' ? 'Your ghost' : opponent?.name ?? 'Rival'} icon={Ghost} note={ghostDone ? 'finished' : undefined} />
-          ) : (
-            <div className="flex items-center gap-3">
-              <span className="hud-goal-chip font-hud font-bold tabular-nums">{cfg.objective.type === 'tile' ? fmt(cfg.objective.target) : <Target className="w-4 h-4" />}</span>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-baseline justify-between gap-2 text-[13px] font-semibold">
-                  <span className="truncate hud-goal-text">{goalText(cfg)}</span>
-                  {prog.target > 0 && <span className="tabular-nums text-[12px] text-mute shrink-0">{fmt(Math.min(prog.value, prog.target))} / {fmt(prog.target)}</span>}
-                </div>
-                {prog.target > 0 && <div className="progress-track h-1.5 mt-1.5 rounded-full overflow-hidden"><div className="h-full rounded-full transition-all duration-300" style={{ width: `${Math.max(2, Math.min(1, prog.value / prog.target) * 100)}%`, background: 'var(--accent)' }} /></div>}
-              </div>
-            </div>
-          )}
+        <div className="score-box relative">
+          <div className="score-box-label">Score</div>
+          <div className="score-box-num font-hud font-bold tabular-nums">{fmt(state.score)}</div>
+          <AnimatePresence>{gainPop && <motion.span key={gainPop.k} className="score-pop font-hud font-bold text-[color:var(--accent)] text-sm">+{gainPop.v}</motion.span>}</AnimatePresence>
+        </div>
+        <div className="score-box">
+          <div className="score-box-label">Best</div>
+          <div className="score-box-num font-hud font-bold tabular-nums">{fmt(Math.max(best, state.score))}</div>
         </div>
       </div>
 
+      <div className="mt-3 min-h-[20px]">
+        {opponent?.kind === 'ai' && ai ? (
+          <VsBar me={state.score} them={ai.state.score} themName={`${opponent.name} AI`} icon={Bot} />
+        ) : ghostScore !== null ? (
+          <VsBar me={state.score} them={ghostScore} themName={opponent?.kind === 'ghost' ? 'Your ghost' : opponent?.name ?? 'Rival'} icon={Ghost} note={ghostDone ? 'finished' : undefined} />
+        ) : (
+          <div className="flex items-center gap-2 text-[13px] text-sub">
+            <Target className="w-4 h-4 shrink-0 text-[color:var(--accent)]" />
+            <span className="truncate"><b className="text-white font-bold">Goal:</b> {goalText(cfg)}{prog.target > 0 && <span className="tabular-nums"> · {fmt(Math.min(prog.value, prog.target))}/{fmt(prog.target)}</span>}</span>
+            <span className={cx('ml-auto shrink-0 inline-flex items-center gap-1 font-hud font-bold tabular-nums', ((remaining !== null && remaining <= 10) || (movesLeft !== null && movesLeft <= 10)) ? 'text-pink' : 'text-white')}>
+              {remaining !== null || !(movesLeft !== null || cfg.mode === 'survival') ? <Timer className="w-4 h-4" /> : <Footprints className="w-4 h-4" />}
+              {remaining !== null ? fmtSec(Math.ceil(remaining)) : movesLeft !== null ? movesLeft : cfg.mode === 'survival' ? state.moves : fmtSec(elapsed)}
+            </span>
+          </div>
+        )}
+      </div>
+
       {/* board (centred in the free height on tall phones) */}
-      <div className="my-auto"><div className="relative mt-3">
+      <div className="my-auto">
+        {/* controls sit right on top of the board: Restart left, Undo · Hint right */}
+        <div className="flex items-center mt-4 mb-2">
+          <TextCtl icon={RotateCcw} label="Restart" onClick={restart} />
+          <div className="ml-auto flex items-center gap-1">
+            <TextCtl icon={Lightbulb} label="Hint" count={hintLeft} onClick={showHint} disabled={!hintLeft || phase !== 'playing'} />
+            <TextCtl icon={Undo2} label="Undo" count={undoLeft} onClick={undo} disabled={!undoLeft || !history.length || phase !== 'playing'} />
+          </div>
+        </div>
+        <div className="relative">
         <Board ref={boardRef} state={state} last={last} onMove={requestMove} hint={hint} skin={skin} tiles={tiles} dim={phase === 'paused'} />
         <AnimatePresence>
           {phase === 'countdown' && !tutorialOpen && !briefOpen && (
@@ -675,13 +675,13 @@ function BriefChip({ icon: Icon, children }: { icon: typeof Undo2; children: Rea
   return <span className="brief-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold"><Icon className="w-3.5 h-3.5" />{children}</span>;
 }
 
-/** Restart / Undo / Hint in the top bar: icon-only round buttons, a count badge where there is one. */
-function TopBtn({ icon: Icon, label, count, onClick, disabled }: { icon: typeof Undo2; label: string; count?: number; onClick: () => void; disabled?: boolean }) {
+/** Restart / Undo / Hint above the board: accent icon + word, a small count where there is one. */
+function TextCtl({ icon: Icon, label, count, onClick, disabled }: { icon: typeof Undo2; label: string; count?: number; onClick: () => void; disabled?: boolean }) {
   return (
-    <button onClick={onClick} disabled={disabled} aria-label={count !== undefined ? `${label} (${count} left)` : label} title={label}
-      className="play-btn relative w-11 h-11 shrink-0 grid place-items-center rounded-full transition active:scale-90 disabled:opacity-45">
-      <Icon className="w-5 h-5" strokeWidth={2.3} />
-      {count !== undefined && <span className="play-count absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full grid place-items-center !text-[10px] font-hud font-bold">{count}</span>}
+    <button onClick={onClick} disabled={disabled} aria-label={count !== undefined ? `${label} (${count} left)` : label}
+      className="text-ctl inline-flex items-center gap-1.5 h-10 px-2.5 rounded-xl font-display font-black uppercase tracking-[0.06em] text-[15px] transition active:scale-95 disabled:opacity-40">
+      <Icon className="w-[18px] h-[18px]" strokeWidth={2.6} />{label}
+      {count !== undefined && <span className="play-count min-w-[18px] h-[18px] px-1 rounded-full grid place-items-center !text-[10px] font-hud font-bold">{count}</span>}
     </button>
   );
 }
