@@ -766,3 +766,5 @@ section, .grid > * { min-width: 0; }
 :root[data-look="space"] { --accent-text: #c4b5fd; }
 :root[data-look="candy"] .text-\[color\:var\(--accent\)\] { color: #c2185b; }
 :root[data-look="space"] .text-\[color\:var\(--accent\)\] { color: #c4b5fd; }
+.brief-chip { background: rgba(255,255,255,.1); color: var(--color-sub); }
+:root[data-mode="light"] .brief-chip { background: #efeef6; color: #3d4566; }

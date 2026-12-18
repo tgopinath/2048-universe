@@ -464,19 +464,17 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
 
       {/* mission briefing */}
       <Modal open={briefOpen && !tutorialOpen} onClose={() => setBriefOpen(false)} title={cfg.title}>
-        <div className="grid gap-3">
-          <BriefRow icon={Target} k="Goal" tone="text-gold">
-            {opponent?.kind === 'ai' ? `Score more than the ${opponent.name} AI before the clock runs out` : ghostScores ? `Beat ${opponent?.kind === 'ghost' ? 'your best run' : opponent?.name ?? 'your rival'} (${fmt(opponent?.finalScore ?? ghostScores[ghostScores.length - 1])} points) on the same board` : goalText(cfg)}
-          </BriefRow>
-          <BriefRow icon={cfg.timeLimit || opponent?.kind === 'ai' ? Timer : Footprints} k="Limit" tone="text-cyan">
-            {opponent?.kind === 'ai' ? `${fmtSec(matchTime ?? 120)} on the clock` : limitText(cfg)}
-          </BriefRow>
-          {twistText(cfg).length > 0 && (
-            <BriefRow icon={Zap} k="Watch out" tone="text-pink">
-              <ul className="grid gap-0.5">{twistText(cfg).map((t) => <li key={t}>{t}</li>)}</ul>
-            </BriefRow>
-          )}
-          {cfg.mode === 'time' && <BriefRow icon={Star} k="Bonus" tone="text-green">Every second left adds 10 points</BriefRow>}
+        {/* one big goal line, then small chips for the limit and any twists */}
+        <div className="flex items-center gap-3">
+          <Target className="w-7 h-7 shrink-0 text-gold" />
+          <div className="text-xl font-bold leading-tight">
+            {opponent?.kind === 'ai' ? `Beat the ${opponent.name} AI` : ghostScores ? `Beat ${fmt(opponent?.finalScore ?? ghostScores[ghostScores.length - 1])} points` : goalText(cfg)}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 mt-4">
+          <BriefChip icon={cfg.timeLimit || opponent?.kind === 'ai' ? Timer : Footprints}>{opponent?.kind === 'ai' ? fmtSec(matchTime ?? 120) : limitText(cfg)}</BriefChip>
+          {twistText(cfg).map((t) => <BriefChip key={t} icon={Zap}>{t}</BriefChip>)}
+          {cfg.mode === 'time' && <BriefChip icon={Star}>+10 per second left</BriefChip>}
         </div>
         <Button icon={Play} size="lg" className="w-full mt-5" onClick={() => setBriefOpen(false)}>Ready</Button>
       </Modal>
@@ -631,13 +629,8 @@ function Confetti() {
   );
 }
 
-function BriefRow({ icon: Icon, k, tone, children }: { icon: typeof Undo2; k: string; tone: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-3">
-      <Icon className={cx('w-5 h-5 shrink-0 mt-0.5', tone)} />
-      <div className="min-w-0"><div className="text-[10px] font-hud font-bold tracking-[0.22em] uppercase text-mute">{k}</div><div className="text-[15px] font-semibold leading-snug">{children}</div></div>
-    </div>
-  );
+function BriefChip({ icon: Icon, children }: { icon: typeof Undo2; children: React.ReactNode }) {
+  return <span className="brief-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold"><Icon className="w-3.5 h-3.5" />{children}</span>;
 }
 
 function RoundBtn({ icon: Icon, label, count, onClick, disabled }: { icon: typeof Undo2; label: string; count?: number; onClick: () => void; disabled?: boolean }) {

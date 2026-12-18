@@ -21,25 +21,25 @@ export function limitText(cfg: GameConfig): string {
   const parts: string[] = [];
   if (cfg.moveLimit) parts.push(`${cfg.moveLimit} moves`);
   if (cfg.timeLimit) parts.push(fmtSec(cfg.timeLimit));
-  if (parts.length) return `Within ${parts.join(' and ')}`;
-  return 'No time or move limit — the game ends when the board is full';
+  if (parts.length) return parts.join(' · ');
+  return 'No limit';
 }
 
 /** Rules that make this board different from plain 2048. */
 export function twistText(cfg: GameConfig): string[] {
   const r = cfg.rules, out: string[] = [];
   if (r.size !== 4) out.push(`${r.size}×${r.size} board`);
-  if (r.lockEvery) out.push(`A locked tile drops every ${r.lockEvery} moves`);
-  if (r.rampEvery) out.push(`More tiles appear every ${r.rampEvery} moves`);
-  if (r.special?.ice) out.push('Frozen tiles can’t move until they thaw');
-  if (r.special?.lock || r.preset?.length) out.push('Locked tiles break after two merges next to them');
-  if (r.special?.bomb) out.push('Bombs destroy any tile pushed into them');
-  if (r.special?.wild) out.push('Wildcards merge with anything');
-  if (r.special?.mystery) out.push('Mystery tiles show their number after a few moves');
-  if (r.special?.x2) out.push('×2 tiles double a merge');
-  if (r.reverse) out.push('Controls are reversed');
-  if (r.sweep) out.push(`Clear-out: each new biggest tile from ${n(r.sweep)} up shatters every tile of the smallest number`);
-  if (r.gravity) out.push('Gravity pulls tiles down after each move');
+  if (r.lockEvery) out.push(`Lock every ${r.lockEvery} moves`);
+  if (r.rampEvery) out.push('More tiles over time');
+  if (r.special?.ice) out.push('Frozen tiles');
+  if (r.special?.lock || r.preset?.length) out.push('Locked tiles');
+  if (r.special?.bomb) out.push('Bombs');
+  if (r.special?.wild) out.push('Wildcards');
+  if (r.special?.mystery) out.push('Mystery tiles');
+  if (r.special?.x2) out.push('×2 tiles');
+  if (r.reverse) out.push('Reversed controls');
+  if (r.gravity) out.push('Gravity');
+  if (r.sweep) out.push('New record clears smallest tiles');
   return out;
 }
 
