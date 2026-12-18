@@ -834,3 +834,8 @@ section, .grid > * { min-width: 0; }
 :root[data-mode="light"] .score-box-score .score-box-label { color: #2563eb; }
 :root[data-mode="light"] .score-box-best { background: #e4f8ec; border-color: #86d9a6; }
 :root[data-mode="light"] .score-box-best .score-box-label { color: #16a34a; }
+
+/* Piano | Glass sound switch */
+.sound-switch { background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.14); }
+.sound-switch-on { background: var(--accent); color: #fff; }
+:root[data-mode="light"] .sound-switch { background: #eef0f7; border-color: #d9dcea; }

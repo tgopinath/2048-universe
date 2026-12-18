@@ -12,7 +12,7 @@ import {
   type AiLevel, type Dir, type GameConfig, type GameState, type MoveResult,
 } from '@/engine';
 import { Board, type BoardHandle } from './Board';
-import { Button, Chip, Modal, cx, fmt, useToast, fmtDuration } from './ui';
+import { Button, Chip, Modal, cx, fmt, useToast, fmtDuration, SoundStyleSwitch } from './ui';
 import { sfx, setMusic, refreshMusicVolume } from '@/lib/sound';
 import { haptic, share, publicOrigin } from '@/lib/platform';
 import { recordSession, bestSession, modeKey, type Achievement } from '@/lib/progression';
@@ -261,7 +261,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     if (r.bestMerge >= 2048) { sfx.milestone(); haptic('heavy'); }
     else if (r.bestMerge >= 256) haptic('medium');
     else if (r.bestMerge) haptic('light');
-    sfx.move(); // every slide plays the next piano key; merges are felt (haptic), not heard
+    if (r.bestMerge < 2048) sfx.slide(r.bestMerge); // piano: a random key per slide; glass: swish / clink by merge
     // every merge chips a few glass splinters off the new tile
     if (r.mergedIds.length) setTimeout(() => r.state.cells.forEach((c, i) => { if (c && r.mergedIds.includes(c.id)) boardRef.current?.shatter(i, c.v); }), 110);
     if (r.bestMerge >= 128) {
@@ -454,6 +454,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
           <Button icon={Play} onClick={() => setPhase('playing')} size="lg">Resume</Button>
           <Button icon={RotateCcw} variant="ghost" onClick={restart}>Restart</Button>
           <Button icon={muted ? Volume2 : VolumeX} variant="ghost" onClick={() => { update((p) => { p.settings.muted = !p.settings.muted; }); refreshMusicVolume(); }}>{muted ? 'Sound on' : 'Mute sound'}</Button>
+          {!muted && <SoundStyleSwitch />}
           <Button icon={Home} variant="danger" onClick={() => {
             if (started.current && !finished.current && movesRef.current.length > 3) recordSession({ mode: cfg.mode, title: cfg.title, config: { ...cfg, seed }, moves: encodeMoves(movesRef.current), score: state.score, maxTile: state.maxTile, merges: state.merges, durationSec: Math.round(elapsedRef.current), result: 'quit', undos: usedUndo.current, hints: usedHints.current });
             finished.current = true; router.push(backHref);

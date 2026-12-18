@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Sun, Moon, Check, Circle, ChevronRight, type LucideIcon } from 'lucide-react';
+import { X, Sun, Moon, Check, Circle, ChevronRight, Piano, GlassWater, type LucideIcon } from 'lucide-react';
 import { usePlayer, update } from '@/lib/store';
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { sfx } from '@/lib/sound';
@@ -75,6 +75,25 @@ export function ThemeToggle({ className }: { className?: string }) {
 }
 
 /** "Cleared" (green tick) or "Not cleared yet" on challenge cards. */
+/** Piano | Glass: which sounds play for slides and merges. Tapping one plays a preview. */
+export function SoundStyleSwitch({ className }: { className?: string }) {
+  const style = usePlayer().settings.soundStyle ?? 'piano';
+  const pick = (v: 'piano' | 'glass') => {
+    update((d) => { d.settings.soundStyle = v; });
+    if (v === 'piano') sfx.pianoKey(); else sfx.glassMerge(8);
+  };
+  return (
+    <div role="radiogroup" aria-label="Game sounds" className={cx('sound-switch grid grid-cols-2 gap-1 p-1 rounded-2xl', className)}>
+      {([['piano', 'Piano', Piano], ['glass', 'Glass', GlassWater]] as const).map(([v, label, Icon]) => (
+        <button key={v} role="radio" aria-checked={style === v} onClick={() => pick(v)}
+          className={cx('h-10 rounded-xl inline-flex items-center justify-center gap-2 text-sm font-semibold transition', style === v ? 'sound-switch-on' : 'text-sub')}>
+          <Icon className="w-4 h-4" />{label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ClearBadge({ done, className }: { done: boolean; className?: string }) {
   return done
     ? <span className={cx('clear-badge done inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-hud font-bold tracking-wider uppercase', className)}><Check className="w-3.5 h-3.5" strokeWidth={3} />Cleared</span>

@@ -142,11 +142,29 @@ function mergeNote(value: number) {
 export const sfx = {
   /** slide: a random piano key each time, never the same one twice in a row. Keys come from the
    *  C major pentatonic (C D E G A over two octaves) so any random run still sounds musical. */
-  move: () => {
+  pianoKey: () => {
     let k = Math.floor(Math.random() * SLIDE_KEYS.length);
     if (k === lastKey) k = (k + 1 + Math.floor(Math.random() * (SLIDE_KEYS.length - 1))) % SLIDE_KEYS.length;
     lastKey = k;
     piano(261.63 * Math.pow(2, SLIDE_KEYS[k] / 12), 0.15, 0, 0.9);
+  },
+  /** One move's sound, by the chosen style.
+   *  piano: a random piano key per slide, merges are felt (haptic) not heard.
+   *  glass: the original set — a soft swish per slide, a glass clink per merge, a whoosh from 256. */
+  slide: (bestMerge = 0) => {
+    if ((getData().settings.soundStyle ?? 'piano') === 'piano') { sfx.pianoKey(); return; }
+    if (bestMerge >= 256) { sfx.bigMerge(bestMerge); sfx.glassMerge(bestMerge); }
+    else if (bestMerge) sfx.glassMerge(bestMerge);
+    else noise(0.05, 0.05, 3000);
+  },
+  /** the original merge: a bright struck glass tone with inharmonic overtones, rising with the tile value */
+  glassMerge: (value: number) => {
+    const n = Math.log2(Math.max(2, value));
+    const f = 1050 * Math.pow(2, n / 12);
+    tone(f, 0.22, 'sine', 0.13);
+    tone(f * 2.76, 0.12, 'sine', 0.05, 0.004);
+    tone(f * 5.4, 0.06, 'sine', 0.025, 0.006);
+    noise(0.018, 0.03, 7000);
   },
   /** forget the last key (new game) */
   resetKeys: () => { lastKey = -1; },

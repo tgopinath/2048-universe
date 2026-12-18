@@ -61,7 +61,7 @@ export function Tutorial({ id, open, onClose }: { id: TutorialId; open: boolean;
     const r = move(state, d, rules);
     if (!r.moved) { sfx.invalid(); return; }
     const s = r.state;
-    sfx.move(); if (r.bestMerge) haptic('light');
+    sfx.slide(r.bestMerge); if (r.bestMerge) haptic('light');
     setState(s);
     setLast(r);
     if (step.goal(s, r)) { setDone(true); sfx.achievement(); }
