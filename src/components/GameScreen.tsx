@@ -376,7 +376,10 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
       {/* top bar: back · mode · pause (sound lives in the pause menu) */}
       <div className="flex items-center gap-2 h-12">
         <button aria-label="Back" onClick={() => { if (started.current && !finished.current) setPhase('paused'); else router.push(backHref); }} className="play-btn w-11 h-11 grid place-items-center rounded-full"><ArrowLeft className="w-5 h-5" /></button>
-        <div className="flex-1 min-w-0 text-center font-display text-[14px] font-bold tracking-[0.14em] uppercase truncate">{cfg.title}</div>
+        <div className="flex-1 min-w-0 font-display text-[13px] font-bold tracking-[0.12em] uppercase truncate">{cfg.title}</div>
+        <TopBtn icon={RotateCcw} label="Restart" onClick={restart} />
+        <TopBtn icon={Undo2} label="Undo" count={undoLeft} onClick={undo} disabled={!undoLeft || !history.length || phase !== 'playing'} />
+        <TopBtn icon={Lightbulb} label="Hint" count={hintLeft} onClick={showHint} disabled={!hintLeft || phase !== 'playing'} />
         <VoiceButton className="w-11 h-11" />
         <button aria-label="Pause" onClick={() => setPhase((p) => (p === 'playing' ? 'paused' : p))} className="play-btn w-11 h-11 grid place-items-center rounded-full"><Pause className="w-5 h-5" /></button>
       </div>
@@ -444,12 +447,6 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
         </div>
       )}
 
-      {/* controls: three round icon buttons */}
-      <div className="flex items-center justify-center gap-5 mt-4">
-        <RoundBtn icon={RotateCcw} label="Restart" onClick={restart} />
-        <RoundBtn icon={Undo2} label="Undo" count={undoLeft} onClick={undo} disabled={!undoLeft || !history.length || phase !== 'playing'} />
-        <RoundBtn icon={Lightbulb} label="Hint" count={hintLeft} onClick={showHint} disabled={!hintLeft || phase !== 'playing'} />
-      </div>
 
       {/* pause */}
       <Modal open={phase === 'paused'} onClose={() => setPhase('playing')} title="Paused">
@@ -678,14 +675,13 @@ function BriefChip({ icon: Icon, children }: { icon: typeof Undo2; children: Rea
   return <span className="brief-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold"><Icon className="w-3.5 h-3.5" />{children}</span>;
 }
 
-function RoundBtn({ icon: Icon, label, count, onClick, disabled }: { icon: typeof Undo2; label: string; count?: number; onClick: () => void; disabled?: boolean }) {
+/** Restart / Undo / Hint in the top bar: icon-only round buttons, a count badge where there is one. */
+function TopBtn({ icon: Icon, label, count, onClick, disabled }: { icon: typeof Undo2; label: string; count?: number; onClick: () => void; disabled?: boolean }) {
   return (
-    <button onClick={onClick} disabled={disabled} aria-label={count !== undefined ? `${label} (${count} left)` : label} className="group grid justify-items-center gap-1.5 transition active:scale-90 disabled:opacity-60">
-      <span className="play-btn play-ctl relative w-14 h-14 grid place-items-center rounded-full">
-        <Icon className="w-6 h-6" strokeWidth={2.4} />
-        {count !== undefined && <span className="play-count absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full grid place-items-center !text-[11px] font-hud font-bold">{count}</span>}
-      </span>
-      <span className="play-ctl-label">{label}</span>
+    <button onClick={onClick} disabled={disabled} aria-label={count !== undefined ? `${label} (${count} left)` : label} title={label}
+      className="play-btn relative w-11 h-11 shrink-0 grid place-items-center rounded-full transition active:scale-90 disabled:opacity-45">
+      <Icon className="w-5 h-5" strokeWidth={2.3} />
+      {count !== undefined && <span className="play-count absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full grid place-items-center !text-[10px] font-hud font-bold">{count}</span>}
     </button>
   );
 }
