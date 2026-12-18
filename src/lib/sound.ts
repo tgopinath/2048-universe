@@ -150,12 +150,12 @@ export const sfx = {
   },
   /** One move's sound, by the chosen style.
    *  piano: a random piano key per slide, merges are felt (haptic) not heard.
-   *  glass: the original set — a soft swish per slide, a glass clink per merge, a whoosh from 256. */
+   *  glass: silent slides, a glass clink per merge, a whoosh from 256. */
   slide: (bestMerge = 0) => {
     if ((getData().settings.soundStyle ?? 'piano') === 'piano') { sfx.pianoKey(); return; }
     if (bestMerge >= 256) { sfx.bigMerge(bestMerge); sfx.glassMerge(bestMerge); }
     else if (bestMerge) sfx.glassMerge(bestMerge);
-    else noise(0.05, 0.05, 3000);
+    // a slide with no merge is silent in glass mode
   },
   /** the original merge: a bright struck glass tone with inharmonic overtones, rising with the tile value */
   glassMerge: (value: number) => {
