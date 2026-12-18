@@ -20,7 +20,7 @@ import { usePlayer, update, getData, type Session } from '@/lib/store';
 import { submitGame, backendEnabled } from '@/lib/backend';
 import { Tutorial } from './Tutorial';
 import { VoiceButton } from './Voice';
-import { VOICE_EVENT, type VoiceCmd } from '@/lib/voice';
+import { VOICE_EVENT, voiceCtx, type VoiceCmd } from '@/lib/voice';
 import { MODES } from '@/lib/catalog';
 import { endReason, goalText, limitText, twistText } from '@/lib/rules-text';
 import { worldStars, WORLD_STAR_GATE } from '@/lib/levels';
@@ -363,9 +363,10 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     }
   };
   useEffect(() => {
-    const on = (e: Event) => voiceRef.current((e as CustomEvent<VoiceCmd>).detail);
+    voiceCtx.game = true;
+    const on = (e: Event) => { if (!document.querySelector('[role=dialog], [aria-modal=true]') || (e as CustomEvent<VoiceCmd>).detail.kind === 'action') voiceRef.current((e as CustomEvent<VoiceCmd>).detail); };
     window.addEventListener(VOICE_EVENT, on);
-    return () => window.removeEventListener(VOICE_EVENT, on);
+    return () => { voiceCtx.game = false; window.removeEventListener(VOICE_EVENT, on); };
   }, []);
 
   return (

@@ -776,3 +776,4 @@ section, .grid > * { min-width: 0; }
 @keyframes voice-blink { 50% { opacity: .35; } }
 .voice-off { background: rgba(255,255,255,.14); }
 :root[data-mode="light"] .voice-on { box-shadow: none; }
+.voice-focus { outline: 3px solid var(--accent) !important; outline-offset: 3px !important; border-radius: 14px; transition: outline-offset .15s; }

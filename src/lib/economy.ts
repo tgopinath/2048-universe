@@ -17,7 +17,7 @@ export const MODE_ITEMS: { id: string; name: string; desc: string; price: Price 
   { id: 'mode:ghost', name: 'Ghost Run', desc: 'Replay your best seed against your own ghost.', price: { gems: 5 } },
   { id: 'mode:custom', name: 'Custom Boards', desc: 'Design your own puzzles and send them to friends.', price: { gems: 8 } },
   { id: 'mode:bigboards', name: 'Big Boards', desc: 'The 6×6, 7×7 and 8×8 boards with 9 more levels.', price: { gems: 12 } },
-  { id: 'mode:voice', name: 'Voice Control', desc: 'Play and move around the whole app by voice: say up, down, left, right, or a screen name.', price: { gems: 12 } },
+  { id: 'mode:voice', name: 'Voice Control', desc: 'Control the whole app by voice: play, tap buttons, scroll and buy, hands-free.', price: { gems: 500 } },
 ];
 
 /** Cosmetic prices (ids match COSMETICS). Items not listed here are starters or achievement-only. */
