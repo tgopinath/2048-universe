@@ -127,9 +127,9 @@ function piano(freq: number, gain = 0.16, delay = 0, dur = 1.1) {
   src.start(t);
 }
 
-/** White keys C4…C6 (semitones from C4), played one after another by each slide. */
-const KEYS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24];
-let keyStep = 0;
+/** Keys a slide can play: C major pentatonic C4…C6, in semitones from C4. */
+const SLIDE_KEYS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+let lastKey = -1;
 
 /** Notes for merges, 2 → C5 rising along a major pentatonic scale so any run sounds musical. */
 const PENTA = [0, 2, 4, 7, 9];
@@ -140,15 +140,16 @@ function mergeNote(value: number) {
 }
 
 export const sfx = {
-  /** slide: the next piano key each time — walks up the white keys C4…C6, then back down, and so on */
+  /** slide: a random piano key each time, never the same one twice in a row. Keys come from the
+   *  C major pentatonic (C D E G A over two octaves) so any random run still sounds musical. */
   move: () => {
-    const i = keyStep % (KEYS.length * 2 - 2);
-    const k = i < KEYS.length ? i : KEYS.length * 2 - 2 - i;
-    keyStep++;
-    piano(261.63 * Math.pow(2, KEYS[k] / 12), 0.15, 0, 0.9);
+    let k = Math.floor(Math.random() * SLIDE_KEYS.length);
+    if (k === lastKey) k = (k + 1 + Math.floor(Math.random() * (SLIDE_KEYS.length - 1))) % SLIDE_KEYS.length;
+    lastKey = k;
+    piano(261.63 * Math.pow(2, SLIDE_KEYS[k] / 12), 0.15, 0, 0.9);
   },
-  /** start the walk again from C (new game) */
-  resetKeys: () => { keyStep = 0; },
+  /** forget the last key (new game) */
+  resetKeys: () => { lastKey = -1; },
   /** merge: one piano note per merge, higher for bigger tiles (2+2 → C5, 4+4 → D5, 8+8 → E5 …) */
   merge: (value: number) => {
     const f = mergeNote(value);
