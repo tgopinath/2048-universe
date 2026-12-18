@@ -7,6 +7,7 @@ import { VOICE_EVENT, VOICE_HELP, VOICE_ITEM, hasVoice, interpret, startVoice, s
 import { clearFocus, clickTarget, confirmDialog, focusTarget, moveFocus, payTarget, scrollPage } from '@/lib/voice-dom';
 import { useToast, cx } from './ui';
 import { sfx } from '@/lib/sound';
+import { FEATURES } from '@/lib/features';
 
 export function useVoice() {
   const [s, setS] = useState(voiceState());
@@ -16,6 +17,9 @@ export function useVoice() {
 
 /** Mic toggle. Locked players are sent to the Shop. */
 export function VoiceButton({ className }: { className?: string }) {
+  return FEATURES.voice ? <VoiceButtonOn className={className} /> : null;
+}
+function VoiceButtonOn({ className }: { className?: string }) {
   const v = useVoice();
   const router = useRouter();
   const toast = useToast();
@@ -37,6 +41,9 @@ export function VoiceButton({ className }: { className?: string }) {
 
 /** App-wide: screen names navigate; a small bar shows what was heard. Mounted once in Shell. */
 export function VoiceHub() {
+  return FEATURES.voice ? <VoiceHubOn /> : null;
+}
+function VoiceHubOn() {
   const v = useVoice();
   const router = useRouter();
   const pathname = usePathname();

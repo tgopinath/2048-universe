@@ -4,6 +4,7 @@
    login streaks and every third ad. Both unlock modes and cosmetics in the Shop.
    Packs are listed but do not charge until store products exist. */
 import { SIZE_TIERS, SURVIVAL_LEVELS, TIME_OPTIONS, todayKey } from '@/engine';
+import { FEATURES } from './features';
 import { getData, update, type PlayerData, type Session } from './store';
 
 export interface Price { coins?: number; gems?: number }
@@ -18,7 +19,7 @@ export const MODE_ITEMS: { id: string; name: string; desc: string; price: Price 
   { id: 'mode:custom', name: 'Custom Boards', desc: 'Design your own puzzles and send them to friends.', price: { gems: 8 } },
   { id: 'mode:bigboards', name: 'Big Boards', desc: 'The 6×6, 7×7 and 8×8 boards with 9 more levels.', price: { gems: 12 } },
   { id: 'mode:voice', name: 'Voice Control', desc: 'Control the whole app by voice: play, tap buttons, scroll and buy, hands-free.', price: { gems: 500 } },
-];
+].filter((m) => m.id !== 'mode:voice' || FEATURES.voice);
 
 /** Cosmetic prices (ids match COSMETICS). Items not listed here are starters or achievement-only. */
 export const COSMETIC_PRICES: Record<string, Price> = {

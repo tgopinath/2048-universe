@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Volume2, Music, VolumeX, Vibrate, Accessibility, Download, Trash2, Info, LogOut, Smartphone, Sun, Mic } from 'lucide-react';
 import { VOICE_LANGS, restartVoice } from '@/lib/voice';
+import { FEATURES } from '@/lib/features';
 import { Button, Card, Modal, SectionTitle, cx, useToast } from '@/components/ui';
 import { usePlayer, update, resetAll, exportData } from '@/lib/store';
 import { refreshMusicVolume, sfx } from '@/lib/sound';
@@ -44,7 +45,7 @@ export default function SettingsPage() {
         <Card className="p-4 grid gap-4">
           <Toggle icon={Vibrate} label="Haptic feedback" hint="Vibration on merges, on supported phones" checked={s.haptics} onChange={(v) => { update((d) => { d.settings.haptics = v; }); if (v) haptic('medium'); }} />
           <Toggle icon={Accessibility} label="Reduce motion" hint="Turns off sliding, glow pulses and particle effects" checked={s.reducedMotion} onChange={(v) => update((d) => { d.settings.reducedMotion = v; })} />
-          <div>
+          {FEATURES.voice && <div>
             <div className="flex items-center gap-3"><Mic className="w-5 h-5 text-sub shrink-0" /><div><div className="font-semibold">Voice language</div><div className="text-xs text-mute">The language voice control listens for</div></div></div>
             <div className="flex flex-wrap gap-2 mt-3">
               {VOICE_LANGS.map((l) => (
@@ -52,7 +53,7 @@ export default function SettingsPage() {
                   className={cx('rounded-full px-3.5 py-1.5 text-[13px] font-semibold border transition', (s.voiceLang ?? 'auto') === l.id ? 'bg-[color:var(--accent)] text-white border-transparent' : 'border-white/15 text-sub')}>{l.name}</button>
               ))}
             </div>
-          </div>
+          </div>}
         </Card>
       </section>
       <section>
