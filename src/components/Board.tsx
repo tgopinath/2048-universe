@@ -3,6 +3,7 @@ import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, us
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Bomb, Lock, Snowflake, Sparkles } from 'lucide-react';
 import type { Dir, GameState, MoveResult, Tile } from '@/engine';
 import { cx } from './ui';
+import { isLite, sampleMoveFrames } from '@/lib/perf';
 
 export interface BoardHandle { burst: (index: number, value: number) => void; shatter: (index: number, value: number, strong?: boolean) => void; shake: () => void }
 
@@ -30,16 +31,18 @@ function startTilt() {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
   const step = () => {
-    if (document.documentElement.dataset.motion === 'reduced') { raf = 0; return; }
+    if (document.documentElement.dataset.motion === 'reduced' || isLite()) { raf = 0; return; }
     cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18;
     document.querySelectorAll<HTMLElement>('.board').forEach((b) => { b.style.setProperty('--gx', cx.toFixed(3)); b.style.setProperty('--gy', cy.toFixed(3)); });
-    raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.004 ? requestAnimationFrame(step) : 0;
+    raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.02 ? requestAnimationFrame(step) : 0;
   };
   const clamp = (v: number) => Math.max(-1, Math.min(1, v));
   const on = (e: DeviceOrientationEvent) => {
     if (e.gamma == null || e.beta == null) return;
-    tx = clamp(e.gamma / 30); // left / right tilt
-    ty = clamp((e.beta - 40) / 30); // forward / back, around a normal holding angle
+    if (isLite()) return; // every tilt change repaints all tiles: too heavy for slower phones
+    const nx = clamp(e.gamma / 30), ny = clamp((e.beta - 40) / 30);
+    if (Math.abs(nx - tx) + Math.abs(ny - ty) < 0.03) return; // ignore sensor jitter
+    tx = nx; ty = ny;
     if (!raf) raf = requestAnimationFrame(step);
   };
   const listen = () => window.addEventListener('deviceorientation', on);
@@ -86,6 +89,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
     state.cells.forEach((c) => c && map.set(c.id, c));
     prevTiles.current = map;
     if (!last?.moved) return;
+    sampleMoveFrames();
     const t = setTimeout(() => setExpired(last), last.swept ? 560 : 170);
     return () => clearTimeout(t);
   }, [state, last]);
@@ -99,7 +103,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
   // Drawn at the device pixel ratio (capped at 3) so sparks stay crisp on HiDPI phones.
   // Additive blending replaces per-particle shadowBlur, which is slow on low-end Android.
   const [dpr, setDpr] = useState(2);
-  useEffect(() => { setDpr(Math.min(3, Math.max(1, window.devicePixelRatio || 1))); }, []);
+  useEffect(() => { setDpr(Math.min(isLite() ? 1.5 : 3, Math.max(1, window.devicePixelRatio || 1))); }, []);
   const sparks = useRef<{ x: number; y: number; vx: number; vy: number; life: number; color: string; r: number }[]>([]);
   const rings = useRef<{ x: number; y: number; r: number; max: number; life: number; color: string }[]>([]);
   // glass shards: small bright triangles that spin and fall
@@ -152,7 +156,8 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
       const p = pos(index);
       const cxp = p.x + cell / 2, cyp = p.y + cell / 2;
       const big = value >= 2048;
-      const count = big ? 90 : value >= 512 ? 36 : value >= 128 ? 18 : 7;
+      const lite = isLite();
+      const count = Math.round((big ? 90 : value >= 512 ? 36 : value >= 128 ? 18 : 7) * (lite ? 0.4 : 1));
       const color = tileColor(value);
       if (rings.current.length < 12) rings.current.push({ x: cxp, y: cyp, r: cell * 0.35, max: cell * (big ? 1.4 : value >= 128 ? 0.95 : 0.72), life: 1, color: big ? '#FFF3B0' : color });
       const room = 260 - sparks.current.length;
@@ -167,7 +172,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
       if (typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced')) return;
       const p = pos(index);
       const cxp = p.x + cell / 2, cyp = p.y + cell / 2;
-      const count = strong ? 14 : 5;
+      const count = isLite() ? (strong ? 6 : 2) : strong ? 14 : 5;
       const room = 220 - shards.current.length;
       const color = tileColor(value);
       for (let i = 0; i < Math.min(count, room); i++) {

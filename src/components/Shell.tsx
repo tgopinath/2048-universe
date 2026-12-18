@@ -7,6 +7,7 @@ import {
   Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check, ArrowLeft, ShoppingBag, MoreHorizontal,
 } from 'lucide-react';
 import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, cx, timeAgo, myPhoto } from './ui';
+import { setSmoothChoice, startPerfProbe } from '@/lib/perf';
 import { usePlayer, update, getData } from '@/lib/store';
 import { levelFromXp, checkLogin, LOGIN_REWARDS, rankTitle, unlockLevelAvatars } from '@/lib/progression';
 import { isNative, haptic } from '@/lib/platform';
@@ -83,13 +84,15 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = p.profile.theme;
     document.documentElement.dataset.motion = p.settings.reducedMotion ? 'reduced' : 'full';
+    setSmoothChoice(p.settings.smooth);
+    startPerfProbe();
     const look = lookOf(p.settings.look ?? 'minimal');
     document.documentElement.dataset.look = look.id;
     document.documentElement.dataset.mode = look.mode;
     if (look.id !== 'neon') document.documentElement.dataset.theme = 'cyan'; // accent cosmetics belong to the Neon look
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', look.mode === 'light' ? '#ffffff' : '#050510');
     if (isNative()) import('@capacitor/status-bar').then(({ StatusBar, Style }) => { StatusBar.setStyle({ style: look.mode === 'light' ? Style.Light : Style.Dark }).catch(() => {}); StatusBar.setBackgroundColor?.({ color: look.mode === 'light' ? '#ffffff' : '#050510' }).catch(() => {}); });
-  }, [p.profile.theme, p.settings.reducedMotion, p.settings.light, p.settings.look]);
+  }, [p.profile.theme, p.settings.reducedMotion, p.settings.smooth, p.settings.light, p.settings.look]);
 
   // daily login reward (after onboarding)
   useEffect(() => {

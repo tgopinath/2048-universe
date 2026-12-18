@@ -181,7 +181,7 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 :root[data-look="minimal"] [data-tiles="neon"] .tile-inner > .tile-num { text-shadow: 0 1px 1px rgba(0,0,0,.35); }
 .tile-inner > .tile-glass::before {
   content: ""; position: absolute; left: 14%; top: 9%; width: 18%; height: 9%; border-radius: 50%;
-  background: rgba(255,255,255,.75); filter: blur(1px); transform: translate(calc(var(--gx, 0) * -40%), calc(var(--gy, 0) * -35%)) rotate(-24deg);
+  background: radial-gradient(closest-side, rgba(255,255,255,.8), rgba(255,255,255,.55) 60%, rgba(255,255,255,0)); transform: translate(calc(var(--gx, 0) * -40%), calc(var(--gy, 0) * -35%)) rotate(-24deg);
 }
 /* merge: light runs across the glass like a pane catching the sun */
 .tile-inner > .tile-glass::after {
@@ -843,3 +843,31 @@ section, .grid > * { min-width: 0; }
 /* Chain mode tiles: same colours as the board tiles, lifted when part of the line */
 .chain-tile { color: #fff; background: var(--accent); }
 .chain-tile.chain-on { transform: scale(0.9); outline: 3px solid #ffffff; outline-offset: -3px; }
+
+
+/* ═════════ SMOOTH MODE (data-perf="lite" on <html>, see src/lib/perf.ts) ═════════
+   Slower phones: drop every layer that has to be repainted or blurred — background glows,
+   big soft shadows, tilt-lit glass, looping animations. Slides and merges keep their motion. */
+:root[data-perf="lite"] .bg-universe { background: #050510 !important; animation: none !important; }
+:root[data-perf="lite"][data-mode="light"] .bg-universe { background: #ffffff !important; }
+:root[data-perf="lite"] .bg-grid, :root[data-perf="lite"] .bg-floor, :root[data-perf="lite"] .scanlines::after { display: none !important; }
+:root[data-perf="lite"] .glass, :root[data-perf="lite"] .glass-hi { box-shadow: none !important; }
+:root[data-perf="lite"] .btn-neon, :root[data-perf="lite"] .btn-3d.btn-neon { box-shadow: 0 3px 0 color-mix(in srgb, var(--accent-2) 55%, #000) !important; }
+:root[data-perf="lite"] .btn-3d { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4) !important; }
+:root[data-perf="lite"] .btn-3d:active { box-shadow: none !important; }
+:root[data-perf="lite"] .board { box-shadow: 0 0 0 1px rgba(157, 78, 221, 0.18) !important; }
+:root[data-perf="lite"] .cell-slot { box-shadow: none !important; }
+:root[data-perf="lite"] .neon-text, :root[data-perf="lite"] .tile, :root[data-perf="lite"] .tile-num { text-shadow: none !important; }
+:root[data-perf="lite"] .tile { box-shadow: none !important; }
+/* glass: one flat sheen + a thin rim, no tilt-driven gradients */
+:root[data-perf="lite"] .tile-inner > .tile-glass {
+  background: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 48%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4) !important;
+}
+:root[data-perf="lite"] .tile-inner > .tile-glass::before, :root[data-perf="lite"] .tile-inner > .tile-glass::after { display: none !important; }
+:root[data-perf="lite"] .tile-shatter .tile-inner { animation: lite-break 360ms ease-in 100ms both !important; }
+@keyframes lite-break { to { transform: scale(.5); opacity: 0; } }
+:root[data-perf="lite"] .t-max, :root[data-perf="lite"] .t-bomb, :root[data-perf="lite"] .glow-pulse,
+:root[data-perf="lite"] .claim-btn, :root[data-perf="lite"] .claim-btn::after, :root[data-perf="lite"] .claim-ring,
+:root[data-perf="lite"] .voice-on, :root[data-perf="lite"] .page-enter { animation: none !important; }
+:root[data-perf="lite"] .t-max, :root[data-perf="lite"] .t-bomb { box-shadow: none !important; }

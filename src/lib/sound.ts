@@ -64,14 +64,32 @@ function tone(freq: number, dur: number, type: OscillatorType = 'sine', gain = 0
   o.stop(t + dur + 0.02);
 }
 
+/** Synthesised sample buffers are reused: building them on every slide cost main-thread time
+ *  right when the tiles start moving (noticeable on slower Android phones). Notes come from a
+ *  small scale, so a few dozen buffers cover everything. */
+const bufCache = new Map<string, AudioBuffer>();
+function cachedBuffer(c: AudioContext, key: string, make: () => AudioBuffer): AudioBuffer {
+  const k = c.sampleRate + ':' + key;
+  let b = bufCache.get(k);
+  if (!b) {
+    b = make();
+    if (bufCache.size > 64) bufCache.delete(bufCache.keys().next().value as string);
+    bufCache.set(k, b);
+  }
+  return b;
+}
+
 function noise(dur: number, gain = 0.08, hp = 2000) {
   const c = ac();
   if (!c || !master) return;
   const v = vol();
   if (!v) return;
-  const buf = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
-  const ch = buf.getChannelData(0);
-  for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+  const buf = cachedBuffer(c, 'noise:' + dur, () => {
+    const b = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate);
+    const ch = b.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+    return b;
+  });
   const src = c.createBufferSource();
   src.buffer = buf;
   const f = c.createBiquadFilter();
@@ -113,10 +131,13 @@ function piano(freq: number, gain = 0.16, delay = 0, dur = 1.1) {
     o.stop(t + d + 0.03);
   }
   // hammer: a tiny felt thump
-  const len = Math.floor(c.sampleRate * 0.025);
-  const buf = c.createBuffer(1, len, c.sampleRate);
-  const ch = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const buf = cachedBuffer(c, 'hammer', () => {
+    const len = Math.floor(c.sampleRate * 0.025);
+    const b = c.createBuffer(1, len, c.sampleRate);
+    const ch = b.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    return b;
+  });
   const src = c.createBufferSource();
   src.buffer = buf;
   const bp = c.createBiquadFilter();
@@ -154,18 +175,21 @@ function pluck(freq: number, gain = 0.2, dur = 1.3, damp = 0.996, bright = 6, de
   const v = vol();
   if (!v) return;
   const sr = c.sampleRate, n = Math.floor(sr * dur), period = Math.max(2, Math.round(sr / freq));
-  const buf = c.createBuffer(1, n, sr);
-  const out = buf.getChannelData(0);
-  const ring = new Float32Array(period);
-  for (let i = 0; i < period; i++) ring[i] = Math.random() * 2 - 1;
-  let idx = 0;
-  for (let i = 0; i < n; i++) {
-    const next = (idx + 1) % period;
-    const val = damp * 0.5 * (ring[idx] + ring[next]);
-    out[i] = ring[idx];
-    ring[idx] = val;
-    idx = next;
-  }
+  const buf = cachedBuffer(c, `pluck:${period}:${n}:${damp}`, () => {
+    const b = c.createBuffer(1, n, sr);
+    const out = b.getChannelData(0);
+    const ring = new Float32Array(period);
+    for (let i = 0; i < period; i++) ring[i] = Math.random() * 2 - 1;
+    let idx = 0;
+    for (let i = 0; i < n; i++) {
+      const next = (idx + 1) % period;
+      const val = damp * 0.5 * (ring[idx] + ring[next]);
+      out[i] = ring[idx];
+      ring[idx] = val;
+      idx = next;
+    }
+    return b;
+  });
   const src = c.createBufferSource();
   src.buffer = buf;
   const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(10000, freq * bright);
@@ -257,8 +281,11 @@ function flute(freq: number, gain = 0.13) {
   o.connect(g); o2.connect(g2).connect(g); g.connect(master);
   [o, o2, lfo].forEach((x) => { x.start(t); x.stop(t + 0.65); });
   // breath
-  const len = Math.floor(c.sampleRate * 0.12), nb = c.createBuffer(1, len, c.sampleRate), ch = nb.getChannelData(0);
-  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const nb = cachedBuffer(c, 'breath', () => {
+    const len = Math.floor(c.sampleRate * 0.12), b = c.createBuffer(1, len, c.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    return b;
+  });
   const ns = c.createBufferSource(); ns.buffer = nb;
   const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq * 2; bp.Q.value = 2;
   const ng = c.createGain(); ng.gain.value = gain * 0.3 * v;
