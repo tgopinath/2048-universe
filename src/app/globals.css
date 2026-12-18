@@ -735,19 +735,19 @@ section, .grid > * { min-width: 0; }
 /* Minimal: stronger contrast so the board reads clearly on white */
 :root[data-look="minimal"] .board[data-skin="default"] { background: #cfd6e6; border: 1px solid #bcc5d9; }
 :root[data-look="minimal"] .board[data-skin="default"] .cell-slot { background: #e4e9f3; border: 0; box-shadow: none; }
-/* bright glass tiles: purple → pink → orange → yellow, each value its own colour */
-:root[data-look="minimal"] [data-tiles="neon"] .tile { box-shadow: 0 2px 6px rgba(80, 20, 90, 0.20) !important; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-2 { background: linear-gradient(150deg, #9b6bff, #7c3aed); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-4 { background: linear-gradient(150deg, #b56bff, #9333ea); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-8 { background: linear-gradient(150deg, #e05cf0, #c026d3); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-16 { background: linear-gradient(150deg, #ff5fa8, #db2777); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-32 { background: linear-gradient(150deg, #ff5c7a, #e11d48); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-64 { background: linear-gradient(150deg, #ff8a3d, #ea580c); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-128 { background: linear-gradient(150deg, #ffa53d, #f97316); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-256 { background: linear-gradient(150deg, #ffc94d, #f59e0b); color: #3a1f00; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-512 { background: linear-gradient(150deg, #ffe45c, #facc15); color: #3a2a00; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-1024 { background: linear-gradient(150deg, #ff6ec4, #ff2e93); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-2048 { background: linear-gradient(150deg, #ffe14d, #ff7a00); color: #3a1500; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-max { background: linear-gradient(150deg, #ff4fd8, #7c3aed); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-256 .tile-num, :root[data-look="minimal"] [data-tiles="neon"] .t-512 .tile-num, :root[data-look="minimal"] [data-tiles="neon"] .t-2048 .tile-num { text-shadow: 0 1px 0 rgba(255,255,255,.45); }
+/* bright glass tiles: every value its own hue, neighbours alternate warm / cool */
+:root[data-look="minimal"] [data-tiles="neon"] .tile { box-shadow: 0 2px 6px rgba(40, 20, 70, 0.20) !important; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-2 { background: linear-gradient(150deg, #9d6bff, #7c3aed); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-4 { background: linear-gradient(150deg, #38bdf8, #0284c7); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-8 { background: linear-gradient(150deg, #ff6fb5, #ec4899); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-16 { background: linear-gradient(150deg, #ff9a3d, #f97316); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-32 { background: linear-gradient(150deg, #34d17a, #16a34a); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-64 { background: linear-gradient(150deg, #ff5a5a, #dc2626); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-128 { background: linear-gradient(150deg, #ffe066, #facc15); color: #3a2a00; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-256 { background: linear-gradient(150deg, #2dd4bf, #0d9488); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-512 { background: linear-gradient(150deg, #e879f9, #c026d3); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-1024 { background: linear-gradient(150deg, #3b5bdb, #1e3a8a); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-2048 { background: linear-gradient(150deg, #2a2a35, #0b0b12); color: #ffd23f; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-max { background: linear-gradient(150deg, #ff4fd8, #ff8a00); color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-128 .tile-num { text-shadow: 0 1px 0 rgba(255,255,255,.5); }
 :root[data-mode="light"] .board[data-skin="default"] { border-color: #c9c5e0; }
