@@ -642,7 +642,7 @@ function BriefRow({ icon: Icon, k, tone, children }: { icon: typeof Undo2; k: st
 
 function RoundBtn({ icon: Icon, label, count, onClick, disabled }: { icon: typeof Undo2; label: string; count?: number; onClick: () => void; disabled?: boolean }) {
   return (
-    <button onClick={onClick} disabled={disabled} aria-label={count !== undefined ? `${label} (${count} left)` : label} className="group grid justify-items-center gap-1.5 transition active:scale-90 disabled:opacity-50">
+    <button onClick={onClick} disabled={disabled} aria-label={count !== undefined ? `${label} (${count} left)` : label} className="group grid justify-items-center gap-1.5 transition active:scale-90 disabled:opacity-60">
       <span className="play-btn play-ctl relative w-14 h-14 grid place-items-center rounded-full">
         <Icon className="w-6 h-6" strokeWidth={2.4} />
         {count !== undefined && <span className="play-count absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full grid place-items-center !text-[11px] font-hud font-bold">{count}</span>}

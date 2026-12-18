@@ -352,9 +352,9 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 :root[data-mode="light"] .lvl-cur { box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 30%, #ffffff) !important; }
 :root[data-mode="light"] .lvl-node .text-white\/20 { color: #cfcde3; }
 
-.switch { background: rgba(255, 255, 255, 0.12); }
+.switch { background: rgba(255, 255, 255, 0.22); border: 1.5px solid rgba(255, 255, 255, 0.35); }
 .switch.on { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-:root[data-mode="light"] .switch { background: #d9d7ea; }
+:root[data-mode="light"] .switch { background: #c3c1d8; border: 0; }
 :root[data-mode="light"] .switch.on { background: color-mix(in srgb, var(--accent) 80%, #0a6f80); box-shadow: none; }
 
 /* cleared / not cleared challenge marks */
@@ -726,14 +726,14 @@ section, .grid > * { min-width: 0; }
 :root[data-mode="light"] .avatar-lock { background: rgba(20, 20, 58, 0.75); color: #ffd76a; }
 
 /* game screen: quiet round buttons and small labels */
-.play-btn { background: rgba(255, 255, 255, 0.06); color: var(--color-sub); }
+.play-btn { background: rgba(255, 255, 255, 0.13); border: 1.5px solid rgba(255, 255, 255, 0.22); color: #ffffff; }
 .play-btn:hover { color: var(--color-ink); }
 .play-count { background: var(--accent); color: #fff; }
 .play-label { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-mute); margin-bottom: 4px; }
-:root[data-mode="light"] .play-btn { background: #f2f1f8; color: #4a4a72; }
+:root[data-mode="light"] .play-btn { background: #ffffff; border: 1.5px solid #c9cfe0; color: #1f2747; }
 /* under-board controls: solid, outlined and labelled so they read on any theme */
 .play-ctl { background: rgba(255, 255, 255, 0.14); border: 1.5px solid rgba(255, 255, 255, 0.28); color: #ffffff; }
-.play-ctl-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--color-sub); }
+.play-ctl-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: rgba(255, 255, 255, 0.88); }
 :root[data-mode="light"] .play-ctl { background: #ffffff; border: 1.5px solid #c9cfe0; color: #1f2747; box-shadow: 0 2px 6px rgba(20, 30, 70, 0.12) !important; }
 :root[data-mode="light"] .play-ctl-label { color: #3d4566; }
 .score-pop-side { left: auto !important; right: -6px; top: 14px !important; transform: translateX(100%); animation-name: float-up-side !important; }
@@ -758,3 +758,11 @@ section, .grid > * { min-width: 0; }
 :root[data-look="minimal"] [data-tiles="neon"] .t-max { background: linear-gradient(150deg, #ff4fd8, #ff8a00); color: #ffffff; }
 :root[data-look="minimal"] [data-tiles="neon"] .t-128 .tile-num { text-shadow: 0 1px 0 rgba(255,255,255,.5); }
 :root[data-mode="light"] .board[data-skin="default"] { border-color: #c9c5e0; }
+
+/* visibility pass: locked levels, links and chips stay readable in every theme */
+.lvl-locked { color: var(--color-sub) !important; }
+:root[data-mode="light"] .lvl-locked { color: #5a5f78 !important; }
+:root[data-look="candy"] { --accent-text: #c2185b; }
+:root[data-look="space"] { --accent-text: #c4b5fd; }
+:root[data-look="candy"] .text-\[color\:var\(--accent\)\] { color: #c2185b; }
+:root[data-look="space"] .text-\[color\:var\(--accent\)\] { color: #c4b5fd; }

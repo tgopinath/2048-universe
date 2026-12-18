@@ -39,7 +39,7 @@ export default function Campaign() {
           const locked = !unlocked(first);
           const reward = ACHIEVEMENTS.find((a) => a.id === `world-${w.id}`)?.reward;
           return (
-            <section key={w.id} className={cx('glass rounded-3xl overflow-hidden relative', locked && 'opacity-60')} style={{ borderColor: `color-mix(in srgb, ${w.hue} 30%, transparent)` }}>
+            <section key={w.id} className={cx('glass rounded-3xl overflow-hidden relative', locked && 'opacity-80')} style={{ borderColor: `color-mix(in srgb, ${w.hue} 30%, transparent)` }}>
               <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(600px 260px at 90% 0%, color-mix(in srgb, ${w.hue} 18%, transparent), transparent 70%)` }} />
               <div className="relative grid md:grid-cols-[1fr_360px] gap-4 p-5">
                 <div>
