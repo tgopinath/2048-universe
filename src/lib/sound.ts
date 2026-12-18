@@ -148,7 +148,7 @@ function struck(freq: number, partials: [number, number, number][], gain: number
 }
 
 /** Plucked string (Karplus–Strong): a noise burst ringing through a short, softly damped delay line. */
-function pluck(freq: number, gain = 0.2, dur = 1.3) {
+function pluck(freq: number, gain = 0.2, dur = 1.3, damp = 0.996, bright = 6, delay = 0) {
   const c = ac();
   if (!c || !master) return;
   const v = vol();
@@ -161,17 +161,17 @@ function pluck(freq: number, gain = 0.2, dur = 1.3) {
   let idx = 0;
   for (let i = 0; i < n; i++) {
     const next = (idx + 1) % period;
-    const val = 0.996 * 0.5 * (ring[idx] + ring[next]);
+    const val = damp * 0.5 * (ring[idx] + ring[next]);
     out[i] = ring[idx];
     ring[idx] = val;
     idx = next;
   }
   const src = c.createBufferSource();
   src.buffer = buf;
-  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(8000, freq * 6);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(10000, freq * bright);
   const g = c.createGain(); g.gain.value = gain * v;
   src.connect(lp).connect(g).connect(master);
-  src.start();
+  src.start(c.currentTime + delay);
 }
 
 /** Violin: a bowed sawtooth, shaped by body resonances, with a slow bow-in and a vibrato that blooms. */
@@ -198,6 +198,42 @@ function violin(freq: number, gain = 0.09) {
   g.gain.exponentialRampToValueAtTime(0.0001, end);
   o.connect(lp); o2.connect(lp); lp.connect(body1).connect(body2).connect(g).connect(master);
   [o, o2, lfo].forEach((x) => { x.start(t); x.stop(end + 0.05); });
+}
+
+/** Pipa: a bright, quick-decaying lute pluck with a light second stroke, like the start of a tremolo. */
+function pipa(freq: number) {
+  pluck(freq, 0.22, 0.9, 0.991, 10);
+  pluck(freq, 0.09, 0.6, 0.99, 10, 0.07);
+}
+
+/** Erhu: a nasal two-string fiddle — bowed sawtooth through a narrow voice-like resonance,
+ *  sliding up into the note and singing with a wide vibrato. */
+function erhu(freq: number, gain = 0.1) {
+  const c = ac();
+  if (!c || !master) return;
+  const v = vol();
+  if (!v) return;
+  const t = c.currentTime, end = t + 0.9;
+  const o = c.createOscillator();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(freq * 0.94, t); // slide up into the note
+  o.frequency.exponentialRampToValueAtTime(freq, t + 0.13);
+  const lfo = c.createOscillator(), lfoG = c.createGain();
+  lfo.frequency.value = 6;
+  lfoG.gain.setValueAtTime(0, t); lfoG.gain.linearRampToValueAtTime(freq * 0.014, t + 0.35);
+  lfo.connect(lfoG); lfoG.connect(o.frequency);
+  const nasal = c.createBiquadFilter(); nasal.type = 'bandpass'; nasal.frequency.value = 1200; nasal.Q.value = 2.2;
+  const warm = c.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = Math.min(5000, freq * 4);
+  const dry = c.createGain(); dry.gain.value = 0.35;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain * v, t + 0.1);
+  g.gain.setValueAtTime(gain * v, t + 0.5);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  o.connect(nasal).connect(g);
+  o.connect(warm).connect(dry).connect(g);
+  g.connect(master);
+  [o, lfo].forEach((x) => { x.start(t); x.stop(end + 0.05); });
 }
 
 /** Soft flute: sine with a breathy onset and a gentle vibrato. */
@@ -229,17 +265,19 @@ function flute(freq: number, gain = 0.13) {
   ns.connect(bp).connect(ng).connect(master); ns.start(t);
 }
 
-export type SoundStyle = 'piano' | 'violin' | 'musicbox' | 'guitar' | 'flute' | 'glass';
+export type SoundStyle = 'piano' | 'violin' | 'erhu' | 'pipa' | 'musicbox' | 'guitar' | 'flute' | 'glass';
 /** Every choice in the game-sounds picker, in order. */
 export const SOUND_STYLES: { id: SoundStyle; label: string }[] = [
-  { id: 'piano', label: 'Piano' }, { id: 'violin', label: 'Violin' }, { id: 'musicbox', label: 'Bells' },
-  { id: 'guitar', label: 'Guitar' }, { id: 'flute', label: 'Flute' }, { id: 'glass', label: 'Glass' },
+  { id: 'piano', label: 'Piano' }, { id: 'violin', label: 'Violin' }, { id: 'erhu', label: 'Erhu' }, { id: 'musicbox', label: 'Bells' },
+  { id: 'guitar', label: 'Guitar' }, { id: 'pipa', label: 'Pipa' }, { id: 'flute', label: 'Flute' }, { id: 'glass', label: 'Glass' },
 ];
 
 /** One note on the chosen instrument (f = the C4–C6 key picked for this slide). */
 function playInstrument(style: SoundStyle, f: number) {
   switch (style) {
     case 'violin': violin(f); break;
+    case 'erhu': erhu(f); break;
+    case 'pipa': pipa(f); break;
     case 'musicbox': struck(f * 2, [[1, 1, 1], [2.0, 0.25, 0.55], [5.4, 0.12, 0.18]], 0.11, 1.5, 0.002); break;
     case 'guitar': pluck(f / 2, 0.22); break;
     case 'flute': flute(f); break;

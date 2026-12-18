@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Sun, Moon, Check, Circle, ChevronRight, Piano, GlassWater, Music2, Bell, Guitar, Wind, type LucideIcon } from 'lucide-react';
+import { X, Sun, Moon, Check, Circle, ChevronRight, Piano, GlassWater, Music2, Music4, AudioWaveform, Bell, Guitar, Wind, type LucideIcon } from 'lucide-react';
 import { usePlayer, update } from '@/lib/store';
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { sfx, SOUND_STYLES, type SoundStyle } from '@/lib/sound';
@@ -78,18 +78,18 @@ export function ThemeToggle({ className }: { className?: string }) {
 /** Which instrument plays the game sounds. Tapping one plays a preview. */
 export function SoundStyleSwitch({ className }: { className?: string }) {
   const style = usePlayer().settings.soundStyle ?? 'piano';
-  const icons: Record<SoundStyle, LucideIcon> = { piano: Piano, violin: Music2, musicbox: Bell, guitar: Guitar, flute: Wind, glass: GlassWater };
+  const icons: Record<SoundStyle, LucideIcon> = { piano: Piano, violin: Music2, erhu: AudioWaveform, pipa: Music4, musicbox: Bell, guitar: Guitar, flute: Wind, glass: GlassWater };
   const pick = (v: SoundStyle) => {
     update((d) => { d.settings.soundStyle = v; });
     if (v === 'glass') sfx.glassMerge(8); else sfx.key(v);
   };
   return (
-    <div role="radiogroup" aria-label="Game sounds" className={cx('sound-switch grid grid-cols-3 gap-1 p-1 rounded-2xl', className)}>
+    <div role="radiogroup" aria-label="Game sounds" className={cx('sound-switch grid grid-cols-4 gap-1 p-1 rounded-2xl', className)}>
       {SOUND_STYLES.map(({ id, label }) => {
         const Icon = icons[id];
         return (
           <button key={id} role="radio" aria-checked={style === id} onClick={() => pick(id)}
-            className={cx('h-10 rounded-xl inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold transition min-w-0 px-1', style === id ? 'sound-switch-on' : 'text-sub')}>
+            className={cx('h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[12px] font-semibold transition min-w-0 px-1', style === id ? 'sound-switch-on' : 'text-sub')}>
             <Icon className="w-4 h-4 shrink-0" /><span className="truncate">{label}</span>
           </button>
         );
