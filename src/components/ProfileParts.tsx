@@ -81,8 +81,8 @@ export function CustomizeFolds() {
   return (
     <div className="grid gap-3">
       <Fold title="Theme"><ThemePicker /></Fold>
-      {(['avatar', 'frame', 'theme', 'tiles', 'board'] as const).map((kind) => (
-        <Fold key={kind} title={{ avatar: 'Avatar', frame: 'Profile frame', theme: 'Neon accent', tiles: 'Tile skin', board: 'Board' }[kind]}>
+      {(['avatar', 'frame'] as const).map((kind) => (
+        <Fold key={kind} title={{ avatar: 'Avatar', frame: 'Profile frame' }[kind]}>
           <div className={cx('grid gap-2.5', kind === 'avatar' ? 'grid-cols-3 sm:grid-cols-6 lg:grid-cols-9' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5')}>
             {kind === 'avatar' && p.profile.photo && (
               <button onClick={() => update((d) => { d.profile.avatarSource = 'google'; })} title="Your Google photo" className={cx('relative glass rounded-2xl p-3 text-left transition active:scale-95', myPhoto(p.profile) && 'glass-hi')}>
@@ -98,9 +98,6 @@ export function CustomizeFolds() {
                   {kind === 'avatar' && <Avatar id={Number(c.id.split(':')[1])} size={72} frame="none" className="mx-auto" />}
                   {kind === 'avatar' && <div className="!text-[11px] font-semibold text-center mt-1.5 truncate">{c.name}</div>}
                   {kind === 'frame' && <Avatar id={p.profile.avatar} size={44} frame={c.id.split(':')[1]} className="mx-auto" />}
-                  {kind === 'theme' && <ThemeSwatch id={c.id.split(':')[1]} />}
-                  {kind === 'tiles' && <div data-tiles={c.id.split(':')[1]} className="flex gap-1">{[2, 32, 256].map((v) => <div key={v} className={`tile !static w-9 h-9 t-${v}`} style={{ fontSize: 13 }}><div className="tile-inner">{v}</div></div>)}</div>}
-                  {kind === 'board' && <div data-skin={c.id.split(':')[1]} className="board h-10 rounded-lg" />}
                   {kind !== 'avatar' && <div className="text-xs font-semibold mt-2 truncate">{c.name}</div>}
                   {!ok && <div className="avatar-lock absolute top-1.5 left-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 !text-[10px] font-hud font-bold"><Lock className="w-2.5 h-2.5" />{COSMETIC_PRICES[c.id] ? (COSMETIC_PRICES[c.id].gems ? `${COSMETIC_PRICES[c.id].gems}💎` : `🪙${COSMETIC_PRICES[c.id].coins}`) : c.how.replace('Reach player level ', 'Lv ')}</div>}
                   {on && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[color:var(--accent)]" style={{ boxShadow: '0 0 8px var(--accent)' }} />}

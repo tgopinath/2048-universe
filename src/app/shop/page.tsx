@@ -49,7 +49,6 @@ function Shop() {
   const left = mounted ? adsLeftToday(p) : AD.perDay;
 
   const groups: { kind: Cosmetic['kind']; title: string }[] = [
-    { kind: 'theme', title: 'Neon accents' }, { kind: 'tiles', title: 'Tile skins' }, { kind: 'board', title: 'Boards' },
     { kind: 'frame', title: 'Profile frames' }, { kind: 'avatar', title: 'Avatars' },
   ];
 

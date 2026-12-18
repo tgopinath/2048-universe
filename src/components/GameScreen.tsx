@@ -327,7 +327,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
 
   const prog = objectiveProgress(cfg.objective, state);
   const movesLeft = cfg.moveLimit ? cfg.moveLimit - state.moves : null;
-  const skin = player.profile.boardSkin, tiles = player.profile.tileSkin;
+  const skin = 'default', tiles = 'neon'; // board and tile colours always come from the theme
   const muted = player.settings.muted;
 
   const challengeLink = () => {

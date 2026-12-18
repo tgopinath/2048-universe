@@ -58,7 +58,7 @@ function Replay() {
         <div className="glass rounded-2xl py-2"><div className="text-[10px] font-hud font-bold tracking-widest text-mute">MOVE</div><div className="font-hud font-bold text-xl">{i}/{frames.length - 1}</div></div>
         <div className="glass rounded-2xl py-2"><div className="text-[10px] font-hud font-bold tracking-widest text-mute">TILE</div><div className="font-hud font-bold text-xl">{f.state.maxTile}</div></div>
       </div>
-      <div className="mt-3"><Board state={f.state} last={playing || i > 0 ? f.last : null} skin={p.profile.boardSkin} tiles={p.profile.tileSkin} /></div>
+      <div className="mt-3"><Board state={f.state} last={playing || i > 0 ? f.last : null} skin="default" tiles="neon" /></div>
       <div className="flex items-center justify-center gap-2 mt-2 h-6 text-xs text-sub">{lastDir && <Chip>Swiped {lastDir}</Chip>}{f.last?.gain ? <Chip color="#39FF14">+{f.last.gain}</Chip> : null}</div>
       <input type="range" min={0} max={frames.length - 1} value={i} onChange={(e) => { setPlaying(false); setI(Number(e.target.value)); }} className="w-full mt-2 accent-[#00F5FF] h-6" aria-label="Scrub replay" />
       <div className="flex items-center justify-center gap-2 mt-2">
