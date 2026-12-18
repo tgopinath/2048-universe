@@ -15,6 +15,8 @@ PODS:
     - CapacitorCordova
   - CapacitorApp (8.1.2):
     - Capacitor
+  - CapacitorCommunitySpeechRecognition (8.0.0):
+    - Capacitor
   - CapacitorCordova (8.6.3)
   - CapacitorFirebaseAuthentication (8.7.0):
     - Capacitor
@@ -93,6 +95,7 @@ PODS:
 DEPENDENCIES:
   - "Capacitor (from `../../node_modules/@capacitor/ios`)"
   - "CapacitorApp (from `../../node_modules/@capacitor/app`)"
+  - "CapacitorCommunitySpeechRecognition (from `../../node_modules/@capacitor-community/speech-recognition`)"
   - "CapacitorCordova (from `../../node_modules/@capacitor/ios`)"
   - "CapacitorFirebaseAuthentication (from `../../node_modules/@capacitor-firebase/authentication`)"
   - "CapacitorFirebaseAuthentication/Google (from `../../node_modules/@capacitor-firebase/authentication`)"
@@ -123,6 +126,8 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor/ios"
   CapacitorApp:
     :path: "../../node_modules/@capacitor/app"
+  CapacitorCommunitySpeechRecognition:
+    :path: "../../node_modules/@capacitor-community/speech-recognition"
   CapacitorCordova:
     :path: "../../node_modules/@capacitor/ios"
   CapacitorFirebaseAuthentication:
@@ -139,6 +144,7 @@ SPEC CHECKSUMS:
   AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
   Capacitor: a3728d1a2e1c630fc295be0ec079c45db38cef0c
   CapacitorApp: 542f92c179e3e08ed5d787846bcfa1b377e9745e
+  CapacitorCommunitySpeechRecognition: 66994881a570e85cdd15d69fd49fdc725784d362
   CapacitorCordova: f626648e769cb79faff38be441cc1b658665985a
   CapacitorFirebaseAuthentication: a2c1f9fd6a810f3598ac1ed39f320d7cd4e06e4b
   CapacitorHaptics: 4e1e84c2b74fb5918e403fb8f0e73a07d05937df
@@ -158,6 +164,6 @@ SPEC CHECKSUMS:
   PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
   RecaptchaInterop: 11e0b637842dfb48308d242afc3f448062325aba
 
-PODFILE CHECKSUM: d7a66b36258e7e2478c196a11eacd69a62af8f29
+PODFILE CHECKSUM: 6a998376fbc02efd1e54a5d444079480e509835f
 
 COCOAPODS: 1.17.0
