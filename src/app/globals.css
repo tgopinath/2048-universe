@@ -839,3 +839,7 @@ section, .grid > * { min-width: 0; }
 .sound-switch { background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.14); }
 .sound-switch-on { background: var(--accent); color: #fff; }
 :root[data-mode="light"] .sound-switch { background: #eef0f7; border-color: #d9dcea; }
+
+/* Chain mode tiles: same colours as the board tiles, lifted when part of the line */
+.chain-tile { color: #fff; background: var(--accent); }
+.chain-tile.chain-on { transform: scale(0.9); outline: 3px solid #ffffff; outline-offset: -3px; }

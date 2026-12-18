@@ -48,12 +48,13 @@ function progressLine(id: string, p: PlayerData): string | null {
     case 'ghost': return best.classic ? `Beat your ${fmt(best.classic)}` : 'Play Classic first';
     case 'custom': return p.customBoards.length ? `${p.customBoards.length} saved board${p.customBoards.length === 1 ? '' : 's'}` : 'No boards yet';
     case 'academy': return 'Lessons and a coached game';
+    case 'chain': { let b = 0; try { b = Number(localStorage.getItem('u2048-chain-best')) || 0; } catch {} return b ? `Best ${fmt(b)}` : 'New · not played yet'; }
     default: return null;
   }
 }
 
 const SECTIONS: { title: string; ids: string[] }[] = [
-  { title: 'Solo', ids: ['classic', 'time', 'level', 'survival', 'daily', 'size'] },
+  { title: 'Solo', ids: ['classic', 'time', 'level', 'survival', 'daily', 'chain', 'size'] },
   { title: 'Versus', ids: ['challenge', 'ghost', 'tournament'] },
   { title: 'Create', ids: ['custom', 'academy'] },
 ];

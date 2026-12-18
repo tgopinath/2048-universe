@@ -45,7 +45,7 @@ const MORE = [
   { href: '/settings/', label: 'Settings', icon: Settings },
 ];
 
-const FULLSCREEN = ['/game/', '/challenge/', '/replay/'];
+const FULLSCREEN = ['/game/', '/challenge/', '/replay/', '/chain/'];
 /** Main tab pages have no back button; every other page goes back to the menu it belongs to. */
 const ROOTS = ['/', '/play/', '/rankings/'];
 const PARENT: [string, string][] = [
