@@ -82,7 +82,10 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'world-2', name: 'Thaw Master', desc: 'Finish World 2', xp: 200, reward: 'board:aurora', tier: 'silver', check: (d) => worldDone(d, 2) },
   { id: 'world-3', name: 'Lockbreaker', desc: 'Finish World 3', xp: 250, reward: 'theme:ultra', tier: 'silver', check: (d) => worldDone(d, 3) },
   { id: 'world-5', name: 'Wild Card', desc: 'Finish World 5', xp: 400, reward: 'frame:prism', tier: 'gold', check: (d) => worldDone(d, 5) },
-  { id: 'level-master', name: 'Level Master', desc: 'Finish all 100 levels', xp: 3000, tier: 'neon', check: (d) => worldDone(d, 10) },
+  { id: 'level-master', name: 'Starter Master', desc: 'Finish the 10 starter worlds (100 levels)', xp: 3000, tier: 'neon', check: (d) => worldDone(d, 10) },
+  { id: 'sector-50', name: 'Sector Veteran', desc: 'Finish world 50', xp: 8000, tier: 'neon', check: (d) => worldDone(d, 50) },
+  { id: 'sector-130', name: 'Halfway Across', desc: 'Finish world 130 — halfway through the universe', xp: 20000, tier: 'neon', check: (d) => worldDone(d, 130) },
+  { id: 'universe-master', name: 'Universe Master', desc: 'Finish all 2,600 levels', xp: 100000, tier: 'neon', check: (d) => worldDone(d, 260) },
   { id: 'boss-slayer', name: 'Boss Slayer', desc: 'Defeat a world boss', xp: 150, tier: 'silver', check: (_d, s) => won(s, 'boss') },
   { id: 'stars-30', name: 'Star Collector', desc: 'Earn 30 campaign stars', xp: 200, tier: 'silver', check: (d) => Object.values(d.levels).reduce((a, l) => a + l.stars, 0) >= 30 },
   { id: 'games-10', name: 'Regular', desc: 'Play 10 games', xp: 50, reward: 'tiles:outline', tier: 'bronze', check: (d) => d.totals.games >= 10 },
@@ -193,6 +196,8 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
       const prev = d.levels[session.config.level];
       firstClear = !prev;
       d.levels[session.config.level] = { stars: Math.max(prev?.stars ?? 0, session.stars ?? 1), best: Math.max(prev?.best ?? 0, session.score) };
+      const w = Math.ceil(session.config.level / 10);
+      (d.worldStart ??= {})[w] ??= Date.now();
     }
     if (session.mode === 'daily') {
       d.daily.best[day] = Math.max(d.daily.best[day] ?? 0, session.score);

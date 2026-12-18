@@ -197,7 +197,37 @@ export const WORLDS: World[] = [
   { id: 10, name: 'Singularity', tier: 'Ultimate', mechanic: 'Everything at once', tutorial: 'boss', hue: '#FFFFFF', blurb: 'All mechanics. Timers. The final boss.' },
 ];
 
-export const LEVEL_COUNT = 100;
+/** 260 worlds × 10 levels. With one new world a week at most, finishing takes about five years. */
+export const WORLD_COUNT = 260;
+export const LEVEL_COUNT = WORLD_COUNT * 10;
+
+const SECTOR_A = ['Nova', 'Quasar', 'Nebula', 'Pulsar', 'Comet', 'Aurora', 'Eclipse', 'Vortex', 'Zenith', 'Halo', 'Photon', 'Ion', 'Plasma', 'Orbit', 'Rift', 'Echo', 'Prism', 'Flux', 'Ember', 'Frost', 'Solar', 'Lunar', 'Astral', 'Cosmic'];
+const SECTOR_B = ['Drift', 'Reach', 'Gate', 'Belt', 'Core', 'Spire', 'Expanse', 'Abyss', 'Field', 'Ring', 'Crown', 'Wake', 'Forge', 'Veil', 'Hollow', 'Cascade'];
+/** the mechanics a generated world mixes, cycling so every week feels different */
+const SECTOR_MIX: { mechanic: string; special: Rules['special']; reverse?: boolean; gravity?: boolean; tutorial?: TutorialId }[] = [
+  { mechanic: 'Ice + wildcards', special: { ice: 0.06, wild: 0.04 } },
+  { mechanic: 'Locks + bombs', special: { lock: 0.05, bomb: 0.04 } },
+  { mechanic: 'Mystery + ×2 tiles', special: { mystery: 0.08, x2: 0.05 } },
+  { mechanic: 'Reverse controls + ice', special: { ice: 0.05 }, reverse: true },
+  { mechanic: 'Gravity + locks', special: { lock: 0.05 }, gravity: true },
+  { mechanic: 'Wildcards + mystery', special: { wild: 0.04, mystery: 0.07 } },
+  { mechanic: 'Bombs + reverse', special: { bomb: 0.05 }, reverse: true },
+  { mechanic: 'Everything at once', special: { lock: 0.04, ice: 0.04, bomb: 0.03, wild: 0.03, mystery: 0.04 }, gravity: true },
+];
+const TIERS = ['Elite', 'Mythic', 'Cosmic', 'Eternal', 'Infinite'];
+
+/** Any world, 1–260. Worlds 1–10 are hand-made; the rest are generated from the world number. */
+export function worldAt(w: number): World {
+  if (w <= WORLDS.length) return WORLDS[w - 1];
+  const h = hashSeed(`2048U-sector-${w}`);
+  const mix = SECTOR_MIX[(w - 11) % SECTOR_MIX.length];
+  const d = (w - 11) / (WORLD_COUNT - 11);
+  return {
+    id: w, name: `${SECTOR_A[h % SECTOR_A.length]} ${SECTOR_B[(h >>> 8) % SECTOR_B.length]}`,
+    tier: TIERS[Math.min(TIERS.length - 1, Math.floor(d * TIERS.length))], mechanic: mix.mechanic,
+    hue: `hsl(${(w * 47) % 360} 85% 62%)`, blurb: `Sector ${w}: ${mix.mechanic.toLowerCase()}, tougher targets.`,
+  };
+}
 
 export function levelConfig(level: number): GameConfig {
   const L = Math.max(1, Math.min(LEVEL_COUNT, level));
@@ -265,7 +295,7 @@ export function levelConfig(level: number): GameConfig {
       objective = step % 2 ? { type: 'score', target: 8000 + step * 3000 } : { type: 'tile', target: tileTarget(256, 2048) };
       if (boss) { rules = { ...rules, special: { mystery: 0.1, x2: 0.05, lock: 0.04 }, lockEvery: 16 }; objective = { type: 'tile', target: 2048 }; }
       break;
-    default: {
+    case 10: {
       const pool: Rules['special'][] = [
         { ice: 0.05, wild: 0.04 }, { lock: 0.05, bomb: 0.04 }, { mystery: 0.08, x2: 0.04 }, { wild: 0.05, lock: 0.04, ice: 0.03 },
       ];
@@ -274,13 +304,29 @@ export function levelConfig(level: number): GameConfig {
       timeLimit = 360 + step * 30;
       undo = 1; hints = 1;
       if (boss) { rules = { size: 4, spawn4: 0.2, spawnCount: 1, startTiles: 2, special: { lock: 0.05, ice: 0.04, bomb: 0.03, wild: 0.03, mystery: 0.04 }, lockEvery: 10, gravity: true }; objective = { type: 'tile', target: 2048 }; timeLimit = 900; }
+      break;
+    }
+    default: {
+      // generated sectors: mechanics cycle, boards grow, targets climb and limits tighten towards world 260
+      const d = (w - 11) / (WORLD_COUNT - 11);
+      const mix = SECTOR_MIX[(w - 11) % SECTOR_MIX.length];
+      const size = [4, 5, 6][w % 3];
+      const cap = { 4: 4096, 5: 8192, 6: 16384 }[size]!;
+      const top = Math.min(cap, 2048 * Math.pow(2, Math.floor(d * 4)));
+      rules = { ...base, size, startTiles: size >= 6 ? 3 : 2, special: mix.special, reverse: mix.reverse, gravity: mix.gravity, lockEvery: Math.max(10, Math.round(30 - d * 18)), spawn4: 0.1 + d * 0.15 };
+      objective = step % 4 === 3 ? { type: 'score', target: Math.round(top * 6 * (1 + step / 10)) } : { type: 'tile', target: tileTarget(top / 8, top) };
+      const t = objective.type === 'tile' ? objective.target : top / 2;
+      if (step % 3 === 1) moveLimit = Math.round(t * 0.6 * (1.5 - d * 0.35));
+      if (step % 3 === 2) timeLimit = Math.round(t * 0.35 * (1.5 - d * 0.35));
+      undo = d < 0.15 ? 1 : 0; hints = d < 0.3 ? 1 : 0;
+      if (boss) { rules = { ...rules, special: { lock: 0.05, ice: 0.04, bomb: 0.03, wild: 0.03, mystery: 0.04 }, lockEvery: Math.max(8, Math.round(16 - d * 8)) }; objective = { type: 'tile', target: top }; moveLimit = undefined; timeLimit = Math.round(top * 0.45); undo = 0; hints = 0; }
     }
   }
-  const world = WORLDS[w - 1];
+  const world = worldAt(w);
   return {
     mode: boss ? 'boss' : 'level', title: boss ? `${world.name} · BOSS` : `${world.name} · ${L}`, level: L,
     rules, objective, seed, moveLimit, timeLimit, undo, hints,
   };
 }
 
-export function levelWorld(level: number) { return WORLDS[Math.ceil(level / 10) - 1]; }
+export function levelWorld(level: number) { return worldAt(Math.ceil(level / 10)); }

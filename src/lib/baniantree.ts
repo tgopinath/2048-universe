@@ -5,6 +5,7 @@
    On its own, the SDK keeps them in this browser. Everything is optional: if the
    script is missing, blocked or offline, nothing here does anything. */
 import { getData, update, setAfterPersist, type PlayerData } from './store';
+import { LEVEL_COUNT } from '@/engine';
 
 interface BtSdk {
   ready(): Promise<{ embedded: boolean }>;
@@ -52,16 +53,18 @@ export interface Snap {
   v: 1; xp: number; stars: string;
   totals: Partial<Record<(typeof NUM_TOTALS)[number], number>>;
   best: Record<string, number>; ach: string[]; inv: string[]; c?: number; g?: number;
+  /** campaign world start times (the weekly world timer) */
+  ws?: Record<string, number>;
 }
 export function snapshot(): Snap {
   const d = getData();
   let stars = '';
-  for (let l = 1; l <= 100; l++) stars += String(Math.min(9, d.levels[l]?.stars ?? 0));
+  for (let l = 1; l <= LEVEL_COUNT; l++) stars += String(Math.min(9, d.levels[l]?.stars ?? 0));
   const totals: Snap['totals'] = {};
   for (const k of NUM_TOTALS) totals[k] = d.totals[k];
   const best: Record<string, number> = {};
   for (const [k, v] of Object.entries(d.totals.bestByMode)) if (typeof v === 'number') best[k] = v;
-  return { v: 1, xp: d.xp, stars: stars.replace(/0+$/, ''), totals, best, ach: Object.keys(d.achievements), inv: d.inventory, c: d.coins ?? 0, g: d.gems ?? 0 };
+  return { v: 1, xp: d.xp, stars: stars.replace(/0+$/, ''), totals, best, ach: Object.keys(d.achievements), inv: d.inventory, c: d.coins ?? 0, g: d.gems ?? 0, ws: d.worldStart };
 }
 
 let cloudReady = false;
@@ -93,13 +96,15 @@ export function mergeSnapshot(s: Partial<Snap> | null | undefined) {
         if (num(s.c)) d.coins = Math.max(d.coins ?? 0, s.c);
         if (num(s.g)) d.gems = Math.max(d.gems ?? 0, s.g);
         if (typeof s.stars === 'string') {
-          for (let i = 0; i < Math.min(100, s.stars.length); i++) {
+          for (let i = 0; i < Math.min(LEVEL_COUNT, s.stars.length); i++) {
             const st = Number(s.stars[i]) || 0;
             const prev = d.levels[i + 1];
             if (st > (prev?.stars ?? 0)) d.levels[i + 1] = { stars: st, best: prev?.best ?? 0 };
           }
         }
         for (const k of NUM_TOTALS) { const v = s.totals?.[k]; if (num(v)) d.totals[k] = Math.max(d.totals[k], v); }
+        // keep the earliest start of each world, so a new device can't skip the weekly wait
+        if (s.ws && typeof s.ws === 'object') for (const [w, t] of Object.entries(s.ws)) if (num(t)) { const ws = (d.worldStart ??= {}); ws[+w] = Math.min(ws[+w] ?? t, t); }
         for (const [k, v] of Object.entries(s.best ?? {})) if (num(v)) d.totals.bestByMode[k] = Math.max(d.totals.bestByMode[k] ?? 0, v);
         if (Array.isArray(s.ach)) for (const id of s.ach) if (typeof id === 'string' && !d.achievements[id]) d.achievements[id] = Date.now();
         if (Array.isArray(s.inv)) for (const id of s.inv) if (typeof id === 'string' && !d.inventory.includes(id)) d.inventory.push(id);

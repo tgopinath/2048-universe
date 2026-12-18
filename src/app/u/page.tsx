@@ -25,7 +25,7 @@ function PublicProfile() {
         <Stat label="Win rate" value={`${snap.g ? Math.round((snap.w / snap.g) * 100) : 0}%`} icon={Percent} />
         <Stat label="Merges" value={fmt(snap.m)} icon={Sparkles} color="#39FF14" />
         <Stat label="Playtime" value={fmtDuration(snap.pt)} icon={Clock} />
-        <Stat label="Levels" value={`${snap.lc}/100`} icon={MapIcon} color="#9D4EDD" />
+        <Stat label="Levels" value={`${snap.lc}/2,600`} icon={MapIcon} color="#9D4EDD" />
         <Stat label="Achievements" value={String(snap.ach)} icon={Medal} color="#FFD700" />
       </div>
       <p className="text-xs text-mute text-center">Shared player snapshot. Verified online ranks are on the leaderboards.</p>

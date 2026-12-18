@@ -23,7 +23,7 @@ import { VoiceButton } from './Voice';
 import { VOICE_EVENT, voiceCtx, type VoiceCmd } from '@/lib/voice';
 import { MODES } from '@/lib/catalog';
 import { endReason, goalText, limitText, twistText } from '@/lib/rules-text';
-import { worldStars, WORLD_STAR_GATE } from '@/lib/levels';
+import { worldStars, worldOpensAt, fmtWait, WORLD_STAR_GATE } from '@/lib/levels';
 import { adsLeftToday } from '@/lib/economy';
 import { Coin, GemIcon, RewardedAd } from './Wallet';
 
@@ -184,9 +184,10 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     realOutcome === 'won' ? sfx.victory() : sfx.defeat();
     haptic(realOutcome === 'won' ? 'heavy' : 'medium');
     let gate: string | undefined;
-    if (cfg.mode === 'boss' && realOutcome === 'won' && cfg.level && cfg.level < 100) {
+    if (cfg.mode === 'boss' && realOutcome === 'won' && cfg.level && cfg.level < 2600) {
       const w = Math.ceil(cfg.level / 10), have = worldStars(getData(), w);
       if (have < WORLD_STAR_GATE) gate = `World ${w + 1} opens at ${WORLD_STAR_GATE}★ in this world — you have ${have}★. Replay levels with fewer moves for more stars.`;
+      else { const wait = worldOpensAt(getData(), w + 1) - Date.now(); if (wait > 0) gate = `World ${w + 1} opens in ${fmtWait(wait)} — a new world opens each week.`; }
     }
     setResult({ outcome: realOutcome, ...rec, bonus, reason: endReason(cfg, finalState, el, realOutcome), gate });
     rec.unlocked.forEach((a, i) => setTimeout(() => { sfx.achievement(); toast({ title: `Achievement · ${a.name}`, body: `${a.desc} · +${a.xp} XP`, tone: 'gold' }); }, 900 + i * 700));

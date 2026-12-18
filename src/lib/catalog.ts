@@ -1,20 +1,20 @@
 import { Grid3x3, Infinity as Inf, Timer, Map, Swords, Users, ShieldAlert, CalendarDays, Crown, Ghost, Bot, Puzzle, GraduationCap, type LucideIcon } from 'lucide-react';
 import {
   classicConfig, sizeConfig, timeAttackConfig, survivalConfig, dailyConfig, levelConfig, randomSeed, decodeBoard, decodeMoves,
-  AI_LEVELS, DEFAULT_RULES, TIME_OPTIONS, SIZE_OPTIONS, SIZE_TIERS, SURVIVAL_LEVELS, fmtSec, type AiLevel, type GameConfig,
+  AI_LEVELS, LEVEL_COUNT, DEFAULT_RULES, TIME_OPTIONS, SIZE_OPTIONS, SIZE_TIERS, SURVIVAL_LEVELS, fmtSec, type AiLevel, type GameConfig,
 } from '@/engine';
 import type { Opponent } from '@/components/GameScreen';
 import { getData } from './store';
 import { bestSession } from './progression';
 import { owns } from './economy';
-import { levelUnlocked, sizeUnlocked, survivalUnlocked, timeUnlocked, worldStars, WORLD_STAR_GATE } from './levels';
+import { levelUnlocked, sizeUnlocked, survivalUnlocked, timeUnlocked, worldStars, worldOpensAt, fmtWait, WORLD_STAR_GATE } from './levels';
 
 export interface ModeCard { id: string; name: string; tag: string; desc: string; icon: LucideIcon; color: string; href: string; online?: boolean }
 
 export const MODES: ModeCard[] = [
   { id: 'classic', name: 'Classic', tag: 'Endless', desc: 'Pure merging. No timer. Chase 2048 and beyond.', icon: Inf, color: '#00F5FF', href: '/game/?m=classic' },
   { id: 'time', name: 'Time Attack', tag: '15 levels', desc: 'Hit the target tile before the clock runs out.', icon: Timer, color: '#FF8A00', href: '/play/time/' },
-  { id: 'level', name: 'Level Journey', tag: '100 levels', desc: '10 worlds, new mechanics, boss boards.', icon: Map, color: '#9D4EDD', href: '/campaign/' },
+  { id: 'level', name: 'Level Journey', tag: '2,600 levels', desc: '260 worlds, a new one every week. About five years to finish.', icon: Map, color: '#9D4EDD', href: '/campaign/' },
   { id: 'battle', name: 'Multiplayer', tag: '1v1 · 2v2', desc: 'Same seed, live scores, real opponents.', icon: Swords, color: '#FF2E93', href: '/battle/', online: true },
   { id: 'survival', name: 'Survival', tag: '10 levels + endless', desc: 'Spawns ramp up and locks rain down. Last as long as you can.', icon: ShieldAlert, color: '#39FF14', href: '/play/survival/' },
   { id: 'daily', name: 'Daily Challenge', tag: '3 attempts', desc: 'One board for the whole world, every day.', icon: CalendarDays, color: '#FFD700', href: '/game/?m=daily' },
@@ -67,9 +67,13 @@ export function buildGame(q: URLSearchParams): Built {
       const l = Number(q.get('l') ?? 1);
       if (!levelUnlocked(getData(), l)) {
         const w = Math.ceil(l / 10);
-        return { config: levelConfig(l), backHref: '/campaign/', error: l % 10 === 1 && getData().levels[l - 1] ? `Earn ${WORLD_STAR_GATE} stars in World ${w - 1} to open World ${w} — you have ${worldStars(getData(), w - 1)}. Replay its levels with fewer moves for more stars.` : 'Clear the level before this one first.' };
+        const d = getData(), stars = worldStars(d, w - 1), wait = worldOpensAt(d, w) - Date.now();
+        const why = l % 10 !== 1 || !d.levels[l - 1] ? 'Clear the level before this one first.'
+          : stars < WORLD_STAR_GATE ? `Earn ${WORLD_STAR_GATE} of 30 stars in World ${w - 1} to open World ${w} — you have ${stars}. Replay its levels with fewer moves for more stars.`
+          : `World ${w} opens in ${fmtWait(wait)}. A new world opens each week — keep earning stars meanwhile.`;
+        return { config: levelConfig(l), backHref: '/campaign/', error: why };
       }
-      return { config: levelConfig(l), backHref: '/campaign/', next: l < 100 ? `/game/?m=level&l=${l + 1}` : undefined, nextLabel: l % 10 === 0 ? 'Next world' : 'Next level' };
+      return { config: levelConfig(l), backHref: '/campaign/', next: l < LEVEL_COUNT ? `/game/?m=level&l=${l + 1}` : undefined, nextLabel: l % 10 === 0 ? 'Next world' : 'Next level' };
     }
     case 'ai': {
       if (!owns(getData(), 'mode:ai')) return { config: classicConfig(randomSeed()), backHref: '/shop/?item=mode:ai', error: 'AI Rival is locked. Unlock it in the Shop for 10 gems.' };

@@ -61,7 +61,7 @@ export default function Stats() {
     if (r === 'copied') toast({ title: 'Public stats link copied', tone: 'green' });
   };
   const card = async () => {
-    const b = await renderCard('Player stats', [['Best score', fmt(t.bestScore)], ['Best tile', String(t.bestTile || '—')], ['Games', fmt(t.games)], ['Win rate', `${t.games ? Math.round((t.wins / t.games) * 100) : 0}%`], ['Merges', fmt(t.merges)], ['Playtime', fmtDuration(t.playSec)], ['Levels', `${Object.keys(p.levels).length}/100`], ['Best streak', String(t.bestStreak)]], p.profile.name);
+    const b = await renderCard('Player stats', [['Best score', fmt(t.bestScore)], ['Best tile', String(t.bestTile || '—')], ['Games', fmt(t.games)], ['Win rate', `${t.games ? Math.round((t.wins / t.games) * 100) : 0}%`], ['Merges', fmt(t.merges)], ['Playtime', fmtDuration(t.playSec)], ['Levels', `${Object.keys(p.levels).length}/2,600`], ['Best streak', String(t.bestStreak)]], p.profile.name);
     if (b) downloadBlob(b, '2048-universe-stats.png');
   };
 
@@ -85,7 +85,7 @@ export default function Stats() {
           <Stat label="Losses" value={fmt(t.losses)} icon={Target} color="#FF2E93" />
           <Stat label="Win rate" value={`${t.games ? Math.round((t.wins / t.games) * 100) : 0}%`} icon={Percent} />
           <Stat label="Win streak" value={String(t.streak)} sub={`Best ${t.bestStreak}`} icon={Flame} color="#FF8A00" />
-          <Stat label="Levels done" value={`${Object.keys(p.levels).length}`} sub="of 100" icon={MapIcon} color="#9D4EDD" />
+          <Stat label="Levels done" value={`${Object.keys(p.levels).length}`} sub="of 2,600" icon={MapIcon} color="#9D4EDD" />
           <Stat label="Online record" value={`${mp.filter((s) => s.result === 'won').length}–${mp.filter((s) => s.result !== 'won').length}`} icon={Swords} color="#FF2E93" />
         </div>
 

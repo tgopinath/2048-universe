@@ -2,8 +2,13 @@
 import { SIZE_TIERS, SURVIVAL_LEVELS, TIME_OPTIONS, type GameConfig } from '@/engine';
 import type { PlayerData, Session } from './store';
 
-/** Stars needed in a world before the next world opens. */
-export const WORLD_STAR_GATE = 15;
+/** Stars (of 30) needed in a world before the next world opens. */
+export const WORLD_STAR_GATE = 24;
+/** Wait before world w can open, counted from when the world before it was started:
+ *  a day for the 10 starter worlds, a week for the 250 sectors after them (about five years in all). */
+export const worldWaitMs = (w: number) => (w <= 10 ? 1 : 7) * 864e5;
+/** When world w opens by time (0 = no wait). */
+export const worldOpensAt = (d: PlayerData, w: number) => (w <= 1 ? 0 : (d.worldStart?.[w - 1] ?? 0) + worldWaitMs(w));
 
 /** Stable id of a cleared level ("time-30", "size-5-2048", "survival-100"), or null for modes without levels. */
 export function clearKey(s: { mode: string; config: GameConfig }): string | null {
@@ -33,10 +38,16 @@ export function worldStars(d: PlayerData, w: number) {
   for (let l = (w - 1) * 10 + 1; l <= w * 10; l++) n += d.levels[l]?.stars ?? 0;
   return n;
 }
-/** Campaign: next level after a win; the first level of a world also needs WORLD_STAR_GATE stars in the world before. */
+/** Campaign: next level after a win; the first level of a world also needs WORLD_STAR_GATE stars in the world before, and its week to have come. */
 export function levelUnlocked(d: PlayerData, l: number) {
   if (l === 1 || d.levels[l]) return true;
   if (!d.levels[l - 1]) return false;
-  if (l % 10 === 1) return worldStars(d, Math.ceil(l / 10) - 1) >= WORLD_STAR_GATE;
+  if (l % 10 === 1) { const w = Math.ceil(l / 10); return worldStars(d, w - 1) >= WORLD_STAR_GATE && Date.now() >= worldOpensAt(d, w); }
   return true;
+}
+
+/** "3 days 4 h", "5 h 10 min", "2 min" */
+export function fmtWait(ms: number): string {
+  const m = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+  return d ? `${d} day${d > 1 ? 's' : ''}${h ? ` ${h} h` : ''}` : h ? `${h} h${mm ? ` ${mm} min` : ''}` : `${mm} min`;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   move, newGame, replay, canMove, legalMoves, bestMove, aiPick, DEFAULT_RULES, levelConfig, dailyConfig,
-  status, encodeChallenge, decodeChallenge, encodeMoves, decodeMoves, LEVEL_COUNT, WORLDS, nextRandom,
+  status, encodeChallenge, decodeChallenge, encodeMoves, decodeMoves, LEVEL_COUNT, WORLDS, worldAt, nextRandom,
   type GameState, type Rules, type Tile, type Dir,
 } from '../index';
 
@@ -192,8 +192,9 @@ describe('AI', () => {
 });
 
 describe('modes', () => {
-  it('has 100 levels across 10 worlds, all playable', () => {
+  it('has 2,600 levels across 260 worlds, all playable', () => {
     expect(WORLDS.length).toBe(10);
+    expect(LEVEL_COUNT).toBe(2600);
     for (let l = 1; l <= LEVEL_COUNT; l++) {
       const cfg = levelConfig(l);
       const s = newGame(cfg.rules, cfg.seed);
@@ -203,6 +204,14 @@ describe('modes', () => {
     expect(levelConfig(10).mode).toBe('boss');
     expect(levelConfig(31).rules.size).toBe(3);
     expect(levelConfig(61).rules.reverse).toBe(true);
+  });
+  it('generated worlds get harder towards the end', () => {
+    expect(worldAt(11).name).toBeTruthy();
+    expect(worldAt(260).tier).toBe('Infinite');
+    const target = (l: number) => { const o = levelConfig(l).objective; return o.type === 'tile' ? o.target : 0; };
+    expect(target(2600)).toBeGreaterThan(target(110));
+    expect(levelConfig(2600).undo).toBe(0);
+    expect(levelConfig(2600).mode).toBe('boss');
   });
   it('daily is identical for everyone on a date and differs across dates', () => {
     expect(dailyConfig('2026-12-02').seed).toBe(dailyConfig('2026-12-02').seed);

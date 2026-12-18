@@ -48,6 +48,8 @@ export interface PlayerData {
   };
   activity: Record<string, { games: number; score: number; sec: number; xp: number }>;
   levels: Record<number, { stars: number; best: number }>;
+  /** campaign world → time its first level was won; the next world opens a week later */
+  worldStart?: Record<number, number>;
   /** cleared Time Attack / Board Size / Survival levels: key → time */
   cleared?: Record<string, number>;
   achievements: Record<string, number>;
