@@ -808,3 +808,8 @@ section, .grid > * { min-width: 0; }
 :root[data-mode="light"] .profile-hero .card-info { background: rgba(255, 255, 255, 0.85); border-color: transparent; }
 :root[data-mode="light"] .profile-hero button.bg-white\/5 { background: rgba(255, 255, 255, 0.85); }
 :root[data-look="paper"] .profile-hero { background: #fff3dc; }
+
+/* Ready briefing: a small centred card with the target as a tilted tile */
+.brief-card { background: #1a1846; border: 1.5px solid rgba(255, 255, 255, 0.14); }
+:root[data-mode="light"] .brief-card { background: #ffffff; border-color: #e2e1f0; }
+.brief-tile { width: 92px; height: 92px; border-radius: 22px; color: #fff; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent)); box-shadow: none !important; }

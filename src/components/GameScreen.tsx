@@ -22,7 +22,7 @@ import { Tutorial } from './Tutorial';
 import { VoiceButton } from './Voice';
 import { VOICE_EVENT, voiceCtx, type VoiceCmd } from '@/lib/voice';
 import { MODES } from '@/lib/catalog';
-import { endReason, goalText, limitText, twistText } from '@/lib/rules-text';
+import { endReason, goalText, limitText } from '@/lib/rules-text';
 import { worldStars, WORLD_STAR_GATE } from '@/lib/levels';
 import { adsLeftToday } from '@/lib/economy';
 import { Coin, GemIcon, RewardedAd } from './Wallet';
@@ -498,22 +498,30 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
         )}
       </AnimatePresence>
 
-      {/* mission briefing */}
-      <Modal open={briefOpen && !tutorialOpen} onClose={() => setBriefOpen(false)} title={cfg.title}>
-        {/* one big goal line, then small chips for the limit and any twists */}
-        <div className="flex items-center gap-3">
-          <Target className="w-7 h-7 shrink-0 text-gold" />
-          <div className="text-xl font-bold leading-tight">
-            {opponent?.kind === 'ai' ? `Beat the ${opponent.name} AI` : ghostScores ? `Beat ${fmt(opponent?.finalScore ?? ghostScores[ghostScores.length - 1])} points` : goalText(cfg)}
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2 mt-4">
-          <BriefChip icon={cfg.timeLimit || opponent?.kind === 'ai' ? Timer : Footprints}>{opponent?.kind === 'ai' ? fmtSec(matchTime ?? 120) : limitText(cfg)}</BriefChip>
-          {twistText(cfg).map((t) => <BriefChip key={t} icon={Zap}>{t}</BriefChip>)}
-          {cfg.mode === 'time' && <BriefChip icon={Star}>+10 per second left</BriefChip>}
-        </div>
-        <Button icon={Play} size="lg" className="w-full mt-5" onClick={() => setBriefOpen(false)}>Ready</Button>
-      </Modal>
+      {/* mission briefing: one small card in the middle — the target, the limit if any, Ready */}
+      <AnimatePresence>
+        {briefOpen && !tutorialOpen && (
+          <motion.div className="fixed inset-0 z-[80] grid place-items-center px-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="absolute inset-0 bg-black/60" onClick={() => setBriefOpen(false)} />
+            <motion.div role="dialog" aria-modal aria-label={cfg.title} className="brief-card relative w-full max-w-[300px] rounded-[28px] px-6 pt-6 pb-5 text-center"
+              initial={{ scale: 0.85, y: 12 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0 }} transition={{ type: 'spring', damping: 16, stiffness: 260 }}>
+              <div className="text-[11px] font-hud font-bold tracking-[0.22em] uppercase text-mute">{cfg.title}</div>
+              <motion.div data-tiles="neon" className="mx-auto mt-4 w-fit" initial={{ rotate: -10, scale: 0.6 }} animate={{ rotate: -4, scale: 1 }} transition={{ type: 'spring', damping: 9, stiffness: 200, delay: 0.08 }}>
+                <div className={cx('brief-tile grid place-items-center font-display font-black', cfg.objective.type === 'tile' && `t-${Math.min(cfg.objective.target, 2048)}`)}>
+                  {opponent?.kind === 'ai' ? <Bot className="w-10 h-10" /> : ghostScores ? <Ghost className="w-10 h-10" /> : cfg.objective.type === 'tile' ? <span className={cfg.objective.target >= 1000 ? 'text-[26px]' : 'text-[34px]'}>{cfg.objective.target}</span> : <Target className="w-10 h-10" />}
+                </div>
+              </motion.div>
+              <div className="mt-4 text-lg font-bold leading-tight">
+                {opponent?.kind === 'ai' ? `Beat the ${opponent.name} AI` : ghostScores ? `Beat ${fmt(opponent?.finalScore ?? ghostScores[ghostScores.length - 1])} points` : goalText(cfg)}
+              </div>
+              {(cfg.timeLimit || cfg.moveLimit || opponent?.kind === 'ai') && (
+                <div className="mt-2.5"><BriefChip icon={cfg.timeLimit || opponent?.kind === 'ai' ? Timer : Footprints}>{opponent?.kind === 'ai' ? fmtSec(matchTime ?? 120) : limitText(cfg)}</BriefChip></div>
+              )}
+              <Button icon={Play} size="lg" className="w-full mt-5" onClick={() => setBriefOpen(false)}>Ready</Button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* results */}
       <Modal open={!!result} title={result?.outcome === 'won' ? 'Victory' : 'Game over'} dismissable={false}>
