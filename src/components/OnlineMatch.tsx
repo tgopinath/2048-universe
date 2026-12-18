@@ -93,7 +93,7 @@ export function OnlineMatch({ matchId, userId, spectate, onExit }: { matchId: st
     movesRef.current.push(d);
     localStorage.setItem(storeKey, encodeMoves(movesRef.current));
     setState(r.state); setLast(r);
-    r.bestMerge ? (sfx.merge(r.bestMerge), haptic('light')) : sfx.move();
+    sfx.move(); if (r.bestMerge) { sfx.merge(r.bestMerge); haptic('light'); }
     broadcast(r.state);
   }, [spectate, phase, state, cfg, storeKey, broadcast]);
 

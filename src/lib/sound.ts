@@ -83,16 +83,71 @@ function noise(dur: number, gain = 0.08, hp = 2000) {
   src.start();
 }
 
+/** A soft piano note: hammer tap + a few slightly stretched partials that ring and fade. */
+function piano(freq: number, gain = 0.16, delay = 0, dur = 1.1) {
+  const c = ac();
+  if (!c || !master) return;
+  const v = vol();
+  if (!v) return;
+  const t = c.currentTime + delay;
+  const out = c.createGain();
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(Math.min(9000, freq * 7), t);
+  lp.frequency.exponentialRampToValueAtTime(Math.max(600, freq * 1.5), t + dur); // tone darkens as it fades
+  out.connect(lp).connect(master);
+  // partial: [multiple, level, decay factor] — upper partials die faster, slight stretch like real strings
+  const partials: [number, number, number][] = [[1, 1, 1], [2.003, 0.45, 0.7], [3.01, 0.22, 0.5], [4.02, 0.1, 0.35], [5.04, 0.05, 0.25]];
+  for (const [m, lvl, dk] of partials) {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq * m, t);
+    const d = dur * dk;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain * lvl * v, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(gain * lvl * v * 0.35, t + 0.09 + d * 0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + d + 0.03);
+  }
+  // hammer: a tiny felt thump
+  const len = Math.floor(c.sampleRate * 0.025);
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const bp = c.createBiquadFilter();
+  bp.type = 'bandpass'; bp.frequency.value = freq * 2; bp.Q.value = 1.2;
+  const hg = c.createGain();
+  hg.gain.value = gain * 0.25 * v;
+  src.connect(bp).connect(hg).connect(master);
+  src.start(t);
+}
+
+/** Notes for merges, 2 → C5 rising along a major pentatonic scale so any run sounds musical. */
+const PENTA = [0, 2, 4, 7, 9];
+function mergeNote(value: number) {
+  const step = Math.max(0, Math.round(Math.log2(Math.max(2, value))) - 1); // 2→0, 4→1, 8→2 …
+  const semis = 12 * Math.floor(step / 5) + PENTA[step % 5];
+  return 523.25 * Math.pow(2, Math.min(semis, 36) / 12);
+}
+
 export const sfx = {
-  move: () => noise(0.05, 0.05, 3000),
-  /** glass clink: a bright struck tone with inharmonic overtones, rising with the tile value */
+  /** slide: a light glass clink, pitch nudged each time so repeated swipes don't sound robotic */
+  move: () => {
+    const f = 2350 * (0.94 + Math.random() * 0.12);
+    tone(f, 0.11, 'sine', 0.05);
+    tone(f * 2.76, 0.06, 'sine', 0.018, 0.003);
+    noise(0.03, 0.025, 6000);
+  },
+  /** merge: one piano note per merge, higher for bigger tiles (2+2 → C5, 4+4 → D5, 8+8 → E5 …) */
   merge: (value: number) => {
-    const n = Math.log2(Math.max(2, value));
-    const f = 1050 * Math.pow(2, n / 12);
-    tone(f, 0.22, 'sine', 0.13);
-    tone(f * 2.76, 0.12, 'sine', 0.05, 0.004);
-    tone(f * 5.4, 0.06, 'sine', 0.025, 0.006);
-    noise(0.018, 0.03, 7000);
+    const f = mergeNote(value);
+    piano(f, 0.17);
+    if (value >= 128) piano(f / 2, 0.07, 0.004); // big tiles get an octave underneath
   },
   /** many panes breaking: a crash of high noise and falling tinkles */
   shatter: () => {

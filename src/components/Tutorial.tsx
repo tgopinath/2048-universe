@@ -60,7 +60,7 @@ export function Tutorial({ id, open, onClose }: { id: TutorialId; open: boolean;
     const r = move(state, d, rules);
     if (!r.moved) { sfx.invalid(); return; }
     const s = r.state;
-    r.bestMerge ? sfx.merge(r.bestMerge) : sfx.move();
+    sfx.move(); if (r.bestMerge) sfx.merge(r.bestMerge);
     setState(s);
     setLast(r);
     if (step.goal(s, r)) { setDone(true); sfx.achievement(); }

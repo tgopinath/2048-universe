@@ -261,7 +261,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     if (r.bestMerge >= 2048) { sfx.milestone(); haptic('heavy'); }
     else if (r.bestMerge >= 256) { sfx.bigMerge(r.bestMerge); sfx.merge(r.bestMerge); haptic('medium'); }
     else if (r.bestMerge) { sfx.merge(r.bestMerge); haptic('light'); }
-    else sfx.move();
+    sfx.move(); // every slide clinks like glass; merges add their piano note on top
     // every merge chips a few glass splinters off the new tile
     if (r.mergedIds.length) setTimeout(() => r.state.cells.forEach((c, i) => { if (c && r.mergedIds.includes(c.id)) boardRef.current?.shatter(i, c.v); }), 110);
     if (r.bestMerge >= 128) {
