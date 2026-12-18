@@ -176,7 +176,9 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 }
 /* a bright pinpoint reflection in the top-left corner */
 /* the number always sits above the glass, with a soft shadow so it reads on any tile colour */
-.tile-inner > .tile-num { position: relative; z-index: 3; text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 0 1px rgba(0,0,0,.35); }
+.tile-inner > .tile-num { position: relative; z-index: 3; }
+/* a crisp shadow only where numbers are white on bright glass (the default look); dark numbers stay sharp */
+:root[data-look="minimal"] [data-tiles="neon"] .tile-inner > .tile-num { text-shadow: 0 1px 1px rgba(0,0,0,.35); }
 .tile-inner > .tile-glass::before {
   content: ""; position: absolute; left: 14%; top: 9%; width: 18%; height: 9%; border-radius: 50%;
   background: rgba(255,255,255,.75); filter: blur(1px); transform: translate(calc(var(--gx, 0) * -40%), calc(var(--gy, 0) * -35%)) rotate(-24deg);
@@ -399,7 +401,7 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 /* ───────── day mode: no glows anywhere ─────────
    Turns off every box/text shadow (also inline ones), then restores only the
    solid, blur-free edges that carry meaning: 3D button ledges, level rings, tile outlines. */
-:root[data-mode="light"] *:not(.tile-inner):not(.tile-glass):not(.tile-num), :root[data-mode="light"] *::before, :root[data-mode="light"] *::after { box-shadow: none !important; text-shadow: none !important; }
+:root[data-mode="light"] *:not(.tile-inner):not(.tile-glass):not(.tile-num):not(.play-ctl), :root[data-mode="light"] *::before, :root[data-mode="light"] *::after { box-shadow: none !important; text-shadow: none !important; }
 :root[data-mode="light"] .btn-3d { box-shadow: 0 3px 0 #dddaec !important; }
 :root[data-mode="light"] .btn-3d.btn-neon { box-shadow: 0 3px 0 color-mix(in srgb, var(--accent-2) 65%, #1a1040) !important; }
 :root[data-mode="light"] .btn-3d:active { box-shadow: none !important; }
@@ -729,6 +731,11 @@ section, .grid > * { min-width: 0; }
 .play-count { background: var(--accent); color: #fff; }
 .play-label { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-mute); margin-bottom: 4px; }
 :root[data-mode="light"] .play-btn { background: #f2f1f8; color: #4a4a72; }
+/* under-board controls: solid, outlined and labelled so they read on any theme */
+.play-ctl { background: rgba(255, 255, 255, 0.14); border: 1.5px solid rgba(255, 255, 255, 0.28); color: #ffffff; }
+.play-ctl-label { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--color-sub); }
+:root[data-mode="light"] .play-ctl { background: #ffffff; border: 1.5px solid #c9cfe0; color: #1f2747; box-shadow: 0 2px 6px rgba(20, 30, 70, 0.12) !important; }
+:root[data-mode="light"] .play-ctl-label { color: #3d4566; }
 .score-pop-side { left: auto !important; right: -6px; top: 14px !important; transform: translateX(100%); animation-name: float-up-side !important; }
 @keyframes float-up-side { from { transform: translate(100%, 0); opacity: 1; } to { transform: translate(100%, -28px); opacity: 0; } }
 

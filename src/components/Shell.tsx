@@ -133,9 +133,10 @@ export function Shell({ children }: { children: ReactNode }) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
     // first gesture unlocks WebAudio
-    const unlock = () => { sfx.unlock(); window.removeEventListener('pointerdown', unlock); };
-    window.addEventListener('pointerdown', unlock);
-    return () => { remove?.(); offInsets?.(); window.removeEventListener('pointerdown', unlock); };
+    const EVENTS = ['touchend', 'pointerup', 'click', 'keydown'] as const;
+    const unlock = () => { if (sfx.unlock()) EVENTS.forEach((e) => window.removeEventListener(e, unlock, true)); };
+    EVENTS.forEach((e) => window.addEventListener(e, unlock, true));
+    return () => { remove?.(); offInsets?.(); EVENTS.forEach((e) => window.removeEventListener(e, unlock, true)); };
   }, []);
 
   const lvl = levelFromXp(p.xp);

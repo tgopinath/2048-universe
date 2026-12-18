@@ -99,7 +99,23 @@ export const sfx = {
   defeat: () => [440, 349, 294, 220].forEach((f, i) => tone(f, 0.32, 'sawtooth', 0.07, i * 0.14)),
   achievement: () => { tone(988, 0.15, 'sine', 0.15); tone(1319, 0.35, 'sine', 0.15, 0.12); },
   click: () => tone(700, 0.03, 'sine', 0.06),
-  unlock: () => {}, // primes the audio context on first gesture
+  /** Call from a tap: iOS only lets audio start inside a user gesture. Creates/resumes the
+   *  context and plays one silent sample. Returns true once audio is running. */
+  unlock: (): boolean => {
+    if (typeof navigator !== 'undefined') {
+      // iPhone: play game sounds even when the ringer switch is on silent
+      const as = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+      if (as) try { as.type = 'playback'; } catch {}
+    }
+    const c = ac();
+    if (!c || !master) return false;
+    try {
+      const b = c.createBuffer(1, 1, 22050);
+      const src = c.createBufferSource();
+      src.buffer = b; src.connect(master); src.start(0);
+    } catch {}
+    return c.state === 'running';
+  },
 };
 
 /** Gentle generative synthwave pad + arpeggio. */
