@@ -466,23 +466,28 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
           <motion.div className="force-dark fixed inset-0 z-[85] grid place-items-center bg-black/80 overflow-hidden px-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <motion.div className="absolute w-[160vmax] h-[160vmax]" style={{ background: 'conic-gradient(from 0deg, transparent, rgba(255,215,0,.25), transparent 20%, rgba(0,245,255,.2), transparent 40%, rgba(255,46,147,.22), transparent 60%)' }} animate={{ rotate: 360 }} transition={{ duration: 12, repeat: Infinity, ease: 'linear' }} />
             <Confetti />
-            <div className="relative text-center w-full max-w-sm">
-              <motion.div initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-display tracking-[0.35em] text-gold text-sm">TARGET REACHED</motion.div>
-              <motion.div initial={{ scale: 0.2, opacity: 0, rotate: -8 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ type: 'spring', damping: 9, stiffness: 160 }}
-                className="font-display font-black leading-none mt-2 text-[22vw] sm:text-[8rem]" style={{ color: '#FFF6C8', textShadow: '0 0 30px #FFD700, 0 0 80px #FF8A00' }}>
-                {cfg.objective.type === 'tile' ? cfg.objective.target : <Trophy className="w-28 h-28 mx-auto" />}
+            {/* the celebration sits on one solid card so every line and button reads clearly */}
+            <motion.div initial={{ y: 30, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ type: 'spring', damping: 18, stiffness: 200 }}
+              className="win-card relative text-center w-full max-w-sm rounded-[28px] px-5 pt-6 pb-5">
+              <div className="win-badge inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-display font-black text-[13px] tracking-[0.22em]"><Trophy className="w-4 h-4" />TARGET REACHED</div>
+              <motion.div initial={{ scale: 0.2, opacity: 0, rotate: -8 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ type: 'spring', damping: 9, stiffness: 160, delay: 0.1 }}
+                className="font-display font-black leading-none mt-4 text-[19vw] sm:text-[6.5rem]" style={{ color: '#FFF6C8', textShadow: '0 0 24px #FFD700, 0 0 60px #FF8A00' }}>
+                {cfg.objective.type === 'tile' ? cfg.objective.target : <Trophy className="w-24 h-24 mx-auto" />}
               </motion.div>
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mt-3 text-sub text-sm">
-                {prog.label} · score <b className="text-white">{fmt(state.score)}</b> in {state.moves} moves
+              <div className="grid grid-cols-3 gap-2 mt-5">
+                {[['Score', fmt(state.score)], ['Moves', String(state.moves)], ['Time', fmtSec(elapsed)]].map(([k, v]) => (
+                  <div key={k} className="win-stat rounded-2xl py-2.5"><div className="text-[10px] font-bold tracking-[0.18em] uppercase text-white/60">{k}</div><div className="font-hud font-bold text-lg text-white tabular-nums mt-0.5">{v}</div></div>
+                ))}
+              </div>
+              <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.35 }} className="mt-5 grid gap-2.5">
+                <Button icon={Zap} size="lg" className="w-full" onClick={() => { setTargetHit(false); setWonOnce(true); }}>Continue playing</Button>
+                <div className={cx('grid gap-2.5', onNext ? 'grid-cols-[1fr_auto]' : 'grid-cols-1')}>
+                  {onNext && <button className="win-secondary h-12 rounded-xl font-semibold inline-flex items-center justify-center gap-1.5 px-3 truncate" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); finish('won', state, false, true); onNext(); }}><ChevronRight className="w-4 h-4 shrink-0" /><span className="truncate">{nextLabel ?? 'Next challenge'}</span></button>}
+                  <button aria-label="Share result" className="win-secondary h-12 rounded-xl font-semibold inline-flex items-center justify-center gap-1.5 px-4" onClick={() => { sfx.click(); shareResult(); }}><Share2 className="w-4 h-4" />{onNext ? '' : 'Share result'}</button>
+                </div>
+                <button className="win-finish h-12 rounded-xl font-semibold" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); finish('won', state); }}>Finish and see results</button>
               </motion.div>
-              <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.7 }} className="mt-7 grid gap-2.5">
-                {onNext && (
-                  <Button icon={ChevronRight} size="lg" onClick={() => { setTargetHit(false); setWonOnce(true); finish('won', state, false, true); onNext(); }}>{nextLabel ?? 'Next challenge'}</Button>
-                )}
-                <Button icon={Zap} size="lg" variant={onNext ? 'ghost' : 'neon'} onClick={() => { setTargetHit(false); setWonOnce(true); }}>Continue playing</Button>
-                <button className="text-sm text-sub hover:text-white underline-offset-4 hover:underline py-1" onClick={() => { setTargetHit(false); setWonOnce(true); finish('won', state); }}>Finish and see results</button>
-              </motion.div>
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

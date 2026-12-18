@@ -777,3 +777,11 @@ section, .grid > * { min-width: 0; }
 .voice-off { background: rgba(255,255,255,.14); }
 :root[data-mode="light"] .voice-on { box-shadow: none; }
 .voice-focus { outline: 3px solid var(--accent) !important; outline-offset: 3px !important; border-radius: 14px; transition: outline-offset .15s; }
+/* target reached card */
+.win-card { background: linear-gradient(180deg, #1c1f3a, #12142a); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+.win-badge { background: linear-gradient(90deg, #ffd23f, #ff9f1c); color: #2a1600; box-shadow: 0 4px 14px rgba(255,170,30,.35); }
+.win-stat { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08); }
+.win-secondary { background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.25); color: #fff; }
+.win-secondary:active { transform: scale(.97); }
+.win-finish { background: transparent; border: 1.5px solid #ff5470; color: #ff7b8f; }
+.win-finish:active { transform: scale(.97); background: rgba(255,84,112,.08); }
