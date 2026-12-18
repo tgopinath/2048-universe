@@ -100,6 +100,7 @@ export function Shell({ children }: { children: ReactNode }) {
   // native shell: Android back button, status bar; web: service worker
   useEffect(() => {
     let remove: (() => void) | undefined;
+    let offInsets: (() => void) | undefined;
     if (isNative()) {
       import('@capacitor/app').then(({ App }) => {
         App.addListener('backButton', ({ canGoBack }) => {
@@ -108,13 +109,33 @@ export function Shell({ children }: { children: ReactNode }) {
         }).then((h) => { remove = () => h.remove(); });
       });
       import('@capacitor/status-bar').then(({ StatusBar, Style }) => { StatusBar.setStyle({ style: Style.Dark }).catch(() => {}); StatusBar.setBackgroundColor?.({ color: '#050510' }).catch(() => {}); });
+      // Some phones draw the app under the status bar without reporting its height.
+      // If the page fills the whole screen and no inset is reported, reserve space ourselves.
+      const fixInsets = () => {
+        const root = document.documentElement;
+        root.style.setProperty('--safe-floor-top', '0px');
+        root.style.setProperty('--safe-floor-bottom', '0px');
+        if (!/android/i.test(navigator.userAgent)) return;
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;visibility:hidden;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)';
+        document.body.appendChild(probe);
+        const cs = getComputedStyle(probe);
+        const top = parseFloat(cs.paddingTop) || 0, bottom = parseFloat(cs.paddingBottom) || 0;
+        probe.remove();
+        const fullScreen = window.screen.height - window.innerHeight < 8;
+        root.style.setProperty('--safe-floor-top', fullScreen && top < 1 ? '28px' : '0px');
+        root.style.setProperty('--safe-floor-bottom', fullScreen && bottom < 1 ? '16px' : '0px');
+      };
+      const t = setTimeout(fixInsets, 600);
+      window.addEventListener('resize', fixInsets);
+      offInsets = () => { clearTimeout(t); window.removeEventListener('resize', fixInsets); };
     } else if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
     // first gesture unlocks WebAudio
     const unlock = () => { sfx.unlock(); window.removeEventListener('pointerdown', unlock); };
     window.addEventListener('pointerdown', unlock);
-    return () => { remove?.(); window.removeEventListener('pointerdown', unlock); };
+    return () => { remove?.(); offInsets?.(); window.removeEventListener('pointerdown', unlock); };
   }, []);
 
   const lvl = levelFromXp(p.xp);

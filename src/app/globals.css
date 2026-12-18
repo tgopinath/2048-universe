@@ -25,8 +25,11 @@
 
 :root {
   color-scheme: dark;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* status bar / notch / gesture bar space. Takes the largest of: the browser's own value,
+     the value Capacitor injects on Android (env() reads 0 in some Android WebViews),
+     and a floor set from JS when the app is drawn under an unreported status bar. */
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), var(--safe-floor-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px), var(--safe-floor-bottom, 0px));
   --accent: #00f5ff;
   --accent-2: #9d4edd;
 }
