@@ -72,7 +72,7 @@ export function stars(cfg: GameConfig, s: GameState, elapsedSec: number): number
 // ---------- presets ----------
 
 export function classicConfig(seed: number): GameConfig {
-  return { mode: 'classic', title: 'Classic', rules: { ...DEFAULT_RULES, sweep: SWEEP_AT }, objective: { type: 'tile', target: 2048 }, seed, undo: 3, hints: 3, continueAfterWin: true };
+  return { mode: 'classic', title: 'Classic', rules: { ...DEFAULT_RULES, sweep: 512, sweepDiv: 256 }, objective: { type: 'tile', target: 2048 }, seed, undo: 3, hints: 3, continueAfterWin: true };
 }
 
 /** Classic on other board sizes. Targets grow with the board; you can keep playing after them. */

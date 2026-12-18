@@ -39,7 +39,7 @@ export function twistText(cfg: GameConfig): string[] {
   if (r.special?.x2) out.push('×2 tiles');
   if (r.reverse) out.push('Reversed controls');
   if (r.gravity) out.push('Gravity');
-  if (r.sweep) out.push('64 clears 2s, 128 clears 4s…');
+  if (r.sweep) { const d = r.sweepDiv ?? 32; out.push(`${n(r.sweep)} clears ${r.sweep / d}s, ${n(r.sweep * 2)} clears ${(r.sweep * 2) / d}s…`); }
   if (r.sweep) out.push('New tiles start at 4 from 64, at 8 from 512');
   return out;
 }

@@ -279,7 +279,7 @@ export function move(prev: GameState, input: Dir, rules: Rules): MoveResult {
   // 64 clears the 2s, 128 the 4s, 256 the 8s, and so on
   let swept: MoveResult['swept'];
   if (rules.sweep && r.bestMerge >= rules.sweep && r.bestMerge > prev.maxTile) {
-    const value = r.bestMerge / 32;
+    const value = r.bestMerge / (rules.sweepDiv ?? 32);
     const tiles: Array<{ id: number; v: number; at: number }> = [];
     s.cells.forEach((c, i) => { if (c && c.k === 'n' && c.v === value) { tiles.push({ id: c.id, v: c.v, at: i }); s.cells[i] = null; } });
     if (tiles.length) swept = { tiles, value };

@@ -46,6 +46,8 @@ export interface Rules {
   /** clear-out: when a merge makes a new biggest tile of at least this value, every tile
    *  32× smaller is removed (64 → the 2s, 128 → the 4s, …). Repeats for each new record. */
   sweep?: number;
+  /** clear-out ratio: the new record ÷ this is the value removed (default 32: 64 → 2s). Classic uses 256: 512 → 2s */
+  sweepDiv?: number;
   /** pre-placed tiles: [index, tile-without-id] */
   preset?: Array<[number, Omit<Tile, 'id'>]>;
 }

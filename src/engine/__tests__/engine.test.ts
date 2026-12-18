@@ -269,7 +269,7 @@ describe('clear-out (sweep)', () => {
     expect(move(st, 'left', R).swept).toBeUndefined();
   });
   it('is on only in Classic and the 4×4-and-up board sizes', () => {
-    expect(classicConfig(1).rules.sweep).toBe(64);
+    expect(classicConfig(1).rules.sweep).toBe(512);
     expect(sizeConfig(1, 5).rules.sweep).toBe(64);
     expect(sizeConfig(1, 3).rules.sweep).toBeUndefined();
     expect(timeAttackConfig(1, 30).rules.sweep).toBeUndefined();
@@ -291,6 +291,18 @@ describe('clear-out (sweep)', () => {
     expect([...spawns(R, 64)].sort((a, b) => a - b)).toEqual([4, 8]);
     expect([...spawns(R, 512)].sort((a, b) => a - b)).toEqual([8, 16]);
     expect(spawns({ ...R, sweep: undefined }, 512).has(2)).toBe(true);
+  });
+  it('Classic: 512 clears the 2s, 1024 the 4s, 2048 the 8s', () => {
+    const C = { ...classicConfig(1).rules, spawnCount: 0, startTiles: 0 };
+    const at = (big: number, prevMax: number) => {
+      const st = board([[big / 2, big / 2, 0, 0], [2, 4, 8, 0], [2, 4, 8, 0], [0, 0, 0, 0]]);
+      st.maxTile = prevMax;
+      return move(st, 'left', C).swept?.value;
+    };
+    expect(at(512, 256)).toBe(2);
+    expect(at(1024, 512)).toBe(4);
+    expect(at(2048, 1024)).toBe(8);
+    expect(at(256, 128)).toBeUndefined();
   });
   it('is off when the rule is not set', () => {
     const st = board([[32, 32, 0, 0], [2, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
