@@ -21,6 +21,38 @@ interface Props {
 const TILE_COLORS: Record<number, string> = { 2: '#00F5FF', 4: '#00F5FF', 8: '#276BFF', 16: '#4a47ff', 32: '#9D4EDD', 64: '#C77DFF', 128: '#ff3bd4', 256: '#FF2E93', 512: '#FF8A00', 1024: '#FFD700', 2048: '#FFF3B0' };
 export const tileColor = (v: number) => TILE_COLORS[v] ?? '#FF2E93';
 
+/** Tilt light: the phone's orientation moves the glass reflection on every board.
+ *  iOS asks for motion permission, which must come from a tap, so it is requested on the first tap. */
+let tiltStarted = false;
+function startTilt() {
+  if (tiltStarted || typeof window === 'undefined') return;
+  tiltStarted = true;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+  const step = () => {
+    if (document.documentElement.dataset.motion === 'reduced') { raf = 0; return; }
+    cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18;
+    document.querySelectorAll<HTMLElement>('.board').forEach((b) => { b.style.setProperty('--gx', cx.toFixed(3)); b.style.setProperty('--gy', cy.toFixed(3)); });
+    raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.004 ? requestAnimationFrame(step) : 0;
+  };
+  const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+  const on = (e: DeviceOrientationEvent) => {
+    if (e.gamma == null || e.beta == null) return;
+    tx = clamp(e.gamma / 30); // left / right tilt
+    ty = clamp((e.beta - 40) / 30); // forward / back, around a normal holding angle
+    if (!raf) raf = requestAnimationFrame(step);
+  };
+  const listen = () => window.addEventListener('deviceorientation', on);
+  const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
+  if (DOE && typeof DOE.requestPermission === 'function') {
+    const ask = () => {
+      window.removeEventListener('touchend', ask); window.removeEventListener('click', ask);
+      DOE.requestPermission!().then((r) => { if (r === 'granted') listen(); }).catch(() => {});
+    };
+    window.addEventListener('touchend', ask); window.addEventListener('click', ask);
+  } else listen();
+}
+
 export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last, onMove, hint, skin = 'default', tiles = 'neon', compact, dim, label }, ref) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -30,6 +62,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
   const [shaking, setShaking] = useState(false);
   const n = state.size;
 
+  useEffect(() => { startTilt(); }, []);
   useLayoutEffect(() => {
     const el = boxRef.current;
     if (!el) return;
@@ -187,7 +220,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
         aria-label={special ? t.k : String(t.v)}>
         <div className="tile-inner">
           {t.k === 'n' && <i className="tile-glass" aria-hidden />}
-          {t.k === 'n' && <span>{t.v}</span>}
+          {t.k === 'n' && <span className="tile-num">{t.v}</span>}
           {t.k === 'n' && t.x2 && <span className="x2-badge">×2</span>}
           {t.k === 'lock' && <div className="grid place-items-center gap-[6%]"><Lock style={{ width: cell * 0.34, height: cell * 0.34 }} /><span className="flex gap-1">{Array.from({ length: t.c ?? 1 }, (_, i) => <i key={i} className="block rounded-full bg-sub" style={{ width: cell * 0.07, height: cell * 0.07 }} />)}</span></div>}
           {t.k === 'ice' && <div className="grid place-items-center"><Snowflake className="absolute opacity-30" style={{ width: cell * 0.8, height: cell * 0.8 }} /><span className="relative">{t.v}</span><span className="absolute bottom-[8%] text-[0.3em] font-display">{t.c}</span></div>}
