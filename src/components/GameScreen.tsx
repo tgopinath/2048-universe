@@ -73,8 +73,11 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
   const [modesOpen, setModesOpen] = useState(false);
   const [adOpen, setAdOpen] = useState(false);
   const [adDoubled, setAdDoubled] = useState(false);
-  /** mission briefing shown before the first game of this screen */
-  const [briefOpen, setBriefOpen] = useState(true);
+  /** mission briefing shown before the first game of this screen — skipped when the player came here with "Next level" */
+  const [briefOpen, setBriefOpen] = useState(() => {
+    try { return !sessionStorage.getItem('u2048-skip-brief'); } catch { return true; }
+  });
+  useEffect(() => { try { sessionStorage.removeItem('u2048-skip-brief'); } catch {} }, []);
   const world = cfg.level ? levelWorld(cfg.level) : null;
   const [tutorialOpen, setTutorialOpen] = useState(() => !!(world?.tutorial && cfg.level && (cfg.level - 1) % 10 === 0 && !getData().tutorialsSeen[world.tutorial]));
 
