@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, Pause, Play, Undo2, Lightbulb, RotateCcw, Volume2, VolumeX, Trophy, Star, Share2, Film, Home,
+  ArrowLeft, Pause, Play, Undo2, Lightbulb, RotateCcw, Volume2, VolumeX, Trophy, Star, Share2, Film, Home, X,
   ChevronRight, Timer, Footprints, Target, Ghost, Bot, Zap, Skull, LayoutGrid, Grid3x3, Lock, PlayCircle,
 } from 'lucide-react';
 import {
@@ -463,31 +463,33 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
       {/* target reached: celebration + choice */}
       <AnimatePresence>
         {targetHit && (
-          <motion.div className="force-dark fixed inset-0 z-[85] grid place-items-center bg-black/80 overflow-hidden px-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="force-dark fixed inset-0 z-[999] grid place-items-center bg-black/80 overflow-hidden px-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <motion.div className="absolute w-[160vmax] h-[160vmax]" style={{ background: 'conic-gradient(from 0deg, transparent, rgba(255,215,0,.25), transparent 20%, rgba(0,245,255,.2), transparent 40%, rgba(255,46,147,.22), transparent 60%)' }} animate={{ rotate: 360 }} transition={{ duration: 12, repeat: Infinity, ease: 'linear' }} />
-            <Confetti />
             {/* the celebration sits on one solid card so every line and button reads clearly */}
             <motion.div initial={{ y: 30, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ type: 'spring', damping: 18, stiffness: 200 }}
               className="win-card relative text-center w-full max-w-sm rounded-[28px] px-5 pt-6 pb-5">
+              <button aria-label="Close and keep playing" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); }}
+                className="absolute top-3 right-3 w-9 h-9 grid place-items-center rounded-full text-white/70 active:bg-white/10"><X className="w-5 h-5" /></button>
               <div className="win-badge inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-display font-black text-[13px] tracking-[0.22em]"><Trophy className="w-4 h-4" />TARGET REACHED</div>
               <motion.div initial={{ scale: 0.2, opacity: 0, rotate: -8 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ type: 'spring', damping: 9, stiffness: 160, delay: 0.1 }}
                 className="font-display font-black leading-none mt-4 text-[19vw] sm:text-[6.5rem]" style={{ color: '#FFF6C8', textShadow: '0 0 24px #FFD700, 0 0 60px #FF8A00' }}>
                 {cfg.objective.type === 'tile' ? cfg.objective.target : <Trophy className="w-24 h-24 mx-auto" />}
               </motion.div>
-              <div className="grid grid-cols-3 gap-2 mt-5">
+              <div className="grid grid-cols-3 mt-5 divide-x divide-white/10">
                 {[['Score', fmt(state.score)], ['Moves', String(state.moves)], ['Time', fmtSec(elapsed)]].map(([k, v]) => (
-                  <div key={k} className="win-stat rounded-2xl py-2.5"><div className="text-[10px] font-bold tracking-[0.18em] uppercase text-white/60">{k}</div><div className="font-hud font-bold text-lg text-white tabular-nums mt-0.5">{v}</div></div>
+                  <div key={k}><div className="text-[10px] font-bold tracking-[0.18em] uppercase text-white/55">{k}</div><div className="font-hud font-bold text-lg text-white tabular-nums mt-0.5">{v}</div></div>
                 ))}
               </div>
-              <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.35 }} className="mt-5 grid gap-2.5">
+              <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.35 }} className="mt-6">
                 <Button icon={Zap} size="lg" className="w-full" onClick={() => { setTargetHit(false); setWonOnce(true); }}>Continue playing</Button>
-                <div className={cx('grid gap-2.5', onNext ? 'grid-cols-[1fr_auto]' : 'grid-cols-1')}>
-                  {onNext && <button className="win-secondary h-12 rounded-xl font-semibold inline-flex items-center justify-center gap-1.5 px-3 truncate" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); finish('won', state, false, true); onNext(); }}><ChevronRight className="w-4 h-4 shrink-0" /><span className="truncate">{nextLabel ?? 'Next challenge'}</span></button>}
-                  <button aria-label="Share result" className="win-secondary h-12 rounded-xl font-semibold inline-flex items-center justify-center gap-1.5 px-4" onClick={() => { sfx.click(); shareResult(); }}><Share2 className="w-4 h-4" />{onNext ? '' : 'Share result'}</button>
+                <div className="flex items-center justify-center gap-1 mt-3">
+                  {onNext && <button className="win-link" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); finish('won', state, false, true); onNext(); }}>{nextLabel ?? 'Next challenge'}<ChevronRight className="w-4 h-4" /></button>}
+                  <button aria-label="Share result" className="win-link" onClick={() => { sfx.click(); shareResult(); }}><Share2 className="w-4 h-4" />Share</button>
                 </div>
-                <button className="win-finish h-12 rounded-xl font-semibold" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); finish('won', state); }}>Finish and see results</button>
+                <button className="win-link win-link-red mx-auto mt-1" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); finish('won', state); }}>Finish and see results</button>
               </motion.div>
             </motion.div>
+            <Confetti />
           </motion.div>
         )}
       </AnimatePresence>
@@ -650,7 +652,7 @@ function Confetti() {
   const reduced = typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced');
   if (reduced) return null;
   return (
-    <div className="absolute inset-0 pointer-events-none" aria-hidden>
+    <div className="fixed inset-0 pointer-events-none z-[1000]" aria-hidden>
       {pieces.map((p, i) => (
         <motion.span key={i} className="absolute top-0 block rounded-[2px]" style={{ left: `${p.x}%`, width: p.w, height: p.w * 0.45, background: p.color, boxShadow: `0 0 6px ${p.color}` }}
           initial={{ y: '-10vh', x: 0, rotate: 0, opacity: 1 }} animate={{ y: '110vh', x: `${p.drift}vw`, rotate: p.r }} transition={{ duration: p.d, delay: p.delay, ease: 'easeIn', repeat: Infinity, repeatDelay: 0.3 }} />

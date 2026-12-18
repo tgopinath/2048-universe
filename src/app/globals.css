@@ -785,3 +785,6 @@ section, .grid > * { min-width: 0; }
 .win-secondary:active { transform: scale(.97); }
 .win-finish { background: transparent; border: 1.5px solid #ff5470; color: #ff7b8f; }
 .win-finish:active { transform: scale(.97); background: rgba(255,84,112,.08); }
+.win-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 12px; font-weight: 600; color: #fff; }
+.win-link:active { background: rgba(255,255,255,.08); }
+.win-link-red { color: #ff6b81; }
