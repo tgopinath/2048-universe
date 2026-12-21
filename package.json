@@ -33,6 +33,7 @@
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/share": "^8.0.3",
     "@capacitor/status-bar": "^8.0.4",
+    "@capawesome/capacitor-app-update": "8.1.1",
     "@supabase/supabase-js": "^2.120.0",
     "firebase": "^12.19.0",
     "framer-motion": "^14.14.0",

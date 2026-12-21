@@ -18,6 +18,7 @@ import { initAccount } from '@/lib/account';
 import { ensureWallet } from '@/lib/economy';
 import { lookOf } from '@/lib/looks';
 import { WalletPill } from './Wallet';
+import { initAppUpdates } from '@/lib/app-update';
 
 const SIDE = [
   { href: '/', label: 'Home', icon: Home },
@@ -71,7 +72,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const full = FULLSCREEN.some((f) => norm.startsWith(f));
   const isActive = (href: string, also: string[] = []) => (href === '/' ? norm === '/' : norm.startsWith(href) || also.some((a) => norm.startsWith(a)));
 
-  useEffect(() => { setMounted(true); ensureWallet(); initBaniantree(); initAccount(); unlockLevelAvatars(); }, []);
+  useEffect(() => { setMounted(true); ensureWallet(); initBaniantree(); initAccount(); unlockLevelAvatars(); initAppUpdates(); }, []);
   // a fresh app launch goes straight to a Classic board (once per launch; the menus are a back-tap away)
   useEffect(() => {
     try {

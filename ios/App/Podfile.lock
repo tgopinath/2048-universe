@@ -39,6 +39,8 @@ PODS:
     - Capacitor
   - CapacitorStatusBar (8.0.4):
     - Capacitor
+  - CapawesomeCapacitorAppUpdate (8.1.1):
+    - Capacitor
   - FirebaseAppCheckInterop (12.19.0)
   - FirebaseAuth (12.19.0):
     - FirebaseAppCheckInterop (~> 12.19.0)
@@ -110,6 +112,7 @@ DEPENDENCIES:
   - "CapacitorHaptics (from `../../node_modules/@capacitor/haptics`)"
   - "CapacitorShare (from `../../node_modules/@capacitor/share`)"
   - "CapacitorStatusBar (from `../../node_modules/@capacitor/status-bar`)"
+  - "CapawesomeCapacitorAppUpdate (from `../../node_modules/@capawesome/capacitor-app-update`)"
 
 SPEC REPOS:
   trunk:
@@ -150,6 +153,8 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor/share"
   CapacitorStatusBar:
     :path: "../../node_modules/@capacitor/status-bar"
+  CapawesomeCapacitorAppUpdate:
+    :path: "../../node_modules/@capawesome/capacitor-app-update"
 
 SPEC CHECKSUMS:
   AppAuth: 3a08d0739dfbebc98104f5baa69d23201122bfd9
@@ -163,6 +168,7 @@ SPEC CHECKSUMS:
   CapacitorHaptics: 4e1e84c2b74fb5918e403fb8f0e73a07d05937df
   CapacitorShare: c19ef886b846555a4eca4f085d4414b6cac91d4b
   CapacitorStatusBar: 9b98299f3d119657ea338c047e0b876714c213ad
+  CapawesomeCapacitorAppUpdate: e4fdbd9a7ceb174581fa9dd4308a1981fb29b93c
   FirebaseAppCheckInterop: bd4b791ffaed7ae719304af6369d243ddee5e4a0
   FirebaseAuth: 8c38236f67e5e3dd6aacf3e0c46b3eed31e9c820
   FirebaseAuthInterop: f1ad187a0052276ad49a990538accfdf36fc595d
@@ -179,6 +185,6 @@ SPEC CHECKSUMS:
   PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
   RecaptchaInterop: 11e0b637842dfb48308d242afc3f448062325aba
 
-PODFILE CHECKSUM: 449592867becd5e2c8debb9d724fb48ebc82cbde
+PODFILE CHECKSUM: ba71886da71de4fca650bfac9945e70406977ae7
 
 COCOAPODS: 1.17.0
