@@ -27,8 +27,13 @@ export default function PrivacyPage() {
       <h2 className="mt-8 text-xl font-semibold">Ads and tracking</h2>
       <p className="mt-2">The app has no ads, no advertising ID and no third-party tracking.</p>
 
-      <h2 className="mt-8 text-xl font-semibold">Deleting your data</h2>
-      <p className="mt-2">You can clear everything on your device from Settings. To delete the progress saved with your Google sign-in, email <a className="underline" href={`mailto:${CONTACT}`}>{CONTACT}</a> from that account and we will delete it within 30 days.</p>
+      <h2 id="delete-account" className="mt-8 text-xl font-semibold">Deleting your account and data</h2>
+      <p className="mt-2">To delete your 2048 Universe account and everything saved with it:</p>
+      <ol className="mt-2 list-decimal space-y-1 pl-6">
+        <li>Email <a className="underline" href={`mailto:${CONTACT}?subject=Delete%20my%202048%20Universe%20account`}>{CONTACT}</a> from the Google account you signed in with, with the subject &ldquo;Delete my 2048 Universe account&rdquo;.</li>
+        <li>We delete your account record, name, email address, profile picture, user ID and saved game progress within 30 days, and reply to confirm. Nothing is kept afterwards.</li>
+        <li>To clear the data stored on your phone, open the app and use Settings › Reset progress, or uninstall the app.</li>
+      </ol>
 
       <h2 className="mt-8 text-xl font-semibold">Children</h2>
       <p className="mt-2">The game is meant for people aged 13 and over. We do not knowingly collect data from children under 13.</p>
