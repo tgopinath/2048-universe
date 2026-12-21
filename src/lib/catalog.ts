@@ -13,9 +13,9 @@ export interface ModeCard { id: string; name: string; tag: string; desc: string;
 
 export const MODES: ModeCard[] = [
   { id: 'classic', name: 'Classic', tag: 'Endless', desc: 'Pure merging. No timer. Chase 2048 and beyond.', icon: Inf, color: '#00F5FF', href: '/game/?m=classic' },
+  { id: 'battle', name: 'Multiplayer', tag: '1v1 · 2v2', desc: 'Same seed, live scores, real opponents.', icon: Swords, color: '#FF2E93', href: '/battle/', online: true },
   { id: 'time', name: 'Time Attack', tag: '15 levels', desc: 'Hit the target tile before the clock runs out.', icon: Timer, color: '#FF8A00', href: '/play/time/' },
   { id: 'level', name: 'Level Journey', tag: '2,600 levels', desc: '260 worlds, each harder than the last. Years of play.', icon: Map, color: '#9D4EDD', href: '/campaign/' },
-  { id: 'battle', name: 'Multiplayer', tag: '1v1 · 2v2', desc: 'Same seed, live scores, real opponents.', icon: Swords, color: '#FF2E93', href: '/battle/', online: true },
   { id: 'survival', name: 'Survival', tag: '10 levels + endless', desc: 'Spawns ramp up and locks rain down. Last as long as you can.', icon: ShieldAlert, color: '#39FF14', href: '/play/survival/' },
   { id: 'daily', name: 'Daily Challenge', tag: '3 attempts', desc: 'One board for the whole world, every day.', icon: CalendarDays, color: '#FFD700', href: '/game/?m=daily' },
   { id: 'challenge', name: 'Friend Challenge', tag: 'Share a link', desc: 'Set a target and time, send it on WhatsApp.', icon: Users, color: '#276BFF', href: '/challenge/' },
