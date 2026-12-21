@@ -6,6 +6,7 @@ import { buy, canAfford } from '@/lib/economy';
 import { Rail, cx, useToast } from './ui';
 import { Coin, GemIcon } from './Wallet';
 import { sfx } from '@/lib/sound';
+import { FEATURES } from '@/lib/features';
 
 /** Pick the app look. Each preview shows its own background, font and tiles. */
 export function ThemePicker() {
@@ -14,7 +15,7 @@ export function ThemePicker() {
   const current = p.settings.look ?? 'minimal';
   const choose = (l: Look) => {
     if (!lookOwned(p.inventory, l)) {
-      if (!l.price || !canAfford(p, l.price)) { toast({ title: 'Not enough yet', body: 'Win games or watch an ad in the Shop to earn more.', tone: 'pink' }); return; }
+      if (!l.price || !canAfford(p, l.price)) { toast({ title: 'Not enough yet', body: FEATURES.ads ? 'Win games or watch an ad in the Shop to earn more.' : 'Win games and claim missions to earn more.', tone: 'pink' }); return; }
       buy(`look:${l.id}`, l.price);
       sfx.achievement();
       toast({ title: `${l.name} unlocked`, tone: 'green' });

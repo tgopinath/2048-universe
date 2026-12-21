@@ -26,6 +26,7 @@ import { endReason, goalText, limitText } from '@/lib/rules-text';
 import { worldStars, WORLD_STAR_GATE } from '@/lib/levels';
 import { adsLeftToday } from '@/lib/economy';
 import { Coin, GemIcon, RewardedAd } from './Wallet';
+import { FEATURES } from '@/lib/features';
 
 const QUICK_MODES = MODES.filter((m) => !m.online && ['classic', 'time', 'level', 'survival', 'daily', 'size', 'ai', 'challenge'].includes(m.id));
 
@@ -549,7 +550,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
                 {result.coins > 0 && <span className="inline-flex items-center gap-1"><Coin className="w-4 h-4" />+{result.coins + (adDoubled ? result.coins : 0)}</span>}
                 {result.gems > 0 && <span className="inline-flex items-center gap-1"><GemIcon className="w-4 h-4" />+{result.gems}</span>}
               </div>
-              {result.coins > 0 && !adDoubled && adsLeftToday(player) > 0 && (
+              {FEATURES.ads && result.coins > 0 && !adDoubled && adsLeftToday(player) > 0 && (
                 <button onClick={() => setAdOpen(true)} className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 h-8 !text-[13px] font-semibold bg-[#ffc83d]/15 text-[#c98a00] border border-[#ffc83d]/40"><PlayCircle className="w-4 h-4" />Watch ad · +{result.coins} more coins</button>
               )}
             </div>
@@ -587,7 +588,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
         )}
       </Modal>
 
-      <RewardedAd open={adOpen} bonusCoins={result?.coins} onClose={() => setAdOpen(false)} onReward={() => setAdDoubled(true)} />
+      {FEATURES.ads && <RewardedAd open={adOpen} bonusCoins={result?.coins} onClose={() => setAdOpen(false)} onReward={() => setAdDoubled(true)} />}
 
       {world?.tutorial && <Tutorial id={world.tutorial} open={tutorialOpen} onClose={() => { setTutorialOpen(false); update((p) => { p.tutorialsSeen[world.tutorial!] = true; }); }} />}
     </div>

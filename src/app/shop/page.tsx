@@ -9,6 +9,7 @@ import { usePlayer, update } from '@/lib/store';
 import { COSMETICS, type Cosmetic } from '@/lib/progression';
 import { AD, COSMETIC_PRICES, MODE_ITEMS, PACKS, adsLeftToday, buy, canAfford, coinsOf, gemsOf, owns, type Price } from '@/lib/economy';
 import { sfx } from '@/lib/sound';
+import { FEATURES } from '@/lib/features';
 
 function PriceTag({ p }: { p: Price }) {
   return (
@@ -31,7 +32,7 @@ function Shop() {
 
   const purchase = (id: string, name: string, price: Price) => {
     if (owns(p, id)) return;
-    if (!buy(id, price)) { toast({ title: 'Not enough yet', body: 'Win games, claim missions or watch an ad to earn more.', tone: 'pink' }); return; }
+    if (!buy(id, price)) { toast({ title: 'Not enough yet', body: FEATURES.ads ? 'Win games, claim missions or watch an ad to earn more.' : 'Win games and claim missions to earn more.', tone: 'pink' }); return; }
     sfx.achievement();
     toast({ title: `${name} unlocked`, tone: 'green' });
   };
@@ -62,7 +63,7 @@ function Shop() {
         </div>
       </div>
 
-      <section>
+      {FEATURES.ads && <section>
         <SectionTitle kicker="Free">Earn more</SectionTitle>
         <Card className="p-4 flex items-center gap-4">
           <img src="/art/rewards.jpg" alt="" className="w-14 h-14 rounded-2xl object-cover shrink-0" />
@@ -72,7 +73,7 @@ function Shop() {
           </div>
           <Button size="sm" disabled={left <= 0} onClick={() => setAd(true)}>Watch</Button>
         </Card>
-      </section>
+      </section>}
 
       <section>
         <SectionTitle kicker="Gems">Unlock modes</SectionTitle>
@@ -141,7 +142,7 @@ function Shop() {
         </div>
       </section>
 
-      <RewardedAd open={ad} onClose={() => setAd(false)} onReward={(r) => toast({ title: `+${r.coins} coins${r.gems ? ` · +${r.gems} gem` : ''}`, tone: 'gold' })} />
+      {FEATURES.ads && <RewardedAd open={ad} onClose={() => setAd(false)} onReward={(r) => toast({ title: `+${r.coins} coins${r.gems ? ` · +${r.gems} gem` : ''}`, tone: 'gold' })} />}
     </div>
   );
 }
