@@ -31,8 +31,9 @@ android {
     buildTypes {
         release {
             if (project.hasProperty('u2048.release.storeFile')) signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8 code shrinking keeps the Play bundle small (AdMob's SDK is large); libraries ship their own keep rules.
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }

@@ -1,7 +1,7 @@
 'use client';
 // Google AdMob rewarded ads — Android app only. The website and iOS show no ads.
 // Opt-in only: an ad plays when the player taps "Watch ad", and the reward is paid when AdMob says it was earned.
-import { AdMob, AdmobConsentStatus } from '@capacitor-community/admob';
+import { AdMob, AdmobConsentStatus, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { FEATURES } from './features';
 import { isNative, platform } from './platform';
 
@@ -44,13 +44,23 @@ export function initAds(): Promise<boolean> {
 /** Load and show one rewarded ad. Resolves true only if the player earned the reward. */
 export async function showRewarded(): Promise<boolean> {
   if (!(await initAds())) return false;
+  let earned = false;
+  let done: (v: boolean) => void = () => {};
+  const finished = new Promise<boolean>((r) => { done = r; });
+  // showRewardVideoAd only settles when the reward is earned, so closing the ad early is caught via the Dismissed event.
+  const subs = await Promise.all([
+    AdMob.addListener(RewardAdPluginEvents.Rewarded, () => { earned = true; done(true); }),
+    AdMob.addListener(RewardAdPluginEvents.Dismissed, () => { setTimeout(() => done(earned), 400); }),
+    AdMob.addListener(RewardAdPluginEvents.FailedToShow, () => done(false)),
+  ]);
   try {
     const adId = rewardedUnit();
     await AdMob.prepareRewardVideoAd({ adId, isTesting: adId === TEST_REWARDED });
-    // Resolves when AdMob reports the reward as earned; rejects if the player closes the ad early or it fails.
-    await AdMob.showRewardVideoAd();
-    return true;
+    AdMob.showRewardVideoAd().then(() => { earned = true; done(true); }, () => done(earned));
+    return await finished;
   } catch {
     return false;
+  } finally {
+    subs.forEach((s) => s.remove());
   }
 }
