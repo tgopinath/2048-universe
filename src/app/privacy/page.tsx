@@ -24,8 +24,8 @@ export default function PrivacyPage() {
       <h2 className="mt-8 text-xl font-semibold">Microphone</h2>
       <p className="mt-2">The app includes an optional voice-control feature that can ask for microphone access. It is turned off in the current version. When it is used, speech is turned into words by your phone&apos;s own speech recognition to understand moves like &ldquo;left&rdquo; or &ldquo;up&rdquo;; we do not record or store audio.</p>
 
-      <h2 className="mt-8 text-xl font-semibold">Ads and tracking</h2>
-      <p className="mt-2">The app has no ads, no advertising ID and no third-party tracking.</p>
+      <h2 className="mt-8 text-xl font-semibold">Ads</h2>
+      <p className="mt-2">The Android app can show an optional rewarded video ad, only when you tap &ldquo;Watch ad&rdquo; to earn extra coins. Nothing else in the game shows ads, and the website shows none. These ads come from Google AdMob, which may collect your device&apos;s advertising ID, approximate location from your IP address, and information about how you interact with the ad, to serve, measure and personalise ads and to prevent fraud. If you are in the EEA or UK the app asks for your consent first. You can reset or delete your advertising ID, or opt out of personalised ads, in your phone&apos;s Settings › Google › Ads. See <a className="underline" href="https://policies.google.com/technologies/partner-sites">how Google uses information from apps that use its services</a>.</p>
 
       <h2 id="delete-account" className="mt-8 text-xl font-semibold">Deleting your account and data</h2>
       <p className="mt-2">To delete your 2048 Universe account and everything saved with it:</p>

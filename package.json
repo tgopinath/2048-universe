@@ -25,6 +25,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor-community/speech-recognition": "^8.0.0",
     "@capacitor-firebase/authentication": "^8.7.0",
     "@capacitor/app": "^8.1.2",
