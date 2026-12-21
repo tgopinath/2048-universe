@@ -14,7 +14,7 @@ import { isNative, haptic } from '@/lib/platform';
 import { VoiceButton, VoiceHub } from './Voice';
 import { sfx } from '@/lib/sound';
 import { initBaniantree } from '@/lib/baniantree';
-import { initAccount } from '@/lib/account';
+import { initAccount, autoSignIn } from '@/lib/account';
 import { ensureWallet } from '@/lib/economy';
 import { lookOf } from '@/lib/looks';
 import { WalletPill } from './Wallet';
@@ -72,7 +72,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const full = FULLSCREEN.some((f) => norm.startsWith(f));
   const isActive = (href: string, also: string[] = []) => (href === '/' ? norm === '/' : norm.startsWith(href) || also.some((a) => norm.startsWith(a)));
 
-  useEffect(() => { setMounted(true); ensureWallet(); initBaniantree(); initAccount(); unlockLevelAvatars(); initAppUpdates(); }, []);
+  useEffect(() => { setMounted(true); ensureWallet(); initBaniantree(); initAccount(); autoSignIn(); unlockLevelAvatars(); initAppUpdates(); }, []);
   // a fresh app launch goes straight to a Classic board (once per launch; the menus are a back-tap away)
   useEffect(() => {
     try {

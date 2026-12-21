@@ -30,6 +30,13 @@
             {
               "client_id": "649205795156-j38f73irmbi8lvn12coj862udbgrc7pp.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "649205795156-k4ogph0d3vv3cq5t20qh7cr8aolan67n.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.gopinath.universe2048"
+              }
             }
           ]
         }
@@ -67,6 +74,13 @@
             {
               "client_id": "649205795156-j38f73irmbi8lvn12coj862udbgrc7pp.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "649205795156-k4ogph0d3vv3cq5t20qh7cr8aolan67n.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.gopinath.universe2048"
+              }
             }
           ]
         }
@@ -80,6 +94,38 @@
         }
       },
       "oauth_client": [
+        {
+          "client_id": "649205795156-5g23d6l5063rruh2gvb4tht5f456mvd0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gopinath.universe2048",
+            "certificate_hash": "1268c21cee49a8b7307280aa4b76e97a02d79347"
+          }
+        },
+        {
+          "client_id": "649205795156-jtkilkh474ormckun81vt3ahlk44e69u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gopinath.universe2048",
+            "certificate_hash": "86c96dd89d0e19b39b923867dc1e1eeb60359042"
+          }
+        },
+        {
+          "client_id": "649205795156-qdff2ni7kih21n0ae4ge3trtl6q7o97i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gopinath.universe2048",
+            "certificate_hash": "81ef75599d186203d8bd4cf7f6974ed3975af71c"
+          }
+        },
+        {
+          "client_id": "649205795156-uj6gju2mf12ki7av7p5jhk0joc62k3tj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gopinath.universe2048",
+            "certificate_hash": "3245f8a350837dc3d3ec67fd841f95495a7f093d"
+          }
+        },
         {
           "client_id": "649205795156-uu29li0fafe4sr7h4bncicuo24e2itbj.apps.googleusercontent.com",
           "client_type": 1,
@@ -104,6 +150,13 @@
             {
               "client_id": "649205795156-j38f73irmbi8lvn12coj862udbgrc7pp.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "649205795156-k4ogph0d3vv3cq5t20qh7cr8aolan67n.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.gopinath.universe2048"
+              }
             }
           ]
         }

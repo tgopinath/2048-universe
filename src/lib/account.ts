@@ -7,7 +7,7 @@
    Web: Google popup. Android app: native Google account picker, then the token is
    handed to the web SDK. Firebase loads only when needed. */
 import { useEffect, useState } from 'react';
-import { isNative } from './platform';
+import { isNative, platform } from './platform';
 import { getData, setAfterPersist, update } from './store';
 import { mergeSnapshot, snapshot, type Snap } from './baniantree';
 
@@ -131,7 +131,8 @@ async function watch() {
 /** Load Firebase early so the sign-in popup opens straight from the tap (browsers block late popups). */
 export function warmAccount() { fb().catch(() => {}); }
 
-export async function signInWithGoogle() {
+/** Returns 'ok', 'cancel' (player closed the picker) or 'error'. */
+export async function signInWithGoogle(): Promise<'ok' | 'cancel' | 'error'> {
   set({ error: null });
   try {
     const { auth, A } = await fb();
@@ -145,13 +146,33 @@ export async function signInWithGoogle() {
     } else {
       await A.signInWithPopup(auth, new A.GoogleAuthProvider());
     }
+    return 'ok';
   } catch (e) {
     console.warn('Google sign-in failed', e);
     const code = (e as { code?: string; message?: string }).code ?? '';
     const msg = (e as Error).message ?? '';
-    if (/cancel|closed-by-user|popup-closed|12501/i.test(code + msg)) { set({ error: null }); return; }
+    if (/cancel|closed-by-user|popup-closed|12501/i.test(code + msg)) { set({ error: null }); return 'cancel'; }
     set({ error: code === 'auth/popup-blocked' ? 'Your browser blocked the sign-in window — allow pop-ups and try again.' : 'Google sign-in did not finish. Please try again.' });
+    return 'error';
   }
+}
+
+const AUTO_SNOOZE = 'u2048:autoSignInSnooze';
+/**
+ * Android app only: when the player isn't signed in, open Google's account picker by itself shortly after launch,
+ * so installing from Play leads straight into a signed-in game (one tap on their account). Google requires that tap
+ * the first time; afterwards Firebase keeps them signed in. If they close the picker, ask again after a day.
+ */
+export function autoSignIn() {
+  if (typeof window === 'undefined' || !isNative() || platform() !== 'android') return;
+  if (localStorage.getItem('u2048:acct')) return; // already signed in on this device
+  const snooze = Number(localStorage.getItem(AUTO_SNOOZE) || 0);
+  if (Date.now() < snooze) return;
+  setTimeout(async () => {
+    if (localStorage.getItem('u2048:acct')) return;
+    const r = await signInWithGoogle();
+    if (r !== 'ok') localStorage.setItem(AUTO_SNOOZE, String(Date.now() + 24 * 3600 * 1000));
+  }, 1500);
 }
 
 export async function signOutAccount() {
