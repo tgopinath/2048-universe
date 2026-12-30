@@ -7,7 +7,6 @@ import { Coin } from '@/components/Wallet';
 import { UnlockSheet } from '@/components/ModeUnlock';
 import { MODES, EXTRAS } from '@/lib/catalog';
 import { BattleSections } from '@/components/BattleSections';
-import { DailyMissions } from '@/components/DailyMissions';
 import { usePlayer, type PlayerData } from '@/lib/store';
 import { backendEnabled } from '@/lib/backend';
 import { MODE_ITEMS, coinsOf, lockIdOf, modeLocked } from '@/lib/economy';
@@ -85,7 +84,6 @@ export default function PlayPage() {
         </div>
       </section>
 
-      {mounted && <DailyMissions show="ready" />}
       {SECTIONS.map((sec) => (
         <section key={sec.title}>
           <SectionTitle count={sec.ids.length}>{sec.title}</SectionTitle>
@@ -117,7 +115,6 @@ export default function PlayPage() {
         </section>
       ))}
       {mounted && <BattleSections />}
-      {mounted && <DailyMissions show="rest" />}
       <UnlockSheet mode={ask} onClose={() => setAsk(null)} onUnlocked={(id) => { setAsk(null); router.push(all.find((m) => m.id === id)?.href ?? '/play/'); }} />
     </div>
   );

@@ -10,6 +10,7 @@ import { refreshMusicVolume, sfx } from '@/lib/sound';
 import { haptic, platform } from '@/lib/platform';
 import { backendEnabled, sb } from '@/lib/backend';
 import { useUser } from '@/components/Auth';
+import { DailyMissions } from '@/components/DailyMissions';
 import { AccountCard } from '@/components/AccountCard';
 import { CustomizeFolds, ProfileHub } from '@/components/ProfileParts';
 
@@ -26,6 +27,8 @@ export default function SettingsPage() {
     <div className="max-w-2xl grid gap-6">
       <h1 className="font-display font-black text-2xl tracking-wider">SETTINGS</h1>
       <ProfileHub />
+      <DailyMissions show="ready" />
+      <DailyMissions show="rest" />
       <section>
         <SectionTitle kicker="Account">Sign in</SectionTitle>
         <AccountCard />

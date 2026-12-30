@@ -18,6 +18,7 @@ import { initAccount, autoSignIn } from '@/lib/account';
 import { ensureWallet } from '@/lib/economy';
 import { lookOf } from '@/lib/looks';
 import { WalletPill } from './Wallet';
+import { useRewardsReady } from './DailyMissions';
 import { initAppUpdates } from '@/lib/app-update';
 
 const SIDE = [
@@ -138,6 +139,8 @@ export function Shell({ children }: { children: ReactNode }) {
   }, []);
 
   const lvl = levelFromXp(p.xp);
+  const ready = useRewardsReady();
+  const rewardBadge = mounted && ready > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full grid place-items-center bg-[#ffc83d] text-[#3a2600] !text-[11px] font-bold tabular-nums" aria-label={`${ready} rewards ready`}>{ready}</span>;
   const unread = p.notices.filter((n) => !n.read).length;
 
   if (full) return <div className="bg-universe min-h-dvh relative"><div className="fixed inset-0 bg-grid pointer-events-none" />{children}<VoiceHub /></div>;
@@ -229,7 +232,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   className={cx('relative h-full w-full flex items-center justify-center rounded-full', a ? 'px-5' : 'px-1')}>
                   {a && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[#ffffff]" transition={TAB_SPRING} />}
                   <motion.span layout="position" transition={TAB_SPRING} className={cx('relative flex items-center', a ? 'flex-row gap-2 text-[#16181d] !text-[15px] font-semibold' : 'flex-col gap-1 text-[#c9cbd3] !text-[10.5px] font-medium')}>
-                    <motion.span layout="position" transition={TAB_SPRING} className="grid"><MoreHorizontal className="w-[22px] h-[22px]" strokeWidth={a ? 2 : 1.8} /></motion.span>
+                    <motion.span layout="position" transition={TAB_SPRING} className="relative grid"><MoreHorizontal className="w-[22px] h-[22px]" strokeWidth={a ? 2 : 1.8} />{rewardBadge && <span className="absolute -top-2 left-3.5">{rewardBadge}</span>}</motion.span>
                     <motion.span layout="position" transition={TAB_SPRING} className="whitespace-nowrap">More</motion.span>
                   </motion.span>
                 </button>
@@ -244,7 +247,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="grid grid-cols-2 gap-2">
           {MORE.map((m) => (
             <Link key={m.href} href={m.href} onClick={() => setMoreOpen(false)} className="card-link glass rounded-xl h-12 px-3 flex items-center gap-2.5 active:scale-[0.98] transition">
-              <m.icon className="w-5 h-5 shrink-0 text-[color:var(--accent)]" /><span className="font-semibold text-[15px] truncate">{m.label}</span>
+              <m.icon className="w-5 h-5 shrink-0 text-[color:var(--accent)]" /><span className="font-semibold text-[15px] truncate">{m.label}</span>{m.href === '/settings/' && rewardBadge && <span className="ml-auto">{rewardBadge}</span>}
             </Link>
           ))}
         </div>

@@ -4,7 +4,14 @@ import { Card, Progress, SectionTitle, cx, fmt, useToast } from '@/components/ui
 import { usePlayer } from '@/lib/store';
 import { claimMission, dailyMissions, todaysSessions } from '@/lib/progression';
 
-/** Today's missions on the Play page. "ready": only finished ones waiting to be claimed; "rest": everything else. */
+/** How many finished missions are waiting to be claimed (shown as a badge on More and Settings). */
+export function useRewardsReady() {
+  const p = usePlayer();
+  const today = todaysSessions(p);
+  return dailyMissions(p).filter((m) => !p.missionsClaimed[m.id] && m.progress(today) >= m.target).length;
+}
+
+/** Today's missions, under the profile in Settings. "ready": only finished ones waiting to be claimed; "rest": everything else. */
 export function DailyMissions({ show }: { show: 'ready' | 'rest' }) {
   const p = usePlayer();
   const toast = useToast();
