@@ -1,24 +1,22 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Play } from 'lucide-react';
-import { Button, CardArt, fmt } from '@/components/ui';
-import { Coin } from '@/components/Wallet';
-import { ModeSlider } from '@/components/ModeSlider';
+import { fmt, useToast } from '@/components/ui';
+import { ModeSlider, type SlideMode } from '@/components/ModeSlider';
 import { UnlockSheet } from '@/components/ModeUnlock';
-import { MODES, EXTRAS } from '@/lib/catalog';
+import { MODES, EXTRAS, type ModeCard } from '@/lib/catalog';
 import { BattleSections } from '@/components/BattleSections';
 import { usePlayer, type PlayerData } from '@/lib/store';
 import { backendEnabled } from '@/lib/backend';
 import { MODE_ITEMS, coinsOf, lockIdOf, modeLocked } from '@/lib/economy';
 import { isCleared } from '@/lib/levels';
-import { SIZE_OPTIONS, SIZE_TIERS, SURVIVAL_LEVELS, TIME_OPTIONS, todayKey, DAILY_ATTEMPTS } from '@/engine';
+import { AI_LEVELS, SIZE_OPTIONS, SIZE_TIERS, SURVIVAL_LEVELS, TIME_OPTIONS, todayKey, DAILY_ATTEMPTS } from '@/engine';
 
 /** One short line of the player's latest progress in a mode. */
 function progressLine(id: string, p: PlayerData): string | null {
   const best = p.totals.bestByMode;
   switch (id) {
-    case 'classic': return best.classic ? `Best ${fmt(best.classic)}${isCleared(p, 'size-4-2048') ? ' · 2048 reached' : ''}` : 'Not played yet';
+    case 'classic': return best.classic ? `Best ${fmt(best.classic)}` : 'Not played yet';
     case 'time': {
       const n = TIME_OPTIONS.filter((o) => isCleared(p, `time-${o.sec}`)).length;
       return `${n}/${TIME_OPTIONS.length} cleared`;
@@ -49,47 +47,55 @@ function progressLine(id: string, p: PlayerData): string | null {
     case 'custom': return p.customBoards.length ? `${p.customBoards.length} saved board${p.customBoards.length === 1 ? '' : 's'}` : 'No boards yet';
     case 'academy': return 'Lessons and a coached game';
     case 'chain': { let b = 0; try { b = Number(localStorage.getItem('u2048-chain-best')) || 0; } catch {} return b ? `Best ${fmt(b)}` : 'New · not played yet'; }
-    default: return null;
+    default: {
+      if (!id.startsWith('ai-')) return null;
+      const wins = p.sessions.filter((s) => s.mode === 'ai' && s.opponent?.name?.toLowerCase() === id.slice(3) && s.result === 'won').length;
+      return `${wins} ${wins === 1 ? 'win' : 'wins'}`;
+    }
   }
 }
 
-/** Slider order: cheapest unlock first. */
-const ORDER = ['level', 'chain', 'time', 'daily', 'challenge', 'size', 'survival', 'ghost', 'custom', 'ai', 'academy', 'tournament'];
+/** Slider order: Classic, then cheapest unlock first. */
+const ORDER = ['classic', 'level', 'chain', 'time', 'daily', 'challenge', 'size', 'survival', 'ghost', 'custom', 'ai', 'academy', 'tournament', 'battle'];
 
-/** Classic is open from the start; every other mode is unlocked with coins earned by playing. */
+const RIVALS: Record<string, string> = {
+  rookie: 'A friendly machine that still makes mistakes. A good first rival.',
+  pilot: 'Plans a little ahead. You will need a tidy board.',
+  ace: 'Thinks fast and rarely slips. For strong players.',
+  legend: 'The toughest machine in the universe.',
+};
+
+/** One mode card on screen at a time. Classic is open from the start; the rest unlock with coins earned by playing. */
 export default function PlayPage() {
   const p = usePlayer();
   const router = useRouter();
+  const toast = useToast();
   const [mounted, setMounted] = useState(false);
   const [ask, setAsk] = useState<string | null>(null);
   useEffect(() => setMounted(true), []);
   const all = [...MODES, ...EXTRAS];
-  const best = mounted ? p.totals.bestByMode.classic : 0;
-  const slides = ORDER.map((id) => all.find((m) => m.id === id)!).filter(Boolean).map((m) => {
-    const price = MODE_ITEMS.find((x) => x.id === lockIdOf(m.id))?.price.coins ?? 0;
-    const locked = mounted && modeLocked(p, m.id);
-    return { ...m, price, locked, ready: locked && coinsOf(p) >= price, offline: !!m.online && !backendEnabled(), line: mounted && !m.online ? progressLine(m.id, p) : null };
-  });
+  const cards: ModeCard[] = ORDER.map((id) => all.find((m) => m.id === id)!).filter(Boolean)
+    // each AI rival is its own card; one unlock opens all four
+    .flatMap((m) => (m.id !== 'ai' ? [m] : AI_LEVELS.map((a) => ({ ...m, id: `ai-${a.id}`, name: `${a.name} AI`, tag: 'AI rival', desc: RIVALS[a.id], href: `/game/?m=ai&lvl=${a.id}` }))));
+  const lockOf = (id: string) => (id.startsWith('ai-') ? 'ai' : id);
+  const slides: SlideMode[] = cards.map((m) => ({
+    ...m,
+    price: MODE_ITEMS.find((x) => x.id === lockIdOf(lockOf(m.id)))?.price.coins ?? 0,
+    have: mounted ? coinsOf(p) : 0,
+    locked: mounted && modeLocked(p, lockOf(m.id)),
+    offline: !!m.online && !backendEnabled(),
+    line: mounted && !m.online && m.id !== 'academy' ? progressLine(m.id, p) : null,
+  }));
   return (
-    <div className="grid gap-5">
+    <div>
       <h1 className="sr-only">Play</h1>
-
-      {/* Classic: the main card */}
-      <section className="glass rounded-3xl p-3 sm:flex sm:items-center sm:gap-5">
-        <CardArt name="classic" className="!aspect-[5/2] sm:!aspect-[4/3] sm:max-w-[280px]" />
-        <div className="px-1.5 pt-3 pb-1.5 sm:flex-1">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-display font-black text-2xl">Classic</h2>
-            {!!best && <span className="text-sm font-hud font-bold text-mute tabular-nums">Best {fmt(best)}</span>}
-          </div>
-          <p className="text-sm text-sub mt-0.5 flex items-center gap-1.5"><Coin className="w-4 h-4 shrink-0" />Earn coins in every game</p>
-          <Button icon={Play} size="lg" className="w-full mt-3" href="/game/?m=classic">Play</Button>
-        </div>
-      </section>
-
-      <ModeSlider modes={slides} onLocked={setAsk} />
-      {mounted && <BattleSections />}
-      <UnlockSheet mode={ask} onClose={() => setAsk(null)} onUnlocked={(id) => { setAsk(null); router.push(all.find((m) => m.id === id)?.href ?? '/play/'); }} />
+      <ModeSlider modes={slides} onPick={(m) => {
+        if (m.locked) { setAsk(m.id); return true; }
+        if (m.offline && m.id === 'battle') { toast({ title: 'Multiplayer is coming soon', body: 'Online matches are not switched on yet.', tone: 'cyan' }); return true; }
+        return false;
+      }} />
+      {mounted && backendEnabled() && <div className="mt-6"><BattleSections /></div>}
+      <UnlockSheet mode={ask && lockOf(ask)} onClose={() => setAsk(null)} onUnlocked={() => { const to = cards.find((m) => m.id === ask)?.href; setAsk(null); if (to) router.push(to); }} />
     </div>
   );
 }

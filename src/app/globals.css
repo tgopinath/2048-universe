@@ -875,14 +875,14 @@ section, .grid > * { min-width: 0; }
 /* Locked modes on Play: dimmed art, gold price when it can be afforded */
 .mode-locked-art { filter: grayscale(0.85) brightness(0.8); }
 
-/* Play: one swipeable row with every mode after Classic */
-.mode-slider { position: relative; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 4px 16px 6px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
-.mode-slide { flex: 0 0 82%; max-width: 360px; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; transform: scale(0.955); opacity: 0.75; transition: transform 220ms ease, opacity 220ms ease; }
-.mode-slide-on { transform: none; opacity: 1; }
-.mode-cta { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.mode-cta-play { background: var(--accent); color: #ffffff; }
+/* Play: one full-size mode card on screen, the others off to the right. The deck fills the space
+   between the top bar (64px + 20px gap) and the tab bar (104px), so the page itself never scrolls. */
+.mode-deck { display: flex; flex-direction: column; gap: 6px; max-width: 440px; margin-inline: auto; height: clamp(400px, calc(100dvh - 190px - var(--safe-top) - var(--safe-bottom)), 640px); }
+.mode-slider { position: relative; flex: 1; min-height: 0; display: flex; gap: 32px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; margin-inline: -16px; padding-inline: 16px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.mode-slide { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; scroll-snap-align: center; scroll-snap-stop: always; }
+.mode-cta { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; margin-top: 12px; border-radius: 18px; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .mode-cta-ready { background: #ffc83d; color: #3a2600; }
-.mode-cta-locked { background: rgba(140, 140, 180, 0.16); color: inherit; }
+.mode-cta-locked { background: rgba(140, 140, 180, 0.14); font-size: 14px; }
 .mode-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(140, 140, 180, 0.4); transition: width 200ms ease, background 200ms ease; }
 .mode-dot-on { width: 18px; background: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .mode-slide, .mode-dot { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mode-dot { transition: none; } }
