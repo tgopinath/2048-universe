@@ -42,12 +42,13 @@ const MORE = [
   { href: '/shop/', label: 'Shop', icon: ShoppingBag },
   { href: '/stats/', label: 'Analytics', icon: BarChart3 },
   { href: '/friends/', label: 'Friends', icon: Users },
-  { href: '/settings/', label: 'Settings', icon: Settings },
 ];
+/** Last tab: settings, with the player profile and daily missions on top. */
+const SETTINGS_TAB = { href: '/settings/', label: 'Settings', icon: Settings, also: ['/profile/'] };
 
 const FULLSCREEN = ['/game/', '/challenge/', '/replay/', '/chain/'];
 /** Main tab pages have no back button; every other page goes back to the menu it belongs to. */
-const ROOTS = ['/', '/play/', '/rankings/'];
+const ROOTS = ['/', '/play/', '/rankings/', '/settings/'];
 const PARENT: [string, string][] = [
   ['/play/', '/play/'], ['/campaign/', '/play/'], ['/academy/', '/play/'], ['/editor/', '/play/'],
   ['/tournaments/', '/play/'], ['/friends/', '/play/'],
@@ -143,6 +144,23 @@ export function Shell({ children }: { children: ReactNode }) {
   const rewardBadge = mounted && ready > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full grid place-items-center bg-[#ffc83d] text-[#3a2600] !text-[11px] font-bold tabular-nums" aria-label={`${ready} rewards ready`}>{ready}</span>;
   const unread = p.notices.filter((n) => !n.read).length;
 
+  // the More tab opens a small menu instead of a page
+  const moreTab = (() => {
+    const a = moreOpen || MORE.some((m) => norm.startsWith(m.href));
+    return (
+      <motion.div key="more" layout transition={TAB_SPRING} className={cx('relative h-[54px]', a ? 'flex-none' : 'flex-1 min-w-0')}>
+        <button onClick={() => { haptic('light'); setMoreOpen((o) => !o); }} aria-expanded={moreOpen}
+          className={cx('relative h-full w-full flex items-center justify-center rounded-full', a ? 'px-5' : 'px-1')}>
+          {a && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[#ffffff]" transition={TAB_SPRING} />}
+          <motion.span layout="position" transition={TAB_SPRING} className={cx('relative flex items-center', a ? 'flex-row gap-2 text-[#16181d] !text-[15px] font-semibold' : 'flex-col gap-1 text-[#c9cbd3] !text-[10.5px] font-medium')}>
+            <motion.span layout="position" transition={TAB_SPRING} className="grid"><MoreHorizontal className="w-[22px] h-[22px]" strokeWidth={a ? 2 : 1.8} /></motion.span>
+            <motion.span layout="position" transition={TAB_SPRING} className="whitespace-nowrap">More</motion.span>
+          </motion.span>
+        </button>
+      </motion.div>
+    );
+  })();
+
   if (full) return <div className="bg-universe min-h-dvh relative"><div className="fixed inset-0 bg-grid pointer-events-none" />{children}<VoiceHub /></div>;
 
   return (
@@ -179,7 +197,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="h-16 px-4 lg:px-8 flex items-center gap-3 max-w-[1280px] mx-auto">
             {!ROOTS.includes(norm) && <IconButton icon={ArrowLeft} label="Back" href={parentOf(norm)} />}
             <Link href="/play/" className="lg:hidden flex items-center gap-2"><LogoMark className="w-9 h-9" />{ROOTS.includes(norm) && <Logo size="sm" stacked />}</Link>
-            <Link href="/settings/" className="lg:hidden self-start mt-[18px] -ml-1 text-[11px] font-hud font-bold neon-text tracking-wider" aria-label={`Level ${lvl.level} — open your profile`}>LVL {lvl.level}</Link>
+            <Link href="/settings/" className="lg:hidden self-start mt-[18px] -ml-1 whitespace-nowrap text-[11px] font-hud font-bold neon-text tracking-wider" aria-label={`Level ${lvl.level} — open your profile`}>LVL {lvl.level}</Link>
             <div className="hidden lg:flex items-center gap-3 flex-1">
               <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={myPhoto(p.profile)} size={36} />
               <div className="min-w-0">
@@ -209,7 +227,8 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="nav-cap relative h-[34px]" aria-hidden><span className="nav-corner left-0" /><span className="nav-corner nav-corner-r right-0" /></div>
         <div className="pointer-events-auto bg-[#16181d]" style={{ paddingBottom: 'max(6px, calc(var(--safe-bottom) - 16px))' }}>
         <div className="max-w-lg mx-auto h-[70px] flex items-center gap-1 px-3">
-          {TABS.map((t) => {
+          {[...TABS, null, SETTINGS_TAB].map((t) => {
+            if (!t) return moreTab;
             const a = isActive(t.href, t.also);
             return (
               <motion.div key={t.href} layout transition={TAB_SPRING} className={cx('relative h-[54px]', a ? 'flex-none' : 'flex-1 min-w-0')}>
@@ -217,37 +236,22 @@ export function Shell({ children }: { children: ReactNode }) {
                   className={cx('relative h-full flex items-center justify-center rounded-full', a ? 'px-5' : 'px-1')}>
                   {a && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[#ffffff]" transition={TAB_SPRING} />}
                   <motion.span layout="position" transition={TAB_SPRING} className={cx('relative flex items-center', a ? 'flex-row gap-2 text-[#16181d] !text-[15px] font-semibold' : 'flex-col gap-1 text-[#c9cbd3] !text-[10.5px] font-medium')}>
-                    <motion.span layout="position" transition={TAB_SPRING} className="grid"><t.icon className="w-[22px] h-[22px]" strokeWidth={a ? 2 : 1.8} /></motion.span>
+                    <motion.span layout="position" transition={TAB_SPRING} className="relative grid"><t.icon className="w-[22px] h-[22px]" strokeWidth={a ? 2 : 1.8} />{t === SETTINGS_TAB && rewardBadge && <span className="absolute -top-2 left-3.5">{rewardBadge}</span>}</motion.span>
                     <motion.span layout="position" transition={TAB_SPRING} className="whitespace-nowrap">{t.label}</motion.span>
                   </motion.span>
                 </Link>
               </motion.div>
             );
           })}
-          {(() => {
-            const a = moreOpen || MORE.some((m) => norm.startsWith(m.href));
-            return (
-              <motion.div key="more" layout transition={TAB_SPRING} className={cx('relative h-[54px]', a ? 'flex-none' : 'flex-1 min-w-0')}>
-                <button onClick={() => { haptic('light'); setMoreOpen((o) => !o); }} aria-expanded={moreOpen}
-                  className={cx('relative h-full w-full flex items-center justify-center rounded-full', a ? 'px-5' : 'px-1')}>
-                  {a && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[#ffffff]" transition={TAB_SPRING} />}
-                  <motion.span layout="position" transition={TAB_SPRING} className={cx('relative flex items-center', a ? 'flex-row gap-2 text-[#16181d] !text-[15px] font-semibold' : 'flex-col gap-1 text-[#c9cbd3] !text-[10.5px] font-medium')}>
-                    <motion.span layout="position" transition={TAB_SPRING} className="relative grid"><MoreHorizontal className="w-[22px] h-[22px]" strokeWidth={a ? 2 : 1.8} />{rewardBadge && <span className="absolute -top-2 left-3.5">{rewardBadge}</span>}</motion.span>
-                    <motion.span layout="position" transition={TAB_SPRING} className="whitespace-nowrap">More</motion.span>
-                  </motion.span>
-                </button>
-              </motion.div>
-            );
-          })()}
         </div>
         </div>
       </nav>
 
       <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {MORE.map((m) => (
-            <Link key={m.href} href={m.href} onClick={() => setMoreOpen(false)} className="card-link glass rounded-xl h-12 px-3 flex items-center gap-2.5 active:scale-[0.98] transition">
-              <m.icon className="w-5 h-5 shrink-0 text-[color:var(--accent)]" /><span className="font-semibold text-[15px] truncate">{m.label}</span>{m.href === '/settings/' && rewardBadge && <span className="ml-auto">{rewardBadge}</span>}
+            <Link key={m.href} href={m.href} onClick={() => setMoreOpen(false)} className="card-link glass rounded-2xl h-[76px] flex flex-col items-center justify-center gap-1.5 active:scale-[0.98] transition">
+              <m.icon className="w-6 h-6 shrink-0 text-[color:var(--accent)]" /><span className="font-semibold text-[14px]">{m.label}</span>
             </Link>
           ))}
         </div>
