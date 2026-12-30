@@ -227,7 +227,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="nav-cap relative h-[34px]" aria-hidden><span className="nav-corner left-0" /><span className="nav-corner nav-corner-r right-0" /></div>
         <div className="pointer-events-auto bg-[#16181d]" style={{ paddingBottom: 'max(6px, calc(var(--safe-bottom) - 16px))' }}>
         <div className="max-w-lg mx-auto h-[70px] flex items-center gap-1 px-3">
-          {[...TABS, null, SETTINGS_TAB].map((t) => {
+          {[...TABS, SETTINGS_TAB, null].map((t) => {
             if (!t) return moreTab;
             const a = isActive(t.href, t.also);
             return (
