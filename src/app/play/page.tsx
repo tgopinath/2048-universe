@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, LockOpen, Play } from 'lucide-react';
-import { Button, Card, CardArt, Chip, Rail, SectionTitle, cx, fmt } from '@/components/ui';
+import { Play } from 'lucide-react';
+import { Button, CardArt, fmt } from '@/components/ui';
 import { Coin } from '@/components/Wallet';
+import { ModeSlider } from '@/components/ModeSlider';
 import { UnlockSheet } from '@/components/ModeUnlock';
 import { MODES, EXTRAS } from '@/lib/catalog';
 import { BattleSections } from '@/components/BattleSections';
@@ -52,11 +53,8 @@ function progressLine(id: string, p: PlayerData): string | null {
   }
 }
 
-const SECTIONS: { title: string; ids: string[] }[] = [
-  { title: 'Solo', ids: ['level', 'chain', 'time', 'daily', 'size', 'survival'] },
-  { title: 'Versus', ids: ['challenge', 'ghost', 'ai', 'tournament'] },
-  { title: 'Create', ids: ['custom', 'academy'] },
-];
+/** Slider order: cheapest unlock first. */
+const ORDER = ['level', 'chain', 'time', 'daily', 'challenge', 'size', 'survival', 'ghost', 'custom', 'ai', 'academy', 'tournament'];
 
 /** Classic is open from the start; every other mode is unlocked with coins earned by playing. */
 export default function PlayPage() {
@@ -67,13 +65,18 @@ export default function PlayPage() {
   useEffect(() => setMounted(true), []);
   const all = [...MODES, ...EXTRAS];
   const best = mounted ? p.totals.bestByMode.classic : 0;
+  const slides = ORDER.map((id) => all.find((m) => m.id === id)!).filter(Boolean).map((m) => {
+    const price = MODE_ITEMS.find((x) => x.id === lockIdOf(m.id))?.price.coins ?? 0;
+    const locked = mounted && modeLocked(p, m.id);
+    return { ...m, price, locked, ready: locked && coinsOf(p) >= price, offline: !!m.online && !backendEnabled(), line: mounted && !m.online ? progressLine(m.id, p) : null };
+  });
   return (
-    <div className="grid gap-6">
-      <h1 className="font-display font-black text-2xl tracking-wider">PLAY</h1>
+    <div className="grid gap-5">
+      <h1 className="sr-only">Play</h1>
 
       {/* Classic: the main card */}
       <section className="glass rounded-3xl p-3 sm:flex sm:items-center sm:gap-5">
-        <CardArt name="classic" className="!aspect-[2/1] sm:!aspect-[4/3] sm:max-w-[280px]" />
+        <CardArt name="classic" className="!aspect-[5/2] sm:!aspect-[4/3] sm:max-w-[280px]" />
         <div className="px-1.5 pt-3 pb-1.5 sm:flex-1">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="font-display font-black text-2xl">Classic</h2>
@@ -84,36 +87,7 @@ export default function PlayPage() {
         </div>
       </section>
 
-      {SECTIONS.map((sec) => (
-        <section key={sec.title}>
-          <SectionTitle count={sec.ids.length}>{sec.title}</SectionTitle>
-          <Rail>
-            {sec.ids.map((id) => all.find((m) => m.id === id)!).filter(Boolean).map((m) => {
-              const locked = mounted && modeLocked(p, m.id);
-              const price = MODE_ITEMS.find((x) => x.id === lockIdOf(m.id))?.price.coins ?? 0;
-              const ready = locked && coinsOf(p) >= price;
-              const line = mounted ? progressLine(m.id, p) : null;
-              const inner = (
-                <>
-                  <div className="relative">
-                    <CardArt name={m.id === 'ai' ? 'ai-pilot' : m.id} className={cx(locked && 'mode-locked-art')} />
-                    {m.online && !backendEnabled() && <Chip color="#696987" className="absolute top-2 right-2">Offline</Chip>}
-                    {locked && <span className="absolute inset-0 grid place-items-center"><span className="w-12 h-12 rounded-full grid place-items-center bg-black/60 text-[#ffffff]">{ready ? <LockOpen className="w-5 h-5" /> : <Lock className="w-5 h-5" />}</span></span>}
-                  </div>
-                  <div className="font-display font-bold tracking-wide mt-3 px-1">{m.name}</div>
-                  <div className="text-[11px] font-hud font-bold tracking-widest uppercase mt-0.5 px-1" style={{ color: m.color }}>{m.tag}</div>
-                  {locked
-                    ? <div className={cx('mode-progress mt-2 ml-1 text-xs font-bold rounded-lg px-2.5 py-1.5 inline-flex items-center gap-1 tabular-nums', ready && 'mode-ready')}><Coin className="w-3.5 h-3.5" />{price.toLocaleString()}{ready && ' · Unlock now'}</div>
-                    : line && !m.online && <div className="mode-progress mt-2 ml-1 text-xs font-semibold rounded-lg px-2.5 py-1.5 inline-block">{line}</div>}
-                </>
-              );
-              return locked
-                ? <Card key={m.id} onClick={() => setAsk(m.id)} className="p-3 pb-4">{inner}</Card>
-                : <Card key={m.id} href={m.href} className="p-3 pb-4">{inner}</Card>;
-            })}
-          </Rail>
-        </section>
-      ))}
+      <ModeSlider modes={slides} onLocked={setAsk} />
       {mounted && <BattleSections />}
       <UnlockSheet mode={ask} onClose={() => setAsk(null)} onUnlocked={(id) => { setAsk(null); router.push(all.find((m) => m.id === id)?.href ?? '/play/'); }} />
     </div>
