@@ -6,22 +6,26 @@ import { AI_LEVELS } from '@/engine';
 import { Avatar, Button, Card, CardArt, Chip, Empty, Rail, SectionTitle, cx, fmt, timeAgo, useToast, myPhoto } from '@/components/ui';
 import { OnlineGate, useUser } from '@/components/Auth';
 import { OnlineMatch } from '@/components/OnlineMatch';
-import { sb } from '@/lib/backend';
+import { backendEnabled, sb } from '@/lib/backend';
 import { usePlayer } from '@/lib/store';
 import { owns } from '@/lib/economy';
 
 export function BattleSections() {
   const p = usePlayer();
+  const online = backendEnabled();
+  const history = p.sessions.some((s) => s.opponent && (s.mode === 'battle' || s.mode === 'ai' || s.mode === 'challenge'));
+  const ai = owns(p, 'mode:ai');
+  if (!ai && !online && !history) return null;
   return (
     <div className="grid gap-6">
 
-      <section id="ai">
+      {ai && <section id="ai" className="scroll-mt-24">
         <SectionTitle count={AI_LEVELS.length}>AI rivals</SectionTitle>
         <Rail>
           {AI_LEVELS.map((a, i) => {
             const wins = p.sessions.filter((s) => s.mode === 'ai' && s.opponent?.name === a.name && s.result === 'won').length;
             return (
-              <Card key={a.id} href={owns(p, 'mode:ai') ? `/game/?m=ai&lvl=${a.id}` : '/shop/?item=mode:ai'} className="p-4">
+              <Card key={a.id} href={`/game/?m=ai&lvl=${a.id}`} className="p-4">
                 <div className="relative"><CardArt name={`ai-${a.id === 'legend' ? 'legend' : a.id === 'ace' ? 'ace' : a.id === 'pilot' ? 'pilot' : 'rookie'}`} /><Chip color={['#39FF14', '#00F5FF', '#FF8A00', '#FF2E93'][i]} className="absolute top-2 right-2 bg-black/55">{['Easy', 'Medium', 'Hard', 'Brutal'][i]}</Chip></div>
                 <div className="font-display font-bold tracking-wide mt-3">{a.name}</div>
                 <div className="text-[11px] text-mute font-hud mt-2 tracking-wider">{wins} WINS</div>
@@ -29,18 +33,18 @@ export function BattleSections() {
             );
           })}
         </Rail>
-      </section>
+      </section>}
 
-      <section>
+      {online && <section>
         <SectionTitle count={3}>Online</SectionTitle>
         <Rail className="battle-rail">
           <div className="glass rounded-2xl p-3"><CardArt name="online-quick" /><div className="text-sm font-semibold my-2 px-1">Quick match</div><OnlineGate feature="Multiplayer" compact><QuickMatch /></OnlineGate></div>
           <div className="glass rounded-2xl p-3"><CardArt name="online-room" /><div className="text-sm font-semibold my-2 px-1">Private room</div><OnlineGate feature="Private rooms" compact><Rooms /></OnlineGate></div>
           <div className="glass rounded-2xl p-3"><CardArt name="online-live" /><div className="text-sm font-semibold my-2 px-1">Live matches</div><OnlineGate feature="Spectator mode" compact><LiveMatches /></OnlineGate></div>
         </Rail>
-      </section>
+      </section>}
 
-      <section><SectionTitle>Match history</SectionTitle><MatchHistory /></section>
+      {history && <section><SectionTitle>Match history</SectionTitle><MatchHistory /></section>}
     </div>
   );
 }

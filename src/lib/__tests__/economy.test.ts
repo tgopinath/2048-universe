@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { classicConfig, levelConfig } from '@/engine';
+import { MODE_ITEMS, WELCOME, lockIdOf, modeLocked, playCoins, rewardFor, usedModes } from '../economy';
+import { dailyMissions } from '../progression';
+import { getData, type PlayerData, type Session } from '../store';
+
+const player = (x: Partial<PlayerData> = {}): PlayerData => ({ ...getData(), ...x });
+const game = (x: Partial<Session> = {}): Session => ({
+  id: 'x', ts: 1, mode: 'classic', title: '', config: classicConfig(1), moves: 'U'.repeat(200), score: 0, maxTile: 64, merges: 0, durationSec: 60, result: 'lost', undos: 0, hints: 0, ...x,
+});
+
+describe('coins', () => {
+  it('pays for every finished game, more for a win', () => {
+    const lost = rewardFor(game(), false).coins, won = rewardFor(game({ result: 'won' }), false).coins;
+    expect(lost).toBe(20); // 10 + 200/20
+    expect(won).toBe(70); // + 50 for a Classic win
+  });
+  it('cannot be farmed: no coins for instant restarts, quitting pays only for moves, long games are capped', () => {
+    expect(playCoins(4)).toBe(0);
+    expect(playCoins(19, true)).toBe(0);
+    expect(playCoins(200, true)).toBe(10);
+    expect(playCoins(100000)).toBe(50);
+  });
+});
+
+describe('mode locks', () => {
+  it('a new player has only Classic (and the Academy), and cannot buy a mode straight away', () => {
+    const d = player();
+    for (const m of ['time', 'level', 'boss', 'survival', 'daily', 'size', 'chain', 'ai', 'ghost', 'custom', 'challenge']) expect(modeLocked(d, m), m).toBe(true);
+    for (const m of ['classic', 'academy']) expect(modeLocked(d, m), m).toBe(false);
+    expect(Math.min(...MODE_ITEMS.map((m) => m.price.coins ?? Infinity))).toBeGreaterThan(WELCOME.coins);
+  });
+  it('buying opens exactly that mode; boss levels belong to the Journey', () => {
+    const d = player({ inventory: ['mode:level'] });
+    expect(lockIdOf('boss')).toBe('mode:level');
+    expect(modeLocked(d, 'level') || modeLocked(d, 'boss')).toBe(false);
+    expect(modeLocked(d, 'time')).toBe(true);
+  });
+  it('keeps modes used before locks existed', () => {
+    const base = getData();
+    const d = player({ levels: { 1: { stars: 3, best: 10 } }, totals: { ...base.totals, bestByMode: { classic: 5, 'time-30': 9, 'size-7': 4 } }, sessions: [game({ mode: 'level', config: levelConfig(1) })] });
+    expect(usedModes(d).sort()).toEqual(['mode:bigboards', 'mode:level', 'mode:size', 'mode:time']);
+    expect(usedModes(player())).toEqual([]);
+  });
+  it('never gives a mission for a locked mode', () => {
+    for (let i = 1; i <= 28; i++) {
+      const day = `2027-02-${String(i).padStart(2, '0')}`;
+      const ms = dailyMissions(player(), day);
+      expect(new Set(ms.map((m) => m.id)).size).toBe(3);
+      expect(ms.every((m) => !m.needs), day).toBe(true);
+    }
+  });
+});

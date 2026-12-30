@@ -5,13 +5,14 @@ import { levelUnlocked, worldStars, WORLD_STAR_GATE } from '@/lib/levels';
 import { Lock, Star, Skull, Play, Timer, Footprints, Target, Gift, Flame } from 'lucide-react';
 import { Button, Chip, Modal, Progress, cx, fmt } from '@/components/ui';
 import { usePlayer } from '@/lib/store';
+import { ModeGate } from '@/components/ModeUnlock';
 import { WORLD_COUNT, LEVEL_COUNT, worldAt, levelConfig, todayKey } from '@/engine';
 import { ACHIEVEMENTS, COSMETICS, JOURNEY_REWARDS } from '@/lib/progression';
 
 const W = 340, ROW = 64;
 const nodeX = (i: number) => [70, 170, 270, 220, 120, 70, 170, 270, 220, 170][i];
 
-export default function Campaign() {
+function Campaign() {
   const p = usePlayer();
   const [open, setOpen] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -142,3 +143,5 @@ function LevelSheet({ level, onClose, best, stars }: { level: number; onClose: (
 function Row({ icon: Icon, k, v }: { icon: typeof Star; k: string; v: string }) {
   return <div className="flex items-start gap-3 glass rounded-xl px-3 py-2.5"><Icon className="w-4 h-4 mt-0.5 text-[color:var(--accent)] shrink-0" /><span className="text-mute w-24 shrink-0">{k}</span><span className="font-medium">{v}</span></div>;
 }
+
+export default function GatedCampaign() { return <ModeGate mode="level"><Campaign /></ModeGate>; }

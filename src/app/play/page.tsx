@@ -1,19 +1,18 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Lock } from 'lucide-react';
-import { Card, CardArt, Chip, Rail, SectionTitle, fmt } from '@/components/ui';
-import { GemIcon } from '@/components/Wallet';
+import { useRouter } from 'next/navigation';
+import { Lock, LockOpen, Play } from 'lucide-react';
+import { Button, Card, CardArt, Chip, Rail, SectionTitle, cx, fmt } from '@/components/ui';
+import { Coin } from '@/components/Wallet';
+import { UnlockSheet } from '@/components/ModeUnlock';
 import { MODES, EXTRAS } from '@/lib/catalog';
 import { BattleSections } from '@/components/BattleSections';
 import { DailyMissions } from '@/components/DailyMissions';
 import { usePlayer, type PlayerData } from '@/lib/store';
 import { backendEnabled } from '@/lib/backend';
-import { MODE_ITEMS, owns } from '@/lib/economy';
+import { MODE_ITEMS, coinsOf, lockIdOf, modeLocked } from '@/lib/economy';
 import { isCleared } from '@/lib/levels';
 import { SIZE_OPTIONS, SIZE_TIERS, SURVIVAL_LEVELS, TIME_OPTIONS, todayKey, DAILY_ATTEMPTS } from '@/engine';
-
-/** Which shop item a mode needs, if any. */
-const LOCK: Record<string, string> = { ai: 'mode:ai', ghost: 'mode:ghost', custom: 'mode:custom' };
 
 /** One short line of the player's latest progress in a mode. */
 function progressLine(id: string, p: PlayerData): string | null {
@@ -55,47 +54,71 @@ function progressLine(id: string, p: PlayerData): string | null {
 }
 
 const SECTIONS: { title: string; ids: string[] }[] = [
-  { title: 'Solo', ids: ['classic', 'time', 'level', 'survival', 'daily', 'chain', 'size'] },
-  { title: 'Versus', ids: ['challenge', 'ghost', 'tournament'] },
+  { title: 'Solo', ids: ['level', 'chain', 'time', 'daily', 'size', 'survival'] },
+  { title: 'Versus', ids: ['challenge', 'ghost', 'ai', 'tournament'] },
   { title: 'Create', ids: ['custom', 'academy'] },
 ];
 
+/** Classic is open from the start; every other mode is unlocked with coins earned by playing. */
 export default function PlayPage() {
   const p = usePlayer();
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
+  const [ask, setAsk] = useState<string | null>(null);
   useEffect(() => setMounted(true), []);
   const all = [...MODES, ...EXTRAS];
+  const best = mounted ? p.totals.bestByMode.classic : 0;
   return (
     <div className="grid gap-6">
       <h1 className="font-display font-black text-2xl tracking-wider">PLAY</h1>
+
+      {/* Classic: the main card */}
+      <section className="glass rounded-3xl p-3 sm:flex sm:items-center sm:gap-5">
+        <CardArt name="classic" className="!aspect-[2/1] sm:!aspect-[4/3] sm:max-w-[280px]" />
+        <div className="px-1.5 pt-3 pb-1.5 sm:flex-1">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-display font-black text-2xl">Classic</h2>
+            {!!best && <span className="text-sm font-hud font-bold text-mute tabular-nums">Best {fmt(best)}</span>}
+          </div>
+          <p className="text-sm text-sub mt-0.5 flex items-center gap-1.5"><Coin className="w-4 h-4 shrink-0" />Earn coins in every game</p>
+          <Button icon={Play} size="lg" className="w-full mt-3" href="/game/?m=classic">Play</Button>
+        </div>
+      </section>
+
       {mounted && <DailyMissions show="ready" />}
       {SECTIONS.map((sec) => (
         <section key={sec.title}>
           <SectionTitle count={sec.ids.length}>{sec.title}</SectionTitle>
           <Rail>
             {sec.ids.map((id) => all.find((m) => m.id === id)!).filter(Boolean).map((m) => {
-              const lockId = LOCK[m.id];
-              const locked = mounted && !!lockId && !owns(p, lockId);
-              const price = lockId ? MODE_ITEMS.find((x) => x.id === lockId)?.price.gems : undefined;
+              const locked = mounted && modeLocked(p, m.id);
+              const price = MODE_ITEMS.find((x) => x.id === lockIdOf(m.id))?.price.coins ?? 0;
+              const ready = locked && coinsOf(p) >= price;
               const line = mounted ? progressLine(m.id, p) : null;
-              return (
-                <Card key={m.id} href={locked ? `/shop/?item=${lockId}` : m.href} className="p-3 pb-4">
+              const inner = (
+                <>
                   <div className="relative">
-                    <CardArt name={m.id} />
+                    <CardArt name={m.id === 'ai' ? 'ai-pilot' : m.id} className={cx(locked && 'mode-locked-art')} />
                     {m.online && !backendEnabled() && <Chip color="#696987" className="absolute top-2 right-2">Offline</Chip>}
-                    {locked && <span className="clear-badge absolute top-2 right-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-hud font-bold bg-black/60 text-white"><Lock className="w-3 h-3" /><GemIcon className="w-3.5 h-3.5" />{price}</span>}
+                    {locked && <span className="absolute inset-0 grid place-items-center"><span className="w-12 h-12 rounded-full grid place-items-center bg-black/60 text-[#ffffff]">{ready ? <LockOpen className="w-5 h-5" /> : <Lock className="w-5 h-5" />}</span></span>}
                   </div>
                   <div className="font-display font-bold tracking-wide mt-3 px-1">{m.name}</div>
                   <div className="text-[11px] font-hud font-bold tracking-widest uppercase mt-0.5 px-1" style={{ color: m.color }}>{m.tag}</div>
-                  {line && !m.online && <div className="mode-progress mt-2 ml-1 text-xs font-semibold rounded-lg px-2.5 py-1.5 inline-block">{locked ? `${price} gems` : line}</div>}
-                </Card>
+                  {locked
+                    ? <div className={cx('mode-progress mt-2 ml-1 text-xs font-bold rounded-lg px-2.5 py-1.5 inline-flex items-center gap-1 tabular-nums', ready && 'mode-ready')}><Coin className="w-3.5 h-3.5" />{price.toLocaleString()}{ready && ' · Unlock now'}</div>
+                    : line && !m.online && <div className="mode-progress mt-2 ml-1 text-xs font-semibold rounded-lg px-2.5 py-1.5 inline-block">{line}</div>}
+                </>
               );
+              return locked
+                ? <Card key={m.id} onClick={() => setAsk(m.id)} className="p-3 pb-4">{inner}</Card>
+                : <Card key={m.id} href={m.href} className="p-3 pb-4">{inner}</Card>;
             })}
           </Rail>
         </section>
       ))}
-      <BattleSections />
+      {mounted && <BattleSections />}
       {mounted && <DailyMissions show="rest" />}
+      <UnlockSheet mode={ask} onClose={() => setAsk(null)} onUnlocked={(id) => { setAsk(null); router.push(all.find((m) => m.id === id)?.href ?? '/play/'); }} />
     </div>
   );
 }

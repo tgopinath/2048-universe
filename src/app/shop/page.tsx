@@ -32,7 +32,7 @@ function Shop() {
 
   const purchase = (id: string, name: string, price: Price) => {
     if (owns(p, id)) return;
-    if (!buy(id, price)) { toast({ title: 'Not enough yet', body: adsAvailable() ? 'Win games, claim missions or watch an ad to earn more.' : 'Win games and claim missions to earn more.', tone: 'pink' }); return; }
+    if (!buy(id, price)) { toast({ title: 'Not enough yet', body: adsAvailable() ? 'Play games, claim missions or watch an ad to earn more.' : 'Play games and claim missions to earn more.', tone: 'pink' }); return; }
     sfx.achievement();
     toast({ title: `${name} unlocked`, tone: 'green' });
   };
@@ -76,7 +76,7 @@ function Shop() {
       </section>}
 
       <section>
-        <SectionTitle kicker="Gems">Unlock modes</SectionTitle>
+        <SectionTitle kicker="Coins">Unlock modes</SectionTitle>
         <div className="grid sm:grid-cols-2 gap-3">
           {MODE_ITEMS.map((m) => {
             const have = mounted && owns(p, m.id);

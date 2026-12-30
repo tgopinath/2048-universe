@@ -871,3 +871,7 @@ section, .grid > * { min-width: 0; }
 :root[data-perf="lite"] .claim-btn, :root[data-perf="lite"] .claim-btn::after, :root[data-perf="lite"] .claim-ring,
 :root[data-perf="lite"] .voice-on, :root[data-perf="lite"] .page-enter { animation: none !important; }
 :root[data-perf="lite"] .t-max, :root[data-perf="lite"] .t-bomb { box-shadow: none !important; }
+
+/* Locked modes on Play: dimmed art, gold price when it can be afforded */
+.mode-locked-art { filter: grayscale(0.85) brightness(0.8); }
+.mode-progress.mode-ready { background: #ffc83d !important; color: #3a2600 !important; }

@@ -9,7 +9,7 @@ export function DailyMissions({ show }: { show: 'ready' | 'rest' }) {
   const p = usePlayer();
   const toast = useToast();
   const today = todaysSessions(p);
-  const rows = dailyMissions().map((m) => {
+  const rows = dailyMissions(p).map((m) => {
     const v = Math.min(m.target, m.progress(today));
     return { m, v, done: v >= m.target, claimed: !!p.missionsClaimed[m.id] };
   }).filter((r) => (r.done && !r.claimed) === (show === 'ready'));
@@ -23,7 +23,7 @@ export function DailyMissions({ show }: { show: 'ready' | 'rest' }) {
             <div className="flex items-center justify-between gap-2 text-sm">
               <span className={cx('font-medium', claimed && 'text-mute line-through')}>{m.label}</span>
               {claimed ? <CheckCircle2 className="w-4 h-4 text-green" /> : done
-                ? <button onClick={() => { claimMission(m); toast({ title: `+${m.xp} XP`, body: m.label, tone: 'green' }); }} className="claim-btn relative shrink-0 h-9 pl-2.5 pr-3.5 rounded-full inline-flex items-center gap-1.5 !text-[13px] font-extrabold active:scale-95 transition-transform">
+                ? <button onClick={() => { claimMission(m); toast({ title: `+${m.xp} XP · +${Math.round(m.xp / 2)} coins`, body: m.label, tone: 'green' }); }} className="claim-btn relative shrink-0 h-9 pl-2.5 pr-3.5 rounded-full inline-flex items-center gap-1.5 !text-[13px] font-extrabold active:scale-95 transition-transform">
                     <span className="claim-ring" aria-hidden /><Gift className="w-4 h-4 relative" strokeWidth={2.4} /><span className="relative">Claim +{m.xp} XP</span>
                   </button>
                 : <span className="text-xs text-mute font-hud tabular-nums">{fmt(v)}/{fmt(m.target)}</span>}

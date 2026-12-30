@@ -1,14 +1,17 @@
 'use client';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Grid3x3, Lock, Trophy, Check } from 'lucide-react';
 import { Card, Chip, cx, fmt } from '@/components/ui';
 import { SIZE_OPTIONS, SIZE_TIERS } from '@/engine';
 import { usePlayer } from '@/lib/store';
+import { ModeGate, UnlockSheet } from '@/components/ModeUnlock';
 import { isCleared, sizeUnlocked } from '@/lib/levels';
 import { owns } from '@/lib/economy';
 
-export default function SizesPage() {
+function SizesPage() {
   const p = usePlayer();
+  const [ask, setAsk] = useState<string | null>(null);
   const all = SIZE_OPTIONS.flatMap((o) => SIZE_TIERS[o.n].map((t) => `size-${o.n}-${t}`));
   const cleared = all.filter((k) => isCleared(p, k)).length;
   return (
@@ -41,7 +44,7 @@ export default function SizesPage() {
                   const cls = cx('tier rounded-xl border px-2 py-2 grid place-items-center gap-0.5 text-center transition', done ? 'tier-done' : open ? 'tier-open' : 'tier-locked');
                   return open
                     ? <Link key={t} href={`/game/?m=size&n=${o.n}&g=${t}`} className={cx(cls, 'active:scale-95')} aria-label={`${o.n} by ${o.n}, make a ${t} tile${done ? ', cleared' : ''}`}>{inner}</Link>
-                    : bigLocked ? <Link key={t} href="/shop/?item=mode:bigboards" className={cls} aria-label={`${o.n} by ${o.n} board, unlock in the shop`}>{inner}</Link>
+                    : bigLocked ? <button key={t} onClick={() => setAsk('bigboards')} className={cls} aria-label={`${o.n} by ${o.n} board, unlock with coins`}>{inner}</button>
                     : <div key={t} className={cls} aria-label={`${o.n} by ${o.n} level ${i + 1}, locked`}>{inner}</div>;
                 })}
               </div>
@@ -49,6 +52,9 @@ export default function SizesPage() {
           );
         })}
       </div>
+      <UnlockSheet mode={ask} onClose={() => setAsk(null)} onUnlocked={() => setAsk(null)} />
     </div>
   );
 }
+
+export default function GatedSizesPage() { return <ModeGate mode="size"><SizesPage /></ModeGate>; }

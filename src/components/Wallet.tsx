@@ -2,10 +2,10 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Gem } from 'lucide-react';
+import { Gem, PlayCircle } from 'lucide-react';
 import { usePlayer } from '@/lib/store';
-import { coinsOf, fmtCoins, gemsOf, rewardAd } from '@/lib/economy';
-import { showRewarded } from '@/lib/ads';
+import { adsLeftToday, coinsOf, fmtCoins, gemsOf, rewardAd } from '@/lib/economy';
+import { adsAvailable, showRewarded } from '@/lib/ads';
 import { Button, cx } from './ui';
 import { sfx } from '@/lib/sound';
 
@@ -37,6 +37,21 @@ export function WalletPill({ className }: { className?: string }) {
   );
 }
 
+/** "Watch ad · 2× coins" for one game: pays the same coins again. Hidden where ads don't run or the daily limit is reached. */
+export function DoubleCoins({ coins, onDoubled, className }: { coins: number; onDoubled: (extra: number) => void; className?: string }) {
+  const p = usePlayer();
+  const [open, setOpen] = useState(false);
+  if (!adsAvailable() || coins <= 0 || (!open && adsLeftToday(p) <= 0)) return null;
+  return (
+    <>
+      <button onClick={() => setOpen(true)} className={cx('inline-flex items-center justify-center gap-2 rounded-full px-4 h-11 !text-[14px] font-bold bg-[#ffc83d] text-[#3a2600] active:scale-95 transition-transform', className)}>
+        <PlayCircle className="w-5 h-5" />Watch ad · 2× coins<span className="inline-flex items-center gap-0.5"><Coin className="w-4 h-4" />+{coins}</span>
+      </button>
+      <RewardedAd open={open} bonusCoins={coins} onClose={() => setOpen(false)} onReward={() => onDoubled(coins)} />
+    </>
+  );
+}
+
 /**
  * Opt-in rewarded ad (Google AdMob, Android app only). Plays only when the player asked for it;
  * the reward is paid only when AdMob reports it as earned.
@@ -58,7 +73,7 @@ export function RewardedAd({ open, onClose, onReward, bonusCoins }: { open: bool
   return (
     <AnimatePresence>
       {open && state && (
-        <motion.div className="force-dark fixed inset-0 z-[95] grid place-items-center bg-black/70 px-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className="force-dark fixed inset-0 z-[1000] grid place-items-center bg-black/70 px-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="w-full max-w-xs rounded-3xl bg-[#15172a] border border-[#2a2d3a] p-5 text-white text-center">
             {state === 'loading' ? (
               <p className="text-sm text-[#c9cbe0]">Loading ad…</p>

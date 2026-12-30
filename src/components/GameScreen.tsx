@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Pause, Play, Undo2, Lightbulb, RotateCcw, Volume2, VolumeX, Trophy, Star, Share2, Film, Home, X,
-  ChevronRight, Timer, Footprints, Target, Ghost, Bot, Zap, Skull, LayoutGrid, Grid3x3, Lock, PlayCircle,
+  ChevronRight, Timer, Footprints, Target, Ghost, Bot, Zap, Skull, LayoutGrid, Grid3x3, Lock,
 } from 'lucide-react';
 import {
   move, newGame, bestMove, objectiveMet, aiPick, AI_LEVELS, replay, objectiveProgress, status as gameStatus, stars as calcStars, timeBonus,
@@ -24,9 +24,8 @@ import { VOICE_EVENT, voiceCtx, type VoiceCmd } from '@/lib/voice';
 import { MODES } from '@/lib/catalog';
 import { endReason, goalText, limitText } from '@/lib/rules-text';
 import { worldStars, WORLD_STAR_GATE } from '@/lib/levels';
-import { adsLeftToday } from '@/lib/economy';
-import { Coin, GemIcon, RewardedAd } from './Wallet';
-import { adsAvailable } from '@/lib/ads';
+import { modeLocked, rewardFor } from '@/lib/economy';
+import { Coin, DoubleCoins, GemIcon } from './Wallet';
 
 const QUICK_MODES = MODES.filter((m) => !m.online && ['classic', 'time', 'level', 'survival', 'daily', 'size', 'ai', 'challenge'].includes(m.id));
 
@@ -74,8 +73,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
   const finished = useRef(false);
   const [wonOnce, setWonOnce] = useState(false);
   const [modesOpen, setModesOpen] = useState(false);
-  const [adOpen, setAdOpen] = useState(false);
-  const [adDoubled, setAdDoubled] = useState(false);
+  const [adBonus, setAdBonus] = useState(0); // extra coins from this game's "2×" ad
   /** mission briefing shown before the first game of this screen — skipped when the player came here with "Next level" */
   const [briefOpen, setBriefOpen] = useState(() => {
     try { return !sessionStorage.getItem('u2048-skip-brief'); } catch { return true; }
@@ -181,7 +179,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
       maxTile: finalState.maxTile, merges: finalState.merges, durationSec: Math.round(el), result: quit ? 'quit' : realOutcome,
       stars: st, undos: usedUndo.current, hints: usedHints.current, opponent: opp,
     });
-    if (silent) return;
+    if (silent) { if (rec.coins) toast({ title: `+${rec.coins} coins`, tone: 'gold' }); return; }
     realOutcome === 'won' ? sfx.victory() : sfx.defeat();
     haptic(realOutcome === 'won' ? 'heavy' : 'medium');
     let gate: string | undefined;
@@ -310,7 +308,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     setState(newGame(cfg.rules, nextSeed));
     setLast(null); setHistory([]); movesRef.current = []; setUndoLeft(cfg.ranked ? 0 : cfg.undo); setHintLeft(cfg.ranked ? 0 : cfg.hints);
     usedUndo.current = 0; usedHints.current = 0; elapsedRef.current = 0; setElapsed(0); started.current = false; finished.current = false;
-    setModesOpen(false); setAdDoubled(false); celebrated.current = false; winAt.current = null; setTargetHit(false); setWonOnce(false); setResult(null); lastWarn.current = 99;
+    setModesOpen(false); setAdBonus(0); celebrated.current = false; winAt.current = null; setTargetHit(false); setWonOnce(false); setResult(null); lastWarn.current = 99;
     if (opponent?.kind === 'ai') setAi({ state: newGame(cfg.rules, cfg.seed), rng: cfg.seed ^ 0x9e3779b9 });
     if (timed || cfg.ranked) { setCount(3); setPhase('countdown'); } else setPhase('playing');
   }, [cfg, state, opponent, timed, toast, seed]);
@@ -334,6 +332,8 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
   const movesLeft = cfg.moveLimit ? cfg.moveLimit - state.moves : null;
   const skin = 'default', tiles = 'neon'; // board and tile colours always come from the theme
   const muted = player.settings.muted;
+  // what winning right now pays (shown on the target card; the game itself is paid when it ends)
+  const winCoins = targetHit ? rewardFor({ mode: cfg.mode, title: cfg.title, config: cfg, moves: encodeMoves(movesRef.current), score: state.score, maxTile: state.maxTile, merges: state.merges, durationSec: 0, result: 'won', undos: 0, hints: 0 }, false).coins : 0;
 
   const challengeLink = () => {
     const payload = encodeChallenge({
@@ -484,7 +484,11 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
                   <div key={k}><div className="text-[10px] font-bold tracking-[0.18em] uppercase text-white/55">{k}</div><div className="font-hud font-bold text-lg text-white tabular-nums mt-0.5">{v}</div></div>
                 ))}
               </div>
-              <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.35 }} className="mt-6">
+              <div className="mt-4 flex flex-col items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 text-white font-hud font-bold text-lg"><Coin className="w-5 h-5" />+{winCoins + adBonus}</span>
+                {!adBonus && <DoubleCoins coins={winCoins} onDoubled={setAdBonus} />}
+              </div>
+              <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.35 }} className="mt-5">
                 <Button icon={Zap} size="lg" className="w-full" onClick={() => { setTargetHit(false); setWonOnce(true); }}>Continue playing</Button>
                 <div className="flex items-center justify-center gap-1 mt-3">
                   {onNext && <button className="win-link" onClick={() => { sfx.click(); setTargetHit(false); setWonOnce(true); finish('won', state, false, true); onNext(); }}>{nextLabel ?? 'Next challenge'}<ChevronRight className="w-4 h-4" /></button>}
@@ -547,12 +551,10 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
               </div>
               <div className="mt-2 flex items-center justify-center gap-3 text-sm font-semibold">
                 <span className="text-green">+{result.xp} XP{result.levelUp ? ' · Level up!' : ''}</span>
-                {result.coins > 0 && <span className="inline-flex items-center gap-1"><Coin className="w-4 h-4" />+{result.coins + (adDoubled ? result.coins : 0)}</span>}
+                {result.coins > 0 && <span className="inline-flex items-center gap-1"><Coin className="w-4 h-4" />+{result.coins + adBonus}</span>}
                 {result.gems > 0 && <span className="inline-flex items-center gap-1"><GemIcon className="w-4 h-4" />+{result.gems}</span>}
               </div>
-              {adsAvailable() && result.coins > 0 && !adDoubled && adsLeftToday(player) > 0 && (
-                <button onClick={() => setAdOpen(true)} className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 h-8 !text-[13px] font-semibold bg-[#ffc83d]/15 text-[#c98a00] border border-[#ffc83d]/40"><PlayCircle className="w-4 h-4" />Watch ad · +{result.coins} more coins</button>
-              )}
+              {!adBonus && <DoubleCoins coins={result.coins} onDoubled={setAdBonus} className="mt-3" />}
             </div>
             {result.unlocked.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5 justify-center">{result.unlocked.map((a) => <Chip key={a.id} color="#FFD700">{a.name}</Chip>)}</div>}
             {result.gate && <p className="mt-3 text-xs text-center text-sub flex items-start justify-center gap-1.5"><Lock className="w-3.5 h-3.5 shrink-0 mt-px" />{result.gate}</p>}
@@ -577,6 +579,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
                         <a key={m.id} href={m.href} onClick={(e) => { e.preventDefault(); router.push(m.href); }} className="rounded-xl px-3 py-2.5 flex items-center gap-2 text-left bg-white/[0.04] hover:bg-white/[0.08] transition">
                           <m.icon className="w-5 h-5 shrink-0" style={{ color: m.color }} />
                           <span className="min-w-0"><span className="block text-sm font-semibold truncate">{m.name}</span><span className="block text-[11px] text-mute truncate">{m.tag}</span></span>
+                          {modeLocked(player, m.id) && <Lock className="w-3.5 h-3.5 ml-auto shrink-0 text-mute" aria-label="Locked" />}
                         </a>
                       ))}
                     </div>
@@ -587,8 +590,6 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
           </div>
         )}
       </Modal>
-
-      {adsAvailable() && <RewardedAd open={adOpen} bonusCoins={result?.coins} onClose={() => setAdOpen(false)} onReward={() => setAdDoubled(true)} />}
 
       {world?.tutorial && <Tutorial id={world.tutorial} open={tutorialOpen} onClose={() => { setTutorialOpen(false); update((p) => { p.tutorialsSeen[world.tutorial!] = true; }); }} />}
     </div>

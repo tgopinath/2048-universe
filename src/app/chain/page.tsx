@@ -7,17 +7,21 @@ import { ArrowLeft, RotateCcw, Link2, Trophy } from 'lucide-react';
 import { canExtend, chainValue, newChainGame, playChain, type ChainState } from '@/engine/chain';
 import { sfx } from '@/lib/sound';
 import { haptic } from '@/lib/platform';
+import { ModeGate } from '@/components/ModeUnlock';
 import { Button, cx, fmt } from '@/components/ui';
+import { Coin, DoubleCoins } from '@/components/Wallet';
+import { grant, playCoins } from '@/lib/economy';
 
 const BEST_KEY = 'u2048-chain-best';
 const tileClass = (v: number) => (v <= 2048 ? `t-${v}` : 't-max');
 const short = (v: number) => (v >= 1_000_000 ? `${Math.round(v / 1_000_000)}M` : v >= 10_000 ? `${Math.round(v / 1000)}K` : String(v));
 
-export default function ChainPage() {
+function ChainPage() {
   const router = useRouter();
   const [st, setSt] = useState<ChainState | null>(null);
   const [path, setPath] = useState<number[]>([]);
   const [pop, setPop] = useState<{ at: number; v: number; k: number } | null>(null);
+  const [paid, setPaid] = useState({ coins: 0, extra: 0 });
   const boardRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
 
@@ -60,7 +64,7 @@ export default function ChainPage() {
         if (r.value >= 2048) sfx.milestone();
         setPop({ at: r.at, v: r.value, k: Date.now() });
         setSt(r.state);
-        if (r.state.over) sfx.defeat();
+        if (r.state.over) { sfx.defeat(); const coins = playCoins(r.state.moves * 4); grant(coins); setPaid({ coins, extra: 0 }); } // a chain is worth about four slides
       }
     }
     setPath([]);
@@ -120,6 +124,8 @@ export default function ChainPage() {
                   <Trophy className="w-8 h-8 mx-auto text-gold" />
                   <div className="font-display font-black text-xl mt-2">No more chains</div>
                   <div className="font-hud font-bold text-3xl mt-1 tabular-nums">{fmt(st.score)}</div>
+                  {paid.coins > 0 && <div className="mt-2 inline-flex items-center gap-1 text-sm font-semibold"><Coin className="w-4 h-4" />+{paid.coins + paid.extra}</div>}
+                  {!paid.extra && <DoubleCoins coins={paid.coins} onDoubled={(extra) => setPaid((x) => ({ ...x, extra }))} className="mt-3 w-full !px-2 !text-[13px]" />}
                   <Button icon={RotateCcw} className="w-full mt-4" onClick={() => setSt(newChainGame(Date.now() | 0, st.best))}>Play again</Button>
                 </div>
               </motion.div>
@@ -130,3 +136,5 @@ export default function ChainPage() {
     </div>
   );
 }
+
+export default function GatedChainPage() { return <ModeGate mode="chain"><ChainPage /></ModeGate>; }

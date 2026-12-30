@@ -6,7 +6,7 @@ import {
 import type { Opponent } from '@/components/GameScreen';
 import { getData } from './store';
 import { bestSession } from './progression';
-import { owns } from './economy';
+import { modeLocked } from './economy';
 import { levelUnlocked, sizeUnlocked, survivalUnlocked, timeUnlocked, worldStars, WORLD_STAR_GATE } from './levels';
 
 export interface ModeCard { id: string; name: string; tag: string; desc: string; icon: LucideIcon; color: string; href: string; online?: boolean }
@@ -23,7 +23,7 @@ export const MODES: ModeCard[] = [
 ];
 
 export const EXTRAS: ModeCard[] = [
-  { id: 'ai', name: 'AI Rival', tag: '4 levels', desc: 'Race a machine on the same board.', icon: Bot, color: '#FF2E93', href: '/battle/#ai' },
+  { id: 'ai', name: 'AI Rival', tag: '4 levels', desc: 'Race a machine on the same board.', icon: Bot, color: '#FF2E93', href: '/play/#ai' },
   { id: 'chain', name: 'Chain', tag: 'Draw to merge', desc: 'Drag a line through matching numbers to join them into one big tile.', icon: Link2, color: '#22C55E', href: '/chain/' },
   { id: 'size', name: 'Board Sizes', tag: '18 levels', desc: 'Classic on a tiny 3×3 up to a huge 8×8.', icon: Grid3x3, color: '#FFD700', href: '/play/sizes/' },
   { id: 'ghost', name: 'Ghost Run', tag: 'Your best', desc: 'Replay your best seed against your own ghost.', icon: Ghost, color: '#A5A5C7', href: '/game/?m=ghost' },
@@ -31,11 +31,13 @@ export const EXTRAS: ModeCard[] = [
   { id: 'academy', name: 'Training Academy', tag: 'Learn', desc: 'Interactive lessons and a coached game.', icon: GraduationCap, color: '#00F5FF', href: '/academy/' },
 ];
 
-export interface Built { config: GameConfig; opponent?: Opponent; backHref: string; next?: string; nextLabel?: string; error?: string }
+export interface Built { config: GameConfig; opponent?: Opponent; backHref: string; next?: string; nextLabel?: string; error?: string; /** locked mode to unlock with coins first */ locked?: string }
 
 /** Build a game from URL params — every mode is a link, so everything is shareable/bookmarkable. */
 export function buildGame(q: URLSearchParams): Built {
   const m = q.get('m') ?? 'classic';
+  // a shared puzzle link (m=custom) stays playable; designing boards is what the unlock buys
+  if (m !== 'custom' && modeLocked(getData(), m)) return { config: classicConfig(randomSeed()), backHref: '/play/', locked: m };
   switch (m) {
     case 'time': {
       const t = Number(q.get('t') ?? 60);
@@ -48,7 +50,7 @@ export function buildGame(q: URLSearchParams): Built {
       const n = Number(q.get('n') ?? 5);
       const cfg = sizeConfig(randomSeed(), n, Number(q.get('g')) || undefined);
       const tiers = SIZE_TIERS[cfg.rules.size], t = cfg.objective.type === 'tile' ? cfg.objective.target : 0, ti = tiers.indexOf(t);
-      if (cfg.rules.size >= 6 && !owns(getData(), 'mode:bigboards')) return { config: cfg, backHref: '/shop/?item=mode:bigboards', error: 'The 6×6, 7×7 and 8×8 boards are locked. Unlock Big Boards in the Shop for 12 gems.' };
+      if (cfg.rules.size >= 6 && modeLocked(getData(), 'bigboards')) return { config: cfg, backHref: '/play/sizes/', locked: 'bigboards' };
       if (!sizeUnlocked(getData(), cfg.rules.size, t)) return { config: cfg, backHref: '/play/sizes/', error: `Make a ${tiers[ti - 1].toLocaleString()} tile on the ${n}×${n} board first.` };
       const nxT = tiers[ti + 1], nxN = SIZE_OPTIONS.find((o) => o.n === cfg.rules.size + 1);
       const next = nxT ? `/game/?m=size&n=${cfg.rules.size}&g=${nxT}` : nxN ? `/game/?m=size&n=${nxN.n}&g=${SIZE_TIERS[nxN.n][0]}` : '/play/survival/';
@@ -76,14 +78,12 @@ export function buildGame(q: URLSearchParams): Built {
       return { config: levelConfig(l), backHref: '/campaign/', next: l < LEVEL_COUNT ? `/game/?m=level&l=${l + 1}` : undefined, nextLabel: l % 10 === 0 ? 'Next world' : 'Next level' };
     }
     case 'ai': {
-      if (!owns(getData(), 'mode:ai')) return { config: classicConfig(randomSeed()), backHref: '/shop/?item=mode:ai', error: 'AI Rival is locked. Unlock it in the Shop for 10 gems.' };
       const lvl = (q.get('lvl') ?? 'pilot') as AiLevel;
       const info = AI_LEVELS.find((a) => a.id === lvl) ?? AI_LEVELS[1];
       const cfg = classicConfig(randomSeed());
-      return { config: { ...cfg, rules: { ...cfg.rules, sweep: undefined }, mode: 'ai', title: `vs ${info.name} AI`, continueAfterWin: true, undo: 0, hints: 0 }, opponent: { kind: 'ai', name: info.name, level: info.id }, backHref: '/battle/' };
+      return { config: { ...cfg, rules: { ...cfg.rules, sweep: undefined }, mode: 'ai', title: `vs ${info.name} AI`, continueAfterWin: true, undo: 0, hints: 0 }, opponent: { kind: 'ai', name: info.name, level: info.id }, backHref: '/play/' };
     }
     case 'ghost': {
-      if (!owns(getData(), 'mode:ghost')) return { config: classicConfig(randomSeed()), backHref: '/shop/?item=mode:ghost', error: 'Ghost Run is locked. Unlock it in the Shop for 5 gems.' };
       const key = q.get('k') ?? 'classic';
       const s = bestSession(getData(), key);
       if (!s) return { config: classicConfig(randomSeed()), backHref: '/play/', error: 'Play a full game first — your best run becomes your ghost.' };

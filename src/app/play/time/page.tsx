@@ -3,9 +3,10 @@ import { Lock, Timer, Trophy } from 'lucide-react';
 import { Card, Chip, ClearBadge, cx, fmt } from '@/components/ui';
 import { TIME_OPTIONS, fmtSec } from '@/engine';
 import { usePlayer } from '@/lib/store';
+import { ModeGate } from '@/components/ModeUnlock';
 import { isCleared, timeUnlocked } from '@/lib/levels';
 
-export default function TimePage() {
+function TimePage() {
   const p = usePlayer();
   const cleared = TIME_OPTIONS.filter((o) => isCleared(p, `time-${o.sec}`)).length;
   return (
@@ -43,3 +44,5 @@ export default function TimePage() {
     </div>
   );
 }
+
+export default function GatedTimePage() { return <ModeGate mode="time"><TimePage /></ModeGate>; }

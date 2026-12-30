@@ -4,6 +4,7 @@
    Classic (endless) score and a small progress snapshot to the player's account.
    On its own, the SDK keeps them in this browser. Everything is optional: if the
    script is missing, blocked or offline, nothing here does anything. */
+import { keepUsedModes } from './economy';
 import { getData, update, setAfterPersist, type PlayerData } from './store';
 import { LEVEL_COUNT } from '@/engine';
 
@@ -109,6 +110,7 @@ export function mergeSnapshot(s: Partial<Snap> | null | undefined) {
         if (Array.isArray(s.ach)) for (const id of s.ach) if (typeof id === 'string' && !d.achievements[id]) d.achievements[id] = Date.now();
         if (Array.isArray(s.inv)) for (const id of s.inv) if (typeof id === 'string' && !d.inventory.includes(id)) d.inventory.push(id);
       });
+      keepUsedModes(); // a restored save may be older than the coin locks
     }
 }
 

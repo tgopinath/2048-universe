@@ -1,6 +1,6 @@
 'use client';
 import { hashSeed, todayKey } from '@/engine';
-import { grant, rewardFor } from './economy';
+import { grant, rewardFor, modeLocked } from './economy';
 import { clearKey } from './levels';
 import { getData, update, pushNotice, uid, type PlayerData, type Session } from './store';
 import { btAfterGame } from './baniantree';
@@ -108,20 +108,21 @@ export const ACHIEVEMENTS: Achievement[] = [
 ];
 
 // ───────── daily missions (same for everyone each day) ─────────
-export interface Mission { id: string; label: string; target: number; xp: number; progress: (today: Session[]) => number }
+export interface Mission { id: string; label: string; target: number; xp: number; /** mode it needs, if any */ needs?: string; progress: (today: Session[]) => number }
 const MISSION_POOL: Omit<Mission, 'id'>[] = [
   { label: 'Play 3 games', target: 3, xp: 60, progress: (t) => t.length },
   { label: 'Make 150 merges', target: 150, xp: 80, progress: (t) => t.reduce((a, s) => a + s.merges, 0) },
   { label: 'Reach a 256 tile', target: 1, xp: 70, progress: (t) => (t.some((s) => s.maxTile >= 256) ? 1 : 0) },
   { label: 'Reach a 512 tile', target: 1, xp: 120, progress: (t) => (t.some((s) => s.maxTile >= 512) ? 1 : 0) },
-  { label: 'Win a Time Attack', target: 1, xp: 90, progress: (t) => t.filter((s) => s.mode === 'time' && s.result === 'won').length },
-  { label: 'Clear 2 campaign levels', target: 2, xp: 100, progress: (t) => t.filter((s) => (s.mode === 'level' || s.mode === 'boss') && s.result === 'won').length },
+  { label: 'Win a Time Attack', needs: 'time', target: 1, xp: 90, progress: (t) => t.filter((s) => s.mode === 'time' && s.result === 'won').length },
+  { label: 'Clear 2 campaign levels', needs: 'level', target: 2, xp: 100, progress: (t) => t.filter((s) => (s.mode === 'level' || s.mode === 'boss') && s.result === 'won').length },
   { label: 'Score 5,000 total', target: 5000, xp: 70, progress: (t) => t.reduce((a, s) => a + s.score, 0) },
-  { label: 'Play the Daily Challenge', target: 1, xp: 60, progress: (t) => t.filter((s) => s.mode === 'daily').length },
-  { label: 'Beat an AI opponent', target: 1, xp: 90, progress: (t) => t.filter((s) => s.mode === 'ai' && s.result === 'won').length },
-  { label: 'Survive 120 moves', target: 120, xp: 90, progress: (t) => Math.max(0, ...t.filter((s) => s.mode === 'survival').map((s) => s.moves.length)) },
+  { label: 'Play the Daily Challenge', needs: 'daily', target: 1, xp: 60, progress: (t) => t.filter((s) => s.mode === 'daily').length },
+  { label: 'Beat an AI opponent', needs: 'ai', target: 1, xp: 90, progress: (t) => t.filter((s) => s.mode === 'ai' && s.result === 'won').length },
+  { label: 'Survive 120 moves', needs: 'survival', target: 120, xp: 90, progress: (t) => Math.max(0, ...t.filter((s) => s.mode === 'survival').map((s) => s.moves.length)) },
 ];
-export function dailyMissions(day = todayKey()): Mission[] {
+/** Today's three. A mission for a mode the player hasn't unlocked is swapped for one they can do. */
+export function dailyMissions(d: PlayerData = getData(), day = todayKey()): Mission[] {
   const h = hashSeed('missions-' + day);
   const picks: number[] = [];
   for (let i = 0; picks.length < 3; i++) {
@@ -129,7 +130,15 @@ export function dailyMissions(day = todayKey()): Mission[] {
     if (!picks.includes(idx)) picks.push(idx);
     if (i > 30) { for (let j = 0; picks.length < 3; j++) if (!picks.includes(j)) picks.push(j); }
   }
-  return picks.map((p) => ({ ...MISSION_POOL[p], id: `${day}:${p}` }));
+  const can = (i: number) => !MISSION_POOL[i].needs || !modeLocked(d, MISSION_POOL[i].needs!);
+  const used = new Set(picks.filter(can));
+  const final = picks.map((i) => {
+    if (can(i)) return i;
+    const j = MISSION_POOL.findIndex((_, k) => can(k) && !used.has(k));
+    if (j >= 0) used.add(j);
+    return j >= 0 ? j : i;
+  });
+  return final.map((p) => ({ ...MISSION_POOL[p], id: `${day}:${p}` }));
 }
 export function todaysSessions(d: PlayerData, day = todayKey()) {
   return d.sessions.filter((s) => new Date(s.ts).toISOString().slice(0, 10) === day);

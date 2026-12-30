@@ -8,6 +8,7 @@ import {
 import { GameScreen } from '@/components/GameScreen';
 import { Avatar, Button, Card, Chip, Empty, SectionTitle, cx, fmt, useToast } from '@/components/ui';
 import { usePlayer, update } from '@/lib/store';
+import { ModeGate } from '@/components/ModeUnlock';
 import { publicOrigin, share, whatsappUrl } from '@/lib/platform';
 
 function ChallengeInner() {
@@ -16,7 +17,8 @@ function ChallengeInner() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) return <div className="h-dvh" />;
-  return code ? <Incoming code={code} /> : <Create />;
+  // answering a friend's link is always free; creating challenges is the unlock
+  return code ? <Incoming code={code} /> : <ModeGate mode="challenge"><Create /></ModeGate>;
 }
 
 function Incoming({ code }: { code: string }) {

@@ -1,7 +1,8 @@
 'use client';
 /* ---------- Coins & gems ----------
-   Coins come from wins, missions and opt-in rewarded ads; gems from boss clears,
-   login streaks and every third ad. Both unlock modes and cosmetics in the Shop.
+   Every finished game pays coins (more for a win), plus missions and opt-in rewarded ads.
+   Coins unlock modes: only Classic is open at the start. Gems come from boss clears, login
+   streaks and every third ad, and buy cosmetics.
    Packs are listed but do not charge until store products exist. */
 import { SIZE_TIERS, SURVIVAL_LEVELS, TIME_OPTIONS, todayKey } from '@/engine';
 import { FEATURES } from './features';
@@ -9,17 +10,52 @@ import { getData, update, type PlayerData, type Session } from './store';
 
 export interface Price { coins?: number; gems?: number }
 
-export const WELCOME = { coins: 300, gems: 15 };
+export const WELCOME = { coins: 100, gems: 15 };
 export const AD = { coins: 25, perDay: 10, gemEvery: 3, seconds: 5 };
 
-/** Modes that are bought with gems. Everything else is free. */
+/** Modes bought with coins, cheapest first. Classic and the Academy are always free. */
 export const MODE_ITEMS: { id: string; name: string; desc: string; price: Price }[] = [
-  { id: 'mode:ai', name: 'AI Rival', desc: 'Race a machine on the same board — 4 difficulty levels.', price: { gems: 10 } },
-  { id: 'mode:ghost', name: 'Ghost Run', desc: 'Replay your best seed against your own ghost.', price: { gems: 5 } },
-  { id: 'mode:custom', name: 'Custom Boards', desc: 'Design your own puzzles and send them to friends.', price: { gems: 8 } },
-  { id: 'mode:bigboards', name: 'Big Boards', desc: 'The 6×6, 7×7 and 8×8 boards with 9 more levels.', price: { gems: 12 } },
+  { id: 'mode:level', name: 'Level Journey', desc: '260 worlds, each harder than the last.', price: { coins: 200 } },
+  { id: 'mode:chain', name: 'Chain', desc: 'Draw a line through matching numbers.', price: { coins: 250 } },
+  { id: 'mode:time', name: 'Time Attack', desc: 'Hit the target before the clock runs out.', price: { coins: 300 } },
+  { id: 'mode:daily', name: 'Daily Challenge', desc: 'One board for the whole world, every day.', price: { coins: 300 } },
+  { id: 'mode:challenge', name: 'Friend Challenge', desc: 'Set a target and send it to a friend.', price: { coins: 300 } },
+  { id: 'mode:size', name: 'Board Sizes', desc: 'Boards from 3×3 to 5×5.', price: { coins: 400 } },
+  { id: 'mode:survival', name: 'Survival', desc: 'Last as long as you can.', price: { coins: 500 } },
+  { id: 'mode:ghost', name: 'Ghost Run', desc: 'Race your own best run.', price: { coins: 500 } },
+  { id: 'mode:custom', name: 'Custom Boards', desc: 'Design puzzles and share them.', price: { coins: 600 } },
+  { id: 'mode:ai', name: 'AI Rival', desc: 'Race a machine at 4 difficulty levels.', price: { coins: 800 } },
+  { id: 'mode:bigboards', name: 'Big Boards', desc: 'The 6×6, 7×7 and 8×8 boards.', price: { coins: 1000 } },
   { id: 'mode:voice', name: 'Voice Control', desc: 'Control the whole app by voice: play, tap buttons, scroll and buy, hands-free.', price: { gems: 500 } },
 ].filter((m) => m.id !== 'mode:voice' || FEATURES.voice);
+
+/** The Shop item that opens a mode (mode-card id, or a game's own mode name), or null if it is free. */
+export function lockIdOf(mode: string): string | null {
+  const id = `mode:${mode === 'boss' ? 'level' : mode}`;
+  return MODE_ITEMS.some((m) => m.id === id) ? id : null;
+}
+export const modeLocked = (d: PlayerData, mode: string) => { const id = lockIdOf(mode); return !!id && !d.inventory.includes(id); };
+
+/** Modes the player already used before coin locks existed. Playing needs the unlock, so having
+    results in a mode always means it was theirs. */
+export function usedModes(d: PlayerData): string[] {
+  const best = Object.keys(d.totals.bestByMode);
+  const had = (m: string) => best.includes(m) || d.sessions.some((s) => s.mode === m);
+  const out: string[] = [];
+  if (Object.keys(d.levels).length || had('level')) out.push('mode:level');
+  if (best.some((k) => k.startsWith('time-')) || had('time')) out.push('mode:time');
+  if (best.some((k) => k.startsWith('size-')) || had('size')) out.push('mode:size');
+  if (best.some((k) => /^size-[678]$/.test(k))) out.push('mode:bigboards');
+  for (const m of ['survival', 'daily', 'ai', 'ghost']) if (had(m)) out.push(`mode:${m}`);
+  if (d.challengesSent > 0) out.push('mode:challenge');
+  if (d.customBoards.length) out.push('mode:custom');
+  return out;
+}
+export function keepUsedModes() {
+  const d = getData();
+  const add = usedModes(d).filter((id) => !d.inventory.includes(id));
+  if (add.length) update((x) => { x.inventory.push(...add); });
+}
 
 /** Cosmetic prices (ids match COSMETICS). Items not listed here are starters or achievement-only. */
 export const COSMETIC_PRICES: Record<string, Price> = {
@@ -66,26 +102,28 @@ export function grant(coins: number, gems = 0) {
   update((x) => { x.coins = coinsOf(x) + coins; x.gems = gemsOf(x) + gems; });
 }
 
-/** First run of the economy: welcome gift, and keep modes the player has already used. */
+/** First run of the economy: the welcome gift. Every run: keep modes the player already used. */
 export function ensureWallet() {
-  const d = getData();
-  if (d.coins !== undefined) return;
-  update((x) => {
-    x.coins = WELCOME.coins;
-    x.gems = WELCOME.gems;
-    const had = (m: string) => x.sessions.some((s) => s.mode === m);
-    const keep = (id: string) => { if (!x.inventory.includes(id)) x.inventory.push(id); };
-    if (had('ai')) keep('mode:ai');
-    if (had('ghost')) keep('mode:ghost');
-    if (x.customBoards.length || had('custom')) keep('mode:custom');
-    if (x.sessions.some((s) => s.mode === 'size' && s.config.rules.size >= 6)) keep('mode:bigboards');
-  });
+  if (getData().coins === undefined) update((x) => { x.coins = WELCOME.coins; x.gems = WELCOME.gems; });
+  keepUsedModes();
 }
 
-/** Coins (and gems) for a finished game. `firstClear` = a campaign level cleared for the first time. */
-export function rewardFor(s: Session, firstClear: boolean): { coins: number; gems: number } {
+/** Coins for just playing: 10 for finishing a game + 1 per 20 moves (up to 50). Quitting pays only for the moves. */
+export function playCoins(moves: number, quit = false): number {
+  if (moves < 5) return 0;
+  return (quit ? 0 : 10) + Math.min(40, Math.floor(moves / 20));
+}
+
+/** Coins (and gems) for a game: play coins every time, plus a bonus for winning.
+    `firstClear` = a campaign level cleared for the first time. */
+export function rewardFor(s: Omit<Session, 'id' | 'ts'>, firstClear: boolean): { coins: number; gems: number } {
+  const play = playCoins(s.moves.length, s.result === 'quit');
+  const win = winBonus(s, firstClear);
+  return { coins: play + win.coins, gems: win.gems };
+}
+function winBonus(s: Omit<Session, 'id' | 'ts'>, firstClear: boolean): { coins: number; gems: number } {
   const c = s.config;
-  if (s.mode === 'survival' && c.objective.type === 'endless') return { coins: Math.floor(s.moves.length / 20), gems: 0 };
+  if (s.mode === 'survival' && c.objective.type === 'endless') return { coins: s.result === 'quit' ? 0 : Math.floor(s.moves.length / 20), gems: 0 };
   if (s.result !== 'won') return { coins: 0, gems: 0 };
   switch (s.mode) {
     case 'classic': return { coins: 50, gems: 0 };

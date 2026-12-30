@@ -3,9 +3,10 @@ import { Infinity as Inf, Lock, ShieldAlert, Trophy } from 'lucide-react';
 import { Card, Chip, ClearBadge, cx, fmt } from '@/components/ui';
 import { SURVIVAL_LEVELS } from '@/engine';
 import { usePlayer } from '@/lib/store';
+import { ModeGate } from '@/components/ModeUnlock';
 import { isCleared, survivalUnlocked } from '@/lib/levels';
 
-export default function SurvivalPage() {
+function SurvivalPage() {
   const p = usePlayer();
   const cleared = SURVIVAL_LEVELS.filter((m) => isCleared(p, `survival-${m}`)).length;
   const best = p.totals.bestByMode.survival;
@@ -35,3 +36,5 @@ export default function SurvivalPage() {
     </div>
   );
 }
+
+export default function GatedSurvivalPage() { return <ModeGate mode="survival"><SurvivalPage /></ModeGate>; }
