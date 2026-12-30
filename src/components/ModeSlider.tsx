@@ -45,7 +45,7 @@ export function ModeSlider({ modes, onPick }: { modes: SlideMode[]; /** return t
               <div className="relative flex-1 min-h-0">
                 <CardArt name={m.id} className={cx('!aspect-auto h-full', m.locked && 'mode-locked-art')} />
                 {m.offline && <Chip color="#696987" className="absolute top-3 right-3">Offline</Chip>}
-                {m.locked && <span className="absolute inset-0 grid place-items-center"><span className="w-16 h-16 rounded-full grid place-items-center bg-black/60 text-[#ffffff]">{ready ? <LockOpen className="w-7 h-7" /> : <Lock className="w-7 h-7" />}</span></span>}
+                {m.locked && <span className="absolute top-1.5 right-1.5 w-9 h-9 rounded-full grid place-items-center bg-[#15151f] text-[#ffffff] ring-2 ring-[#ffffff]">{ready ? <LockOpen className="w-5 h-5" /> : <Lock className="w-5 h-5" />}</span>}
               </div>
               <div className="px-1.5 pt-4 pb-1">
                 <div className="flex items-baseline justify-between gap-3">

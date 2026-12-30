@@ -873,7 +873,7 @@ section, .grid > * { min-width: 0; }
 :root[data-perf="lite"] .t-max, :root[data-perf="lite"] .t-bomb { box-shadow: none !important; }
 
 /* Locked modes on Play: dimmed art, gold price when it can be afforded */
-.mode-locked-art { filter: grayscale(0.85) brightness(0.8); }
+.mode-locked-art { filter: saturate(0.8) brightness(0.96); }
 
 /* Play: one full-size mode card on screen, the others off to the right. The deck fills the space
    between the top bar (64px + 20px gap) and the tab bar's real top edge, so nothing is left empty and the page never scrolls. */

@@ -219,14 +219,20 @@ export function Modal({ open, onClose, children, title, wide, dismissable = true
 }
 
 /** Hand-painted card illustration (public/art). */
+/** Each picture's own flat background colour: fills the space around it, so art is never cropped. */
+const ART_BG: Record<string, string> = {'academy': '#c4e0fd', 'ai-ace': '#e3cffd', 'ai-legend': '#281a54', 'ai-pilot': '#fed8be', 'ai-rookie': '#c5f5d7', 'chain': '#fedff0', 'challenge': '#acdcfd', 'classic': '#d8e3fd', 'custom': '#c2f3f2', 'daily': '#feefba', 'ghost': '#ddd6fc', 'level': '#c0f5da', 'rewards': '#feefb9', 'shop': '#c9e1fd', 'size': '#fee5c1', 'survival': '#fdd0d3', 'time': '#fee3cd', 'tournament': '#feedbd', battle: 'linear-gradient(135deg, #aed5fe 50%, #fdc9cd 50%)' };
+/** Bump when the pictures change, so browsers don't keep showing the old ones. */
+const ART_V = 2;
+
 export function CardArt({ name, className }: { name: string; className?: string }) {
-  return <img src={`/art/${name}.jpg`} alt="" loading="lazy" draggable={false} className={cx('card-art block w-full aspect-[4/3] object-cover rounded-xl select-none', className)} />;
+  const bg = ART_BG[name];
+  return <img src={`/art/${name}.jpg?v=${ART_V}`} alt="" loading="lazy" draggable={false} style={bg ? { background: bg } : undefined} className={cx('card-art block w-full aspect-[4/3] rounded-xl select-none', bg ? 'object-contain' : 'object-cover', className)} />;
 }
 
 export function Empty({ icon: Icon, title, body, action, art }: { icon: LucideIcon; title: string; body?: ReactNode; action?: ReactNode; art?: string }) {
   return (
     <div className="text-center py-10 px-4">
-      {art ? <img src={`/art/${art}.jpg`} alt="" loading="lazy" className="mx-auto w-40 h-40 rounded-2xl object-cover mb-3" />
+      {art ? <img src={`/art/${art}.jpg?v=${ART_V}`} alt="" loading="lazy" className="mx-auto w-40 h-40 rounded-2xl object-cover mb-3" />
         : <div className="mx-auto w-14 h-14 rounded-2xl grid place-items-center border border-white/10 bg-white/5 mb-3"><Icon className="w-6 h-6 text-[color:var(--accent)]" /></div>}
       <div className="font-display font-bold tracking-wide">{title}</div>
       {body && <div className="text-sm text-sub mt-1 max-w-sm mx-auto">{body}</div>}
