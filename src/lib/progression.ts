@@ -224,7 +224,7 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
   const unlocked = evaluateAchievements(session);
   unlockLevelAvatars();
   const after = levelFromXp(getData().xp).level;
-  if (after > before) pushNotice({ title: `Level ${after} reached`, body: `You are now a ${rankTitle(after)}-class player.`, href: '/profile/' });
+  if (after > before) pushNotice({ title: `Level ${after} reached`, body: `You are now a ${rankTitle(after)}-class player.`, href: '/settings/' });
   btAfterGame(session.mode);
   const reward = rewardFor(session, firstClear);
   grant(reward.coins, reward.gems + (journey?.gems ?? 0));

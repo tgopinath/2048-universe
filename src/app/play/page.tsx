@@ -5,6 +5,7 @@ import { Card, CardArt, Chip, Rail, SectionTitle, fmt } from '@/components/ui';
 import { GemIcon } from '@/components/Wallet';
 import { MODES, EXTRAS } from '@/lib/catalog';
 import { BattleSections } from '@/components/BattleSections';
+import { DailyMissions } from '@/components/DailyMissions';
 import { usePlayer, type PlayerData } from '@/lib/store';
 import { backendEnabled } from '@/lib/backend';
 import { MODE_ITEMS, owns } from '@/lib/economy';
@@ -67,6 +68,7 @@ export default function PlayPage() {
   return (
     <div className="grid gap-6">
       <h1 className="font-display font-black text-2xl tracking-wider">PLAY</h1>
+      {mounted && <DailyMissions show="ready" />}
       {SECTIONS.map((sec) => (
         <section key={sec.title}>
           <SectionTitle count={sec.ids.length}>{sec.title}</SectionTitle>
@@ -93,6 +95,7 @@ export default function PlayPage() {
         </section>
       ))}
       <BattleSections />
+      {mounted && <DailyMissions show="rest" />}
     </div>
   );
 }

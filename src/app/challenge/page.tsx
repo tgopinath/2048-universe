@@ -49,7 +49,7 @@ function Incoming({ code }: { code: string }) {
           {payload.reply && <p className="text-sm text-sub mt-3">Reply to your challenge — you scored {fmt(payload.reply.score)}.</p>}
           {mine ? <p className="text-sm text-sub mt-5">This is your own challenge link — send it to a friend.</p> : (
             <div className="grid grid-cols-2 gap-2 mt-6">
-              <Button variant="ghost" icon={X} onClick={() => router.push('/')}>Decline</Button>
+              <Button variant="ghost" icon={X} onClick={() => router.push('/play/')}>Decline</Button>
               <Button icon={Check} disabled={expired} onClick={() => setAccepted(true)}>Accept</Button>
             </div>
           )}
@@ -132,7 +132,7 @@ function Create() {
 function Wrap({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return (
     <div className={cx('mx-auto px-4 pb-10', wide ? 'max-w-5xl' : 'max-w-md')} style={{ paddingTop: 'calc(16px + var(--safe-top))' }}>
-      <a href="/" className="inline-flex items-center gap-1.5 text-sm text-sub mb-4 h-11"><ArrowLeft className="w-4 h-4" />Home</a>
+      <a href="/play/" className="inline-flex items-center gap-1.5 text-sm text-sub mb-4 h-11"><ArrowLeft className="w-4 h-4" />Play</a>
       {children}
     </div>
   );

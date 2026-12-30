@@ -34,10 +34,10 @@ const NAV_PHRASES: Array<[string, string, string]> = [
   ['time attack', '/play/time/', 'Time Attack'], ['level journey', '/campaign/', 'Level Journey'], ['big boards', '/play/sizes/', 'Big boards'],
 ];
 const NAV_WORDS: Record<string, [string, string]> = {
-  home: ['/', 'Home'], play: ['/play/', 'Play'], games: ['/play/', 'Play'], modes: ['/play/', 'Play'],
+  home: ['/play/', 'Play'], play: ['/play/', 'Play'], games: ['/play/', 'Play'], modes: ['/play/', 'Play'],
   settings: ['/settings/', 'Settings'], shop: ['/shop/', 'Shop'], store: ['/shop/', 'Shop'],
   ranks: ['/rankings/', 'Ranks'], rankings: ['/rankings/', 'Ranks'], leaderboard: ['/rankings/', 'Ranks'],
-  profile: ['/profile/', 'Profile'], campaign: ['/campaign/', 'Level Journey'], journey: ['/campaign/', 'Level Journey'],
+  profile: ['/settings/', 'Profile'], campaign: ['/campaign/', 'Level Journey'], journey: ['/campaign/', 'Level Journey'],
   stats: ['/stats/', 'Stats'], friends: ['/friends/', 'Friends'], achievements: ['/achievements/', 'Achievements'],
   tournaments: ['/tournaments/', 'Tournaments'], tournament: ['/tournaments/', 'Tournaments'],
   classic: ['/game/?m=classic', 'Classic'], survival: ['/play/survival/', 'Survival'], daily: ['/game/?m=daily', 'Daily'],

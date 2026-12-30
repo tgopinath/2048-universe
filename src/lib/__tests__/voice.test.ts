@@ -11,7 +11,7 @@ describe('voice commands', () => {
   it('reads game actions and screen names', () => {
     expect(interpret('undo')[0]).toEqual({ kind: 'action', name: 'undo' });
     expect(interpret('time attack')).toEqual([{ kind: 'nav', href: '/play/time/', label: 'Time Attack' }]);
-    expect(interpret('go home')).toEqual([{ kind: 'nav', href: '/', label: 'Home' }]);
+    expect(interpret('go home')).toEqual([{ kind: 'nav', href: '/play/', label: 'Play' }]);
   });
   it('click / tap / open take a button name', () => {
     expect(interpret('click the shop button')).toEqual([{ kind: 'click', target: 'shop' }]);

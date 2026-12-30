@@ -4,11 +4,11 @@ import { motion } from 'framer-motion';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  Home, Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, User, Settings, Bell, Shield, Gift, Check, ArrowLeft, ShoppingBag, MoreHorizontal,
+  Gamepad2, Map, Swords, Users, Trophy, Crown, Medal, BarChart3, Settings, Bell, Shield, Gift, Check, ArrowLeft, ShoppingBag, MoreHorizontal,
 } from 'lucide-react';
 import { Avatar, Button, IconButton, Logo, LogoMark, Modal, Progress, cx, timeAgo, myPhoto } from './ui';
 import { setSmoothChoice, startPerfProbe } from '@/lib/perf';
-import { usePlayer, update, getData } from '@/lib/store';
+import { usePlayer, update } from '@/lib/store';
 import { levelFromXp, checkLogin, LOGIN_REWARDS, rankTitle, unlockLevelAvatars } from '@/lib/progression';
 import { isNative, haptic } from '@/lib/platform';
 import { VoiceButton, VoiceHub } from './Voice';
@@ -21,7 +21,6 @@ import { WalletPill } from './Wallet';
 import { initAppUpdates } from '@/lib/app-update';
 
 const SIDE = [
-  { href: '/', label: 'Home', icon: Home },
   { href: '/play/', label: 'Play', icon: Gamepad2 },
   { href: '/campaign/', label: 'Campaign', icon: Map },
   { href: '/battle/', label: 'Multiplayer', icon: Swords },
@@ -30,12 +29,10 @@ const SIDE = [
   { href: '/tournaments/', label: 'Tournaments', icon: Crown },
   { href: '/achievements/', label: 'Achievements', icon: Medal },
   { href: '/stats/', label: 'Analytics', icon: BarChart3 },
-  { href: '/profile/', label: 'Profile', icon: User },
   { href: '/shop/', label: 'Shop', icon: ShoppingBag },
   { href: '/settings/', label: 'Settings', icon: Settings },
 ];
 const TABS = [
-  { href: '/', label: 'Home', icon: Home, also: ['/profile/'] },
   { href: '/play/', label: 'Play', icon: Gamepad2, also: ['/campaign/', '/game/', '/battle/', '/tournaments/', '/academy/', '/editor/', '/challenge/'] },
   { href: '/rankings/', label: 'Ranks', icon: Trophy, also: ['/achievements/'] },
 ];
@@ -52,12 +49,12 @@ const FULLSCREEN = ['/game/', '/challenge/', '/replay/', '/chain/'];
 const ROOTS = ['/', '/play/', '/rankings/'];
 const PARENT: [string, string][] = [
   ['/play/', '/play/'], ['/campaign/', '/play/'], ['/academy/', '/play/'], ['/editor/', '/play/'],
-  ['/tournaments/', '/play/'], ['/friends/', '/'],
-  ['/stats/', '/'], ['/achievements/', '/rankings/'], ['/settings/', '/'], ['/shop/', '/'], ['/u/', '/rankings/'],
+  ['/tournaments/', '/play/'], ['/friends/', '/play/'],
+  ['/stats/', '/play/'], ['/achievements/', '/rankings/'], ['/settings/', '/play/'], ['/shop/', '/play/'], ['/u/', '/rankings/'],
 ];
 /** One soft spring for every tab-bar motion, so the pill, widths and labels move together. */
 const TAB_SPRING = { type: 'spring', stiffness: 320, damping: 32, mass: 0.9 } as const;
-const parentOf = (path: string) => PARENT.find(([p]) => path.startsWith(p))?.[1] ?? '/';
+const parentOf = (path: string) => PARENT.find(([p]) => path.startsWith(p))?.[1] ?? '/play/';
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() || '/';
@@ -70,17 +67,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const [login, setLogin] = useState<{ day: number; xp: number } | null>(null);
   const [mounted, setMounted] = useState(false);
   const full = FULLSCREEN.some((f) => norm.startsWith(f));
-  const isActive = (href: string, also: string[] = []) => (href === '/' ? norm === '/' : norm.startsWith(href) || also.some((a) => norm.startsWith(a)));
+  const isActive = (href: string, also: string[] = []) => norm.startsWith(href) || also.some((a) => norm.startsWith(a)) || (href === '/play/' && norm === '/');
 
   useEffect(() => { setMounted(true); ensureWallet(); initBaniantree(); initAccount(); autoSignIn(); unlockLevelAvatars(); initAppUpdates(); }, []);
-  // a fresh app launch goes straight to a Classic board (once per launch; the menus are a back-tap away)
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem('u2048:launched')) return;
-      sessionStorage.setItem('u2048:launched', '1');
-      if (norm === '/' && getData().profile.onboarded) router.replace('/game/?m=classic');
-    } catch { /* storage blocked: stay on home */ }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // theme + motion prefs
   useEffect(() => {
     document.documentElement.dataset.theme = p.profile.theme;
@@ -109,7 +98,7 @@ export function Shell({ children }: { children: ReactNode }) {
     if (isNative()) {
       import('@capacitor/app').then(({ App }) => {
         App.addListener('backButton', ({ canGoBack }) => {
-          if (window.location.pathname === '/' || !canGoBack) App.exitApp();
+          if (['/', '/play/', '/play'].includes(window.location.pathname) || !canGoBack) App.exitApp();
           else window.history.back();
         }).then((h) => { remove = () => h.remove(); });
       });
@@ -158,7 +147,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="fixed inset-0 bg-grid pointer-events-none" />
       {/* desktop sidebar */}
       <aside className="hidden lg:flex fixed inset-y-0 left-0 w-60 flex-col border-r border-white/5 bg-night/80 z-30 px-3 py-5">
-        <Link href="/" className="flex items-center gap-2.5 px-2 mb-6"><LogoMark className="w-9 h-9" /><Logo size="sm" /></Link>
+        <Link href="/play/" className="flex items-center gap-2.5 px-2 mb-6"><LogoMark className="w-9 h-9" /><Logo size="sm" /></Link>
         <nav className="flex-1 flex flex-col gap-0.5 overflow-y-auto no-scrollbar">
           {SIDE.map((s) => {
             const a = isActive(s.href);
@@ -171,7 +160,7 @@ export function Shell({ children }: { children: ReactNode }) {
           })}
           <Link href="/admin/" className={cx('mt-2 flex items-center gap-3 h-10 px-3 rounded-xl text-[13px] transition', isActive('/admin/') ? 'text-white bg-white/5' : 'text-mute hover:text-sub')}><Shield className="w-4 h-4" />Admin</Link>
         </nav>
-        <Link href="/profile/" className="glass rounded-2xl p-3 flex items-center gap-3 mt-3">
+        <Link href="/settings/" className="glass rounded-2xl p-3 flex items-center gap-3 mt-3">
           <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={myPhoto(p.profile)} size={40} />
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold truncate">{mounted ? p.profile.name : '…'}</div>
@@ -186,8 +175,8 @@ export function Shell({ children }: { children: ReactNode }) {
         <div>
           <div className="h-16 px-4 lg:px-8 flex items-center gap-3 max-w-[1280px] mx-auto">
             {!ROOTS.includes(norm) && <IconButton icon={ArrowLeft} label="Back" href={parentOf(norm)} />}
-            <Link href="/" className="lg:hidden flex items-center gap-2"><LogoMark className="w-9 h-9" />{ROOTS.includes(norm) && <Logo size="sm" stacked />}</Link>
-            <Link href="/" className="lg:hidden self-start mt-[18px] -ml-1 text-[11px] font-hud font-bold neon-text tracking-wider" aria-label={`Level ${lvl.level}`}>LVL {lvl.level}</Link>
+            <Link href="/play/" className="lg:hidden flex items-center gap-2"><LogoMark className="w-9 h-9" />{ROOTS.includes(norm) && <Logo size="sm" stacked />}</Link>
+            <Link href="/settings/" className="lg:hidden self-start mt-[18px] -ml-1 text-[11px] font-hud font-bold neon-text tracking-wider" aria-label={`Level ${lvl.level} — open your profile`}>LVL {lvl.level}</Link>
             <div className="hidden lg:flex items-center gap-3 flex-1">
               <Avatar id={p.profile.avatar} frame={p.profile.frame} photo={myPhoto(p.profile)} size={36} />
               <div className="min-w-0">

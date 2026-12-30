@@ -63,7 +63,7 @@ export function buildGame(q: URLSearchParams): Built {
       const nx = i >= 0 ? SURVIVAL_LEVELS[i + 1] : undefined;
       return { config: cfg, backHref: '/play/survival/', next: i < 0 ? undefined : nx ? `/game/?m=survival&g=${nx}` : '/game/?m=survival', nextLabel: nx ? `Next: survive ${nx} moves` : 'Next: Endless survival' };
     }
-    case 'daily': return { config: dailyConfig(), backHref: '/' };
+    case 'daily': return { config: dailyConfig(), backHref: '/play/' };
     case 'level': {
       const l = Number(q.get('l') ?? 1);
       if (!levelUnlocked(getData(), l)) {
@@ -110,6 +110,6 @@ export function buildGame(q: URLSearchParams): Built {
         backHref: '/editor/',
       };
     }
-    default: return { config: classicConfig(randomSeed()), backHref: '/', next: '/play/sizes/', nextLabel: 'Next: Board sizes' };
+    default: return { config: classicConfig(randomSeed()), backHref: '/play/', next: '/play/sizes/', nextLabel: 'Next: Board sizes' };
   }
 }

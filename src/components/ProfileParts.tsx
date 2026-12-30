@@ -1,8 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Lock, Pencil, Globe, EyeOff, Copy, Trophy, Layers, Percent, Flame, Medal, Users, Gamepad2, BarChart3, Settings, Share2, ShoppingBag, ChevronDown, Play, Map as MapIcon } from 'lucide-react';
-import { AccountCard } from '@/components/AccountCard';
-import { useAccount } from '@/lib/account';
+import { Lock, Pencil, Globe, EyeOff, Copy, Trophy, Layers, Percent, Flame, Medal, Users, Gamepad2, BarChart3, Settings, Share2, ShoppingBag, ChevronDown } from 'lucide-react';
 import { ThemePicker } from '@/components/ThemePicker';
 import { Avatar, Button, Card, Chip, Modal, Progress, Rail, SectionTitle, Stat, cx, flag, fmt, timeAgo, useToast, myPhoto } from '@/components/ui';
 import { usePlayer, update } from '@/lib/store';
@@ -16,10 +14,9 @@ import { sb } from '@/lib/backend';
 export const COUNTRIES = ['IN', 'US', 'GB', 'CA', 'AU', 'DE', 'FR', 'JP', 'KR', 'BR', 'SG', 'AE', 'ID', 'PH', 'NG', 'ZA', 'MX', 'ES', 'IT', 'NL'];
 
 
-/** Home's player card: avatar, name, level, stats, Play / Level, Edit / Share and Google sign-in. */
-export function ProfileHub({ nextLevel }: { nextLevel: number }) {
+/** The player card at the top of Settings: avatar, name, level, stats, Edit and Share. */
+export function ProfileHub() {
   const p = usePlayer();
-  const account = useAccount(); // signed-in account + sign out live in Settings
   const toast = useToast();
   const [edit, setEdit] = useState(false);
   const lvl = levelFromXp(p.xp);
@@ -33,7 +30,7 @@ export function ProfileHub({ nextLevel }: { nextLevel: number }) {
       <div className="flex items-center gap-3">
         <Avatar id={p.profile.avatar} frame={p.profile.frame === 'cyan' ? 'none' : p.profile.frame} photo={myPhoto(p.profile)} size={60} />
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2"><h1 className="font-display font-black text-xl sm:text-3xl tracking-wide truncate">{p.profile.name}</h1><span className="text-lg">{flag(p.profile.country)}</span></div>
+          <div className="flex items-center gap-2"><h2 className="font-display font-black text-xl sm:text-3xl tracking-wide truncate">{p.profile.name}</h2><span className="text-lg">{flag(p.profile.country)}</span></div>
           <div className="mt-1 flex items-center gap-2 max-w-xs"><span className="text-xs font-hud font-bold neon-text">LVL {lvl.level}</span><Progress value={lvl.pct} className="flex-1 h-1.5" /></div>
         </div>
         <button aria-label="Edit profile" onClick={() => setEdit(true)} className="w-10 h-10 grid place-items-center rounded-xl bg-white/5 text-sub hover:text-white shrink-0"><Pencil className="w-[18px] h-[18px]" /></button>
@@ -47,11 +44,6 @@ export function ProfileHub({ nextLevel }: { nextLevel: number }) {
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-2 mt-4 max-w-md">
-        <Button href="/game/?m=classic" icon={Play} size="lg" className="w-full !px-3">Play</Button>
-        <Button href={`/game/?m=level&l=${nextLevel}`} icon={MapIcon} size="lg" variant="ghost" className="w-full !px-3">Level {nextLevel}</Button>
-      </div>
-      {!account.account && <div className="mt-4 pt-4 border-t border-white/10"><AccountCard compact /></div>}
       <EditProfile open={edit} onClose={() => setEdit(false)} />
     </section>
   );

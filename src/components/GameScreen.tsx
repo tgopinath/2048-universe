@@ -565,7 +565,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
               <div className="flex justify-center">
                 {onNext && result.outcome === 'won' && <PlainBtn icon={RotateCcw} onClick={restart}>Again</PlainBtn>}
                 <PlainBtn icon={LayoutGrid} onClick={() => setModesOpen((o) => !o)}>Modes</PlainBtn>
-                <PlainBtn icon={Home} onClick={() => router.push('/')}>Home</PlainBtn>
+                <PlainBtn icon={Home} onClick={() => router.push('/play/')}>Menu</PlainBtn>
                 <PlainBtn icon={Share2} onClick={() => shareResult()}>Share</PlainBtn>
                 <PlainBtn icon={Film} onClick={() => router.push(`/replay/?id=${result.session.id}`)}>Replay</PlainBtn>
               </div>
