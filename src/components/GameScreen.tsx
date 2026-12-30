@@ -12,7 +12,7 @@ import {
   type AiLevel, type Dir, type GameConfig, type GameState, type MoveResult,
 } from '@/engine';
 import { Board, type BoardHandle } from './Board';
-import { Button, Chip, Modal, cx, fmt, useToast, fmtDuration, SoundStyleSwitch } from './ui';
+import { Button, Chip, Modal, cx, fmt, useToast, fmtDuration, SoundStyleDropdown } from './ui';
 import { sfx, setMusic, refreshMusicVolume } from '@/lib/sound';
 import { haptic, share, publicOrigin } from '@/lib/platform';
 import { recordSession, bestSession, modeKey, type Achievement } from '@/lib/progression';
@@ -460,7 +460,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
           <Button icon={Play} onClick={() => setPhase('playing')} size="lg">Resume</Button>
           <Button icon={RotateCcw} variant="ghost" onClick={restart}>Restart</Button>
           <Button icon={muted ? Volume2 : VolumeX} variant="ghost" onClick={() => { update((p) => { p.settings.muted = !p.settings.muted; }); refreshMusicVolume(); }}>{muted ? 'Sound on' : 'Mute sound'}</Button>
-          {!muted && <SoundStyleSwitch />}
+          {!muted && <SoundStyleDropdown />}
           <Button icon={Home} variant="danger" onClick={() => {
             leave();
             finished.current = true; router.push(backHref);

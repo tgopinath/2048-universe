@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Sun, Moon, Check, Circle, ChevronRight, Piano, GlassWater, Music2, Music4, AudioWaveform, Bell, Guitar, Wind, type LucideIcon } from 'lucide-react';
+import { X, Sun, Moon, Check, Circle, ChevronRight, ChevronDown, Piano, GlassWater, Music2, Music4, AudioWaveform, Bell, Guitar, Wind, type LucideIcon } from 'lucide-react';
 import { usePlayer, update } from '@/lib/store';
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { sfx, SOUND_STYLES, type SoundStyle } from '@/lib/sound';
@@ -75,18 +75,20 @@ export function ThemeToggle({ className }: { className?: string }) {
 }
 
 /** "Cleared" (green tick) or "Not cleared yet" on challenge cards. */
+const SOUND_ICONS: Record<SoundStyle, LucideIcon> = { piano: Piano, violin: Music2, erhu: AudioWaveform, pipa: Music4, musicbox: Bell, guitar: Guitar, flute: Wind, glass: GlassWater };
+
 /** Which instrument plays the game sounds. Tapping one plays a preview. */
-export function SoundStyleSwitch({ className }: { className?: string }) {
+export function SoundStyleSwitch({ className, onPick }: { className?: string; onPick?: () => void }) {
   const style = usePlayer().settings.soundStyle ?? 'piano';
-  const icons: Record<SoundStyle, LucideIcon> = { piano: Piano, violin: Music2, erhu: AudioWaveform, pipa: Music4, musicbox: Bell, guitar: Guitar, flute: Wind, glass: GlassWater };
   const pick = (v: SoundStyle) => {
     update((d) => { d.settings.soundStyle = v; });
     if (v === 'glass') sfx.glassMerge(8); else sfx.key(v);
+    onPick?.();
   };
   return (
     <div role="radiogroup" aria-label="Game sounds" className={cx('sound-switch grid grid-cols-4 gap-1 p-1 rounded-2xl', className)}>
       {SOUND_STYLES.map(({ id, label }) => {
-        const Icon = icons[id];
+        const Icon = SOUND_ICONS[id];
         return (
           <button key={id} role="radio" aria-checked={style === id} onClick={() => pick(id)}
             className={cx('h-12 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[12px] font-semibold transition min-w-0 px-1', style === id ? 'sound-switch-on' : 'text-sub')}>
@@ -94,6 +96,24 @@ export function SoundStyleSwitch({ className }: { className?: string }) {
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/** The same choice folded into one row: shows the current sound, opens on tap, closes after picking. */
+export function SoundStyleDropdown() {
+  const style = usePlayer().settings.soundStyle ?? 'piano';
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const Icon = SOUND_ICONS[style];
+  return (
+    <div>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => { sfx.click(); setOpen(!open); }}
+        className="btn-3d relative w-full h-11 px-10 inline-flex items-center justify-center gap-2 rounded-xl text-[15px] font-semibold select-none bg-white/5 hover:bg-white/10 text-white border border-white/10">
+        <Icon className="w-[1.15em] h-[1.15em]" strokeWidth={2.2} />Sound: {SOUND_STYLES.find((x) => x.id === style)?.label}
+        <ChevronDown className={cx('absolute right-4 w-5 h-5 text-mute transition-transform', open && 'rotate-180')} />
+      </button>
+      <div id={id}>{open && <SoundStyleSwitch className="mt-2" onPick={() => setOpen(false)} />}</div>
     </div>
   );
 }
