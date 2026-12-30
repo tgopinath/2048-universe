@@ -218,15 +218,15 @@ export function Modal({ open, onClose, children, title, wide, dismissable = true
   );
 }
 
-/** Hand-painted card illustration (public/art). */
-/** Each picture's own flat background colour: fills the space around it, so art is never cropped. */
-const ART_BG: Record<string, string> = {'academy': '#c4e0fd', 'ai-ace': '#e3cffd', 'ai-legend': '#281a54', 'ai-pilot': '#fed8be', 'ai-rookie': '#c5f5d7', 'chain': '#fedff0', 'challenge': '#acdcfd', 'classic': '#d8e3fd', 'custom': '#c2f3f2', 'daily': '#feefba', 'ghost': '#ddd6fc', 'level': '#c0f5da', 'rewards': '#feefb9', 'shop': '#c9e1fd', 'size': '#fee5c1', 'survival': '#fdd0d3', 'time': '#fee3cd', 'tournament': '#feedbd', battle: 'linear-gradient(135deg, #aed5fe 50%, #fdc9cd 50%)' };
-/** Bump when the pictures change, so browsers don't keep showing the old ones. */
-const ART_V = 2;
+/** Where to crop a tall painting when the card is short, so faces and level 1 stay visible (default: middle). */
+const ART_FOCUS: Record<string, string> = { 'ai-legend': '50% 4%', 'ai-ace': '50% 22%', academy: '50% 35%', level: '50% 78%' };
 
+/** Bump when the pictures change, so browsers don't keep showing the old ones. */
+const ART_V = 3;
+
+/** Hand-painted card illustration (public/art). */
 export function CardArt({ name, className }: { name: string; className?: string }) {
-  const bg = ART_BG[name];
-  return <img src={`/art/${name}.jpg?v=${ART_V}`} alt="" loading="lazy" draggable={false} style={bg ? { background: bg } : undefined} className={cx('card-art block w-full aspect-[4/3] rounded-xl select-none', bg ? 'object-contain' : 'object-cover', className)} />;
+  return <img src={`/art/${name}.jpg?v=${ART_V}`} alt="" loading="lazy" draggable={false} style={{ objectPosition: ART_FOCUS[name] }} className={cx('card-art block w-full aspect-[4/3] rounded-xl object-cover select-none', className)} />;
 }
 
 export function Empty({ icon: Icon, title, body, action, art }: { icon: LucideIcon; title: string; body?: ReactNode; action?: ReactNode; art?: string }) {

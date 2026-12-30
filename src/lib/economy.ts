@@ -108,22 +108,23 @@ export function ensureWallet() {
   keepUsedModes();
 }
 
-/** Coins for just playing: 10 for finishing a game + 1 per 20 moves (up to 50). Quitting pays only for the moves. */
+/** Coins for just playing: 10 for finishing a game + 1 per 20 moves (up to 50). A game left before the end pays nothing. */
 export function playCoins(moves: number, quit = false): number {
-  if (moves < 5) return 0;
-  return (quit ? 0 : 10) + Math.min(40, Math.floor(moves / 20));
+  if (quit || moves < 5) return 0;
+  return 10 + Math.min(40, Math.floor(moves / 20));
 }
 
 /** Coins (and gems) for a game: play coins every time, plus a bonus for winning.
     `firstClear` = a campaign level cleared for the first time. */
 export function rewardFor(s: Omit<Session, 'id' | 'ts'>, firstClear: boolean): { coins: number; gems: number } {
-  const play = playCoins(s.moves.length, s.result === 'quit');
+  if (s.result === 'quit') return { coins: 0, gems: 0 };
+  const play = playCoins(s.moves.length);
   const win = winBonus(s, firstClear);
   return { coins: play + win.coins, gems: win.gems };
 }
 function winBonus(s: Omit<Session, 'id' | 'ts'>, firstClear: boolean): { coins: number; gems: number } {
   const c = s.config;
-  if (s.mode === 'survival' && c.objective.type === 'endless') return { coins: s.result === 'quit' ? 0 : Math.floor(s.moves.length / 20), gems: 0 };
+  if (s.mode === 'survival' && c.objective.type === 'endless') return { coins: Math.floor(s.moves.length / 20), gems: 0 };
   if (s.result !== 'won') return { coins: 0, gems: 0 };
   switch (s.mode) {
     case 'classic': return { coins: 50, gems: 0 };

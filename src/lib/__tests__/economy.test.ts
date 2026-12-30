@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classicConfig, levelConfig } from '@/engine';
 import { MODE_ITEMS, WELCOME, lockIdOf, modeLocked, playCoins, rewardFor, usedModes } from '../economy';
-import { dailyMissions } from '../progression';
+import { dailyMissions, recordSession, todaysSessions } from '../progression';
 import { getData, type PlayerData, type Session } from '../store';
 
 const player = (x: Partial<PlayerData> = {}): PlayerData => ({ ...getData(), ...x });
@@ -15,11 +15,26 @@ describe('coins', () => {
     expect(lost).toBe(20); // 10 + 200/20
     expect(won).toBe(70); // + 50 for a Classic win
   });
-  it('cannot be farmed: no coins for instant restarts, quitting pays only for moves, long games are capped', () => {
+  it('cannot be farmed: no coins for instant restarts, leaving early pays nothing, long games are capped', () => {
     expect(playCoins(4)).toBe(0);
-    expect(playCoins(19, true)).toBe(0);
-    expect(playCoins(200, true)).toBe(10);
+    expect(playCoins(200, true)).toBe(0);
+    expect(rewardFor(game({ result: 'quit' }), false)).toEqual({ coins: 0, gems: 0 });
     expect(playCoins(100000)).toBe(50);
+  });
+});
+
+describe('leaving a game early', () => {
+  it('gives no XP, coins, achievements or mission progress; finishing gives them', () => {
+    const { id: _i, ts: _t, ...g } = game({ score: 9000, maxTile: 512, merges: 200 });
+    const before = getData().xp;
+    const quit = recordSession({ ...g, result: 'quit' });
+    expect([quit.xp, quit.coins, quit.gems, quit.unlocked.length]).toEqual([0, 0, 0, 0]);
+    expect(getData().xp).toBe(before);
+    expect(todaysSessions(getData())).toHaveLength(0);
+    const fin = recordSession({ ...g, result: 'lost' });
+    expect(fin.xp).toBeGreaterThan(0);
+    expect(fin.coins).toBe(20);
+    expect(todaysSessions(getData())).toHaveLength(1);
   });
 });
 

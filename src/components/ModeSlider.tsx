@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Lock, LockOpen, Play } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Lock, LockOpen, Play } from 'lucide-react';
 import type { ModeCard } from '@/lib/catalog';
 import { CardArt, Chip, Progress, cx } from './ui';
 import { Coin } from './Wallet';
@@ -13,7 +13,6 @@ let lastIndex = 0; // come back to the card you left from; a fresh start opens o
 /** One full-size mode card on screen; swipe left for the next. Classic is first. */
 export function ModeSlider({ modes, onPick }: { modes: SlideMode[]; /** return true to handle the tap instead of following the link */ onPick: (m: SlideMode) => boolean }) {
   const track = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState(lastIndex);
   const cards = () => Array.from(track.current?.children ?? []) as HTMLElement[];
   const go = (i: number, smooth = true) => {
     const t = track.current, c = cards()[i];
@@ -25,20 +24,19 @@ export function ModeSlider({ modes, onPick }: { modes: SlideMode[]; /** return t
     const mid = t.scrollLeft + t.clientWidth / 2;
     let best = 0, d = Infinity;
     cards().forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; best = i; } });
-    if (best !== lastIndex) { lastIndex = best; setAt(best); }
+    lastIndex = best;
   };
-  // settle on the right dot even if the last scroll event was skipped
+  // remember the right card even if the last scroll event was skipped
   useEffect(() => {
     const t = track.current; if (!t) return;
     t.addEventListener('scrollend', onScroll);
     return () => t.removeEventListener('scrollend', onScroll);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const arrow = 'w-10 h-10 grid place-items-center rounded-full text-sub hover:text-white active:scale-90 transition disabled:opacity-25';
 
   return (
     <section aria-label="Game modes" className="mode-deck">
       <div ref={track} onScroll={onScroll} className="mode-slider no-scrollbar">
-        {modes.map((m) => {
+        {modes.map((m, i) => {
           const ready = m.locked && m.have >= m.price;
           const inner = (
             <>
@@ -47,10 +45,11 @@ export function ModeSlider({ modes, onPick }: { modes: SlideMode[]; /** return t
                 {m.offline && <Chip color="#696987" className="absolute top-3 right-3">Offline</Chip>}
                 {m.locked && <span className="absolute top-1.5 right-1.5 w-9 h-9 rounded-full grid place-items-center bg-[#15151f] text-[#ffffff] ring-2 ring-[#ffffff]">{ready ? <LockOpen className="w-5 h-5" /> : <Lock className="w-5 h-5" />}</span>}
               </div>
-              <div className="px-1.5 pt-4 pb-1">
-                <div className="flex items-baseline justify-between gap-3">
+              <div className="px-1.5 pt-3 pb-1">
+                <div className="text-[13px] leading-4 font-semibold text-mute tabular-nums truncate">{m.locked || !m.line ? m.tag : m.line}</div>
+                <div className="flex items-baseline gap-2 mt-0.5">
                   <h2 className="font-display font-black text-[26px] leading-tight truncate">{m.name}</h2>
-                  <span className="shrink-0 text-[13px] font-semibold text-mute tabular-nums">{m.locked || !m.line ? m.tag : m.line}</span>
+                  <span className="shrink-0 text-sm font-bold text-mute tabular-nums" aria-label={`Mode ${i + 1} of ${modes.length}`}>{i + 1}/{modes.length}</span>
                 </div>
                 <p className="text-sm text-sub mt-1 line-clamp-2 min-h-[40px]">{m.desc}</p>
                 {m.locked && !ready
@@ -72,13 +71,6 @@ export function ModeSlider({ modes, onPick }: { modes: SlideMode[]; /** return t
             ? <button key={m.id} type="button" onClick={() => onPick(m)} className={cls} aria-label={`${m.name}, locked, ${m.price} coins`}>{inner}</button>
             : <Link key={m.id} href={m.href} onClick={(e) => { if (onPick(m)) e.preventDefault(); }} className={cls} draggable={false}>{inner}</Link>;
         })}
-      </div>
-      <div className="flex items-center justify-center gap-3">
-        <button aria-label="Previous mode" className={arrow} disabled={at === 0} onClick={() => go(at - 1)}><ChevronLeft className="w-5 h-5" /></button>
-        <div className="flex gap-[5px]" role="status" aria-label={`Mode ${at + 1} of ${modes.length}: ${modes[at]?.name}`}>
-          {modes.map((m, i) => <span key={m.id} className={cx('mode-dot', i === at && 'mode-dot-on')} />)}
-        </div>
-        <button aria-label="Next mode" className={arrow} disabled={at === modes.length - 1} onClick={() => go(at + 1)}><ChevronRight className="w-5 h-5" /></button>
       </div>
     </section>
   );

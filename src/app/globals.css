@@ -877,13 +877,10 @@ section, .grid > * { min-width: 0; }
 
 /* Play: one full-size mode card on screen, the others off to the right. The deck fills the space
    between the top bar (64px + 20px gap) and the tab bar's real top edge, so nothing is left empty and the page never scrolls. */
-.mode-deck { --bar: calc(70px + max(6px, var(--safe-bottom) - 16px)); display: flex; flex-direction: column; gap: 4px; max-width: 440px; margin-inline: auto; height: clamp(400px, calc(100dvh - 85px - var(--safe-top) - var(--bar)), 760px); margin-bottom: calc(var(--bar) - 104px - var(--safe-bottom)); }
+.mode-deck { --bar: calc(70px + max(6px, var(--safe-bottom) - 16px)); display: flex; flex-direction: column; padding-bottom: 14px; max-width: 440px; margin-inline: auto; height: clamp(400px, calc(100dvh - 85px - var(--safe-top) - var(--bar)), 760px); margin-bottom: calc(var(--bar) - 104px - var(--safe-bottom)); }
 @media (min-width: 1024px) { .mode-deck { height: clamp(400px, calc(100dvh - 130px), 680px); margin-bottom: 0; } }
 .mode-slider { position: relative; flex: 1; min-height: 0; display: flex; gap: 32px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; margin-inline: -16px; padding-inline: 16px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
 .mode-slide { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; scroll-snap-align: center; scroll-snap-stop: always; }
 .mode-cta { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; margin-top: 12px; border-radius: 18px; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .mode-cta-ready { background: #ffc83d; color: #3a2600; }
 .mode-cta-locked { background: rgba(140, 140, 180, 0.14); font-size: 14px; }
-.mode-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(140, 140, 180, 0.4); transition: width 200ms ease, background 200ms ease; }
-.mode-dot-on { width: 18px; background: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .mode-dot { transition: none; } }

@@ -141,7 +141,7 @@ export function dailyMissions(d: PlayerData = getData(), day = todayKey()): Miss
   return final.map((p) => ({ ...MISSION_POOL[p], id: `${day}:${p}` }));
 }
 export function todaysSessions(d: PlayerData, day = todayKey()) {
-  return d.sessions.filter((s) => new Date(s.ts).toISOString().slice(0, 10) === day);
+  return d.sessions.filter((s) => s.result !== 'quit' && new Date(s.ts).toISOString().slice(0, 10) === day);
 }
 
 // ───────── login rewards ─────────
@@ -186,7 +186,8 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
   let firstClear = false;
   let journey: { streak: number; gems: number } | undefined;
   const session: Session = { ...input, id: uid(), ts: Date.now() };
-  const xp = computeXp(session);
+  const done = session.result !== 'quit'; // rewards (XP, coins, achievements, streaks) are only for finished games
+  const xp = done ? computeXp(session) : 0;
   const before = levelFromXp(getData().xp).level;
   const day = todayKey();
   update((d) => {
@@ -221,7 +222,7 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
         journey = { streak: j.streak, gems: hit ? hit[1] : 0 };
       }
     }
-    if (session.mode === 'daily') {
+    if (session.mode === 'daily' && done) {
       d.daily.best[day] = Math.max(d.daily.best[day] ?? 0, session.score);
       if (d.daily.lastDay !== day) {
         const y = todayKey(new Date(Date.now() - 864e5));
@@ -230,11 +231,11 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
       }
     }
   });
-  const unlocked = evaluateAchievements(session);
+  const unlocked = done ? evaluateAchievements(session) : [];
   unlockLevelAvatars();
   const after = levelFromXp(getData().xp).level;
   if (after > before) pushNotice({ title: `Level ${after} reached`, body: `You are now a ${rankTitle(after)}-class player.`, href: '/settings/' });
-  btAfterGame(session.mode);
+  if (done) btAfterGame(session.mode);
   const reward = rewardFor(session, firstClear);
   grant(reward.coins, reward.gems + (journey?.gems ?? 0));
   if (journey?.gems) pushNotice({ title: `${journey.streak}-day Journey streak!`, body: `+${journey.gems} gems. Clear a level every day to keep it going.`, href: '/campaign/' });

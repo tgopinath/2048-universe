@@ -297,11 +297,16 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
     setTimeout(() => setHint(null), 1400);
   }, [hintLeft, phase, state, cfg.rules]);
 
+  /** Restart or quit before the end. The target already reached counts as finished; otherwise no rewards. */
+  const leave = () => {
+    if (!started.current || finished.current || movesRef.current.length <= 3) return;
+    const won = celebrated.current;
+    finish(won ? 'won' : 'lost', state, !won, true);
+  };
+
   const restart = useCallback(() => {
     if (cfg.mode === 'daily' && (getData().daily.attempts[todayKey()] ?? 0) >= DAILY_ATTEMPTS) { toast({ title: 'No attempts left today', tone: 'pink' }); return; }
-    if (started.current && !finished.current && movesRef.current.length > 3) {
-      recordSession({ mode: cfg.mode, title: cfg.title, config: { ...cfg, seed }, moves: encodeMoves(movesRef.current), score: state.score, maxTile: state.maxTile, merges: state.merges, durationSec: Math.round(elapsedRef.current), result: 'quit', undos: usedUndo.current, hints: usedHints.current });
-    }
+    leave();
     const nextSeed = !opponent && (cfg.mode === 'classic' || cfg.mode === 'size' || cfg.mode === 'survival' || cfg.mode === 'time') ? (Math.random() * 2 ** 32) >>> 0 : cfg.seed;
     setSeed(nextSeed);
     sfx.resetKeys();
@@ -457,10 +462,11 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
           <Button icon={muted ? Volume2 : VolumeX} variant="ghost" onClick={() => { update((p) => { p.settings.muted = !p.settings.muted; }); refreshMusicVolume(); }}>{muted ? 'Sound on' : 'Mute sound'}</Button>
           {!muted && <SoundStyleSwitch />}
           <Button icon={Home} variant="danger" onClick={() => {
-            if (started.current && !finished.current && movesRef.current.length > 3) recordSession({ mode: cfg.mode, title: cfg.title, config: { ...cfg, seed }, moves: encodeMoves(movesRef.current), score: state.score, maxTile: state.maxTile, merges: state.merges, durationSec: Math.round(elapsedRef.current), result: 'quit', undos: usedUndo.current, hints: usedHints.current });
+            leave();
             finished.current = true; router.push(backHref);
           }}>Quit to menu</Button>
         </div>
+        {!celebrated.current && <p className="text-xs text-sub mt-3 text-center">Finish the game to get your coins and XP.</p>}
         <p className="text-xs text-mute mt-3 text-center">Score {fmt(state.score)} · {state.moves} moves · best tile {state.maxTile}</p>
       </Modal>
 
