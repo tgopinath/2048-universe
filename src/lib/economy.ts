@@ -15,17 +15,17 @@ export const AD = { coins: 25, perDay: 10, gemEvery: 3, seconds: 5 };
 
 /** Modes bought with coins, cheapest first. Classic and the Academy are always free. */
 export const MODE_ITEMS: { id: string; name: string; desc: string; price: Price }[] = [
-  { id: 'mode:level', name: 'Level Journey', desc: '260 worlds, each harder than the last.', price: { coins: 200 } },
-  { id: 'mode:chain', name: 'Chain', desc: 'Draw a line through matching numbers.', price: { coins: 250 } },
-  { id: 'mode:time', name: 'Time Attack', desc: 'Hit the target before the clock runs out.', price: { coins: 300 } },
-  { id: 'mode:daily', name: 'Daily Challenge', desc: 'One board for the whole world, every day.', price: { coins: 300 } },
-  { id: 'mode:challenge', name: 'Friend Challenge', desc: 'Set a target and send it to a friend.', price: { coins: 300 } },
-  { id: 'mode:size', name: 'Board Sizes', desc: 'Boards from 3×3 to 5×5.', price: { coins: 400 } },
-  { id: 'mode:survival', name: 'Survival', desc: 'Last as long as you can.', price: { coins: 500 } },
-  { id: 'mode:ghost', name: 'Ghost Run', desc: 'Race your own best run.', price: { coins: 500 } },
-  { id: 'mode:custom', name: 'Custom Boards', desc: 'Design puzzles and share them.', price: { coins: 600 } },
-  { id: 'mode:ai', name: 'AI Rival', desc: 'Race a machine at 4 difficulty levels.', price: { coins: 800 } },
-  { id: 'mode:bigboards', name: 'Big Boards', desc: 'The 6×6, 7×7 and 8×8 boards.', price: { coins: 1000 } },
+  { id: 'mode:level', name: 'Level Journey', desc: '260 worlds, each harder than the last.', price: { coins: 500 } },
+  { id: 'mode:chain', name: 'Chain', desc: 'Draw a line through matching numbers.', price: { coins: 800 } },
+  { id: 'mode:time', name: 'Time Attack', desc: 'Hit the target before the clock runs out.', price: { coins: 1000 } },
+  { id: 'mode:daily', name: 'Daily Challenge', desc: 'One board for the whole world, every day.', price: { coins: 1000 } },
+  { id: 'mode:challenge', name: 'Friend Challenge', desc: 'Set a target and send it to a friend.', price: { coins: 1200 } },
+  { id: 'mode:size', name: 'Board Sizes', desc: 'Boards from 3×3 to 5×5.', price: { coins: 1500 } },
+  { id: 'mode:survival', name: 'Survival', desc: 'Last as long as you can.', price: { coins: 2000 } },
+  { id: 'mode:ghost', name: 'Ghost Run', desc: 'Race your own best run.', price: { coins: 2000 } },
+  { id: 'mode:custom', name: 'Custom Boards', desc: 'Design puzzles and share them.', price: { coins: 2500 } },
+  { id: 'mode:ai', name: 'AI Rival', desc: 'Race a machine at 4 difficulty levels.', price: { coins: 3500 } },
+  { id: 'mode:bigboards', name: 'Big Boards', desc: 'The 6×6, 7×7 and 8×8 boards.', price: { coins: 5000 } },
   { id: 'mode:voice', name: 'Voice Control', desc: 'Control the whole app by voice: play, tap buttons, scroll and buy, hands-free.', price: { gems: 500 } },
 ].filter((m) => m.id !== 'mode:voice' || FEATURES.voice);
 
@@ -114,11 +114,16 @@ export function playCoins(moves: number, quit = false): number {
   return 10 + Math.min(40, Math.floor(moves / 20));
 }
 
+/** Level Journey has 2,600 short levels, so each pays little: 3 for finishing + 1 per 40 moves (up to 15). */
+const journeyPlay = (moves: number) => (moves < 5 ? 0 : 3 + Math.min(12, Math.floor(moves / 40)));
+/** Harder worlds pay slightly more: +1 every 10 worlds, at most +15. */
+const worldBonus = (level: number) => Math.min(15, Math.floor((Math.ceil(level / 10) - 1) / 10));
+
 /** Coins (and gems) for a game: play coins every time, plus a bonus for winning.
     `firstClear` = a campaign level cleared for the first time. */
 export function rewardFor(s: Omit<Session, 'id' | 'ts'>, firstClear: boolean): { coins: number; gems: number } {
   if (s.result === 'quit') return { coins: 0, gems: 0 };
-  const play = playCoins(s.moves.length);
+  const play = s.mode === 'level' || s.mode === 'boss' ? journeyPlay(s.moves.length) : playCoins(s.moves.length);
   const win = winBonus(s, firstClear);
   return { coins: play + win.coins, gems: win.gems };
 }
@@ -128,8 +133,8 @@ function winBonus(s: Omit<Session, 'id' | 'ts'>, firstClear: boolean): { coins: 
   if (s.result !== 'won') return { coins: 0, gems: 0 };
   switch (s.mode) {
     case 'classic': return { coins: 50, gems: 0 };
-    case 'level': return { coins: 10 + 2 * Math.ceil((c.level ?? 1) / 10), gems: 0 };
-    case 'boss': return { coins: 40 + 2 * Math.ceil((c.level ?? 10) / 10), gems: firstClear ? 2 : 0 };
+    case 'level': return { coins: 5 + worldBonus(c.level ?? 1), gems: 0 };
+    case 'boss': return { coins: 20 + worldBonus(c.level ?? 10), gems: firstClear ? 2 : 0 };
     case 'time': return { coins: 10 + 3 * Math.max(0, TIME_OPTIONS.findIndex((o) => o.sec === c.timeLimit)), gems: 0 };
     case 'survival': return { coins: 15 + 4 * Math.max(0, SURVIVAL_LEVELS.indexOf(c.objective.type === 'survive' ? c.objective.target : 0)), gems: 0 };
     case 'size': {

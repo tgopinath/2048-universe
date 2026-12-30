@@ -21,6 +21,14 @@ describe('coins', () => {
     expect(rewardFor(game({ result: 'quit' }), false)).toEqual({ coins: 0, gems: 0 });
     expect(playCoins(100000)).toBe(50);
   });
+  it('Journey levels pay little, even in the last worlds', () => {
+    const lvl = (level: number, mode: 'level' | 'boss', result: 'won' | 'lost' = 'won') => rewardFor(game({ mode, result, config: levelConfig(level) }), true).coins;
+    expect(lvl(1, 'level', 'lost')).toBe(8); // 3 + 200/40
+    expect(lvl(1, 'level')).toBe(13); // + 5 for the win
+    expect(lvl(10, 'boss')).toBe(28);
+    expect(lvl(2599, 'level')).toBe(28);
+    expect(lvl(2600, 'boss')).toBe(43);
+  });
 });
 
 describe('leaving a game early', () => {
