@@ -464,7 +464,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
           <Button icon={Home} variant="danger" onClick={() => {
             leave();
             finished.current = true; router.push(backHref);
-          }}>Quit to menu</Button>
+          }}>Exit game</Button>
         </div>
         {!celebrated.current && <p className="text-xs text-sub mt-3 text-center">Finish the game to get your coins and XP.</p>}
         <p className="text-xs text-mute mt-3 text-center">Score {fmt(state.score)} · {state.moves} moves · best tile {state.maxTile}</p>
