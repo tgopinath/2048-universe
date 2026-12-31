@@ -61,8 +61,8 @@ export function ModeSlider({ modes, onPick }: { modes: SlideMode[]; /** return t
                   )
                   : ready
                     ? <div className="mode-cta mode-cta-ready"><LockOpen className="w-5 h-5" />Unlock<span className="inline-flex items-center gap-1"><Coin className="w-5 h-5" />{m.price.toLocaleString()}</span></div>
-                    : m.offline && m.id === 'battle' ? <div className="mode-cta mode-cta-locked">Coming soon</div>
-                    : <div className="mode-cta btn-neon"><Play className="w-5 h-5" />{m.offline ? 'View' : 'Play'}</div>}
+                    : m.offline ? <div className="mode-cta mode-cta-locked">Coming soon</div>
+                    : <div className="mode-cta btn-neon"><Play className="w-5 h-5" />Play</div>}
               </div>
             </>
           );

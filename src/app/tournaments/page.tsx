@@ -4,7 +4,7 @@ import { Crown, Clock, Users, Gift, Trophy, Swords, Play } from 'lucide-react';
 import { Button, Card, Chip, Empty, SectionTitle, cx, fmt, useToast } from '@/components/ui';
 import { OnlineGate, useUser } from '@/components/Auth';
 import { upcomingTournaments, type TournamentSlot } from '@/lib/tournaments';
-import { sb } from '@/lib/backend';
+import { backendEnabled, sb } from '@/lib/backend';
 
 export default function Tournaments() {
   const [list, setList] = useState<TournamentSlot[]>([]);
@@ -58,7 +58,9 @@ function TournamentCard({ t }: { t: TournamentSlot }) {
         <p className="text-sm text-sub mt-2">{t.rules}</p>
         <div className="flex flex-wrap gap-2 mt-3"><Chip color="#FFD700"><Gift className="w-3 h-3" />{t.reward}</Chip><Chip>{t.format}</Chip>{count !== null && <Chip color="#00F5FF"><Users className="w-3 h-3" />{fmt(count)} entered</Chip>}</div>
         <div className="flex gap-2 mt-4">
-          <Button className="flex-1" variant={joined ? 'ghost' : 'neon'} onClick={join} disabled={joined}>{joined ? 'Entered' : 'Enter'}</Button>
+          {backendEnabled()
+            ? <Button className="flex-1" variant={joined ? 'ghost' : 'neon'} onClick={join} disabled={joined}>{joined ? 'Entered' : 'Enter'}</Button>
+            : <div className="mode-cta mode-cta-locked flex-1">Coming soon</div>}
           {t.live && joined && seed !== null && <Button icon={Play} href={`/game/?m=tournament&slug=${t.id}&seed=${seed}&name=${encodeURIComponent(t.name)}`}>Play</Button>}
         </div>
       </div>

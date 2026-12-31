@@ -273,7 +273,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [list, setList] = useState<Toast[]>([]);
   const push = useCallback((t: Omit<Toast, 'id'>) => {
     const id = Date.now() + Math.random();
-    setList((l) => [...l.slice(-2), { ...t, id }]);
+    // tapping again while a message is showing must not pile up copies of it
+    setList((l) => (l.some((x) => x.title === t.title && x.body === t.body) ? l : [...l.slice(-2), { ...t, id }]));
     setTimeout(() => setList((l) => l.filter((x) => x.id !== id)), 3200);
   }, []);
   const tones = { cyan: '#00F5FF', gold: '#FFD700', pink: '#FF2E93', green: '#39FF14' };

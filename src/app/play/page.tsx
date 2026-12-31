@@ -91,7 +91,7 @@ export default function PlayPage() {
       <h1 className="sr-only">Play</h1>
       <ModeSlider modes={slides} onPick={(m) => {
         if (m.locked) { setAsk(m.id); return true; }
-        if (m.offline && m.id === 'battle') { toast({ title: 'Multiplayer is coming soon', body: 'Online matches are not switched on yet.', tone: 'cyan' }); return true; }
+        if (m.offline) { toast({ title: `${m.id === 'battle' ? 'Multiplayer is' : `${m.name} are`} coming soon`, body: 'Online play is not switched on yet.', tone: 'cyan' }); return true; }
         return false;
       }} />
       {mounted && backendEnabled() && <div className="mt-6"><BattleSections /></div>}
