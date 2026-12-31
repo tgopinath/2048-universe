@@ -39,6 +39,14 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!-- Automatic updates (shared component, see AutoUpdate.java) -->
+        <!-- Play installs are updated by src/lib/app-update.ts; this one covers APK installs -->
+        <meta-data android:name="com.baniantree.update.apkOnly" android:value="true" />
+        <provider
+            android:name="com.baniantree.update.AutoUpdate"
+            android:authorities="${applicationId}.autoupdate"
+            android:exported="false" />
     </application>
 
     <!-- Permissions -->

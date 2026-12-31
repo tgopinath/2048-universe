@@ -131,13 +131,24 @@ async function watch() {
 /** Load Firebase early so the sign-in popup opens straight from the tap (browsers block late popups). */
 export function warmAccount() { fb().catch(() => {}); }
 
+/** Android: our own Google sign-in (com.baniantree.signin), which signs returning players in without a tap. */
+const GOOGLE_CLIENT_ID = '649205795156-up7svm7qan80v0ddbi079205287oj6dc.apps.googleusercontent.com';
+type ShellAuth = { signIn(o: { clientId: string; auto?: boolean }): Promise<{ idToken: string | null }>; signOut(): Promise<void> };
+const shell = (): ShellAuth | null =>
+  (isNative() && platform() === 'android' && (window as unknown as { Capacitor?: { Plugins?: { BaniantreeSignIn?: ShellAuth } } }).Capacitor?.Plugins?.BaniantreeSignIn) || null;
+
 /** Returns 'ok', 'cancel' (player closed the picker) or 'error'. */
 export async function signInWithGoogle(): Promise<'ok' | 'cancel' | 'error'> {
   set({ error: null });
   try {
     const { auth, A } = await fb();
     watch();
-    if (isNative()) {
+    const app = shell();
+    if (app) {
+      const { idToken } = await app.signIn({ clientId: GOOGLE_CLIENT_ID });
+      if (!idToken) return 'cancel';
+      await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(idToken));
+    } else if (isNative()) {
       const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
       const r = await FirebaseAuthentication.signInWithGoogle();
       const idToken = r.credential?.idToken;
@@ -157,26 +168,29 @@ export async function signInWithGoogle(): Promise<'ok' | 'cancel' | 'error'> {
   }
 }
 
-const AUTO_SNOOZE = 'u2048:autoSignInSnooze';
 /**
- * Android app only: when the player isn't signed in, open Google's account picker by itself shortly after launch,
- * so installing from Play leads straight into a signed-in game (one tap on their account). Google requires that tap
- * the first time; afterwards Firebase keeps them signed in. If they close the picker, ask again after a day.
+ * Android app only, when the player isn't signed in: sign in shortly after launch. Someone who used Google in this
+ * game before (also before a reinstall) needs no tap; a new player sees Google's one-tap sheet, which Google requires
+ * the first time. Closing it hides it for a day, and signing out stops it (both remembered by the native side).
  */
 export function autoSignIn() {
   if (typeof window === 'undefined' || !isNative() || platform() !== 'android') return;
   if (localStorage.getItem('u2048:acct')) return; // already signed in on this device
-  const snooze = Number(localStorage.getItem(AUTO_SNOOZE) || 0);
-  if (Date.now() < snooze) return;
   setTimeout(async () => {
     if (localStorage.getItem('u2048:acct')) return;
-    const r = await signInWithGoogle();
-    if (r !== 'ok') localStorage.setItem(AUTO_SNOOZE, String(Date.now() + 24 * 3600 * 1000));
+    try {
+      const idToken = (await shell()?.signIn({ clientId: GOOGLE_CLIENT_ID, auto: true }))?.idToken;
+      if (!idToken || localStorage.getItem('u2048:acct')) return;
+      const { auth, A } = await fb();
+      watch();
+      await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(idToken));
+    } catch (e) { console.warn('Automatic sign-in skipped', e); }
   }, 1500);
 }
 
 export async function signOutAccount() {
   const { auth, A } = await fb();
+  try { await shell()?.signOut(); } catch { /* ignore */ }
   if (isNative()) { try { const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication'); await FirebaseAuthentication.signOut(); } catch { /* ignore */ } }
   await A.signOut(auth);
   localStorage.removeItem('u2048:acct');
