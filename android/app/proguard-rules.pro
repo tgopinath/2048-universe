@@ -36,3 +36,9 @@
 -dontwarn com.facebook.FacebookException
 -dontwarn com.facebook.login.LoginManager
 -dontwarn com.facebook.login.LoginResult
+
+# Automatic Google sign-in: the plugin is called by name from the web layer, and Credential Manager loads its
+# Play services provider by reflection.
+-keep class com.baniantree.** { *; }
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }
