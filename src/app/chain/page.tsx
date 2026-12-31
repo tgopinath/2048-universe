@@ -102,7 +102,7 @@ function ChainPage() {
             onPointerUp={finish} onPointerCancel={finish} onPointerLeave={() => dragging.current && finish()}>
             {st.cells.map((v, i) => (
               <div key={i} className={cx('chain-tile aspect-square rounded-[14px] grid place-items-center font-hud font-bold transition-transform', tileClass(v), path.includes(i) && 'chain-on')}>
-                <span className={v >= 1000 ? 'text-[17px]' : 'text-[22px]'}>{short(v)}</span>
+                <span className={v >= 1000 ? 'text-[20px]' : 'text-[26px]'}>{short(v)}</span>
               </div>
             ))}
             {path.length > 1 && (

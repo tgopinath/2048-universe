@@ -177,8 +177,6 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 /* a bright pinpoint reflection in the top-left corner */
 /* the number always sits above the glass, with a soft shadow so it reads on any tile colour */
 .tile-inner > .tile-num { position: relative; z-index: 3; }
-/* a crisp shadow only where numbers are white on bright glass (the default look); dark numbers stay sharp */
-:root[data-look="minimal"] [data-tiles="neon"] .tile-inner > .tile-num { text-shadow: 0 1px 1px rgba(0,0,0,.35); }
 .tile-inner > .tile-glass::before {
   content: ""; position: absolute; left: 14%; top: 9%; width: 18%; height: 9%; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255,255,255,.8), rgba(255,255,255,.55) 60%, rgba(255,255,255,0)); transform: translate(calc(var(--gx, 0) * -40%), calc(var(--gy, 0) * -35%)) rotate(-24deg);
@@ -582,18 +580,6 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
 :root[data-look="minimal"] .font-display { letter-spacing: -0.01em !important; text-transform: none !important; }
 :root[data-look="minimal"] .board[data-skin="default"] { background: #f1f3f8; border: 0; }
 :root[data-look="minimal"] .board[data-skin="default"] .cell-slot { background: #e6e9f2; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-2 { background: #eef2ff; color: #3b4a7a;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-4 { background: #dbe4ff; color: #2d3c6b;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-8 { background: #b8c8ff; color: #1f2d5c;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-16 { background: #94abff; color: #ffffff;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-32 { background: #7c9cff; color: #ffffff;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-64 { background: #5b80ff; color: #ffffff;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-128 { background: #3f68f5; color: #ffffff;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-256 { background: #2f5bff; color: #ffffff;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-512 { background: #1f47e0; color: #ffffff;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-1024 { background: #1838b8; color: #ffffff;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-2048 { background: #0f2a8f; color: #ffd54a;  }
-:root[data-look="minimal"] [data-tiles="neon"] .t-max { background: #0f2a8f; color: #ffd54a; animation: none;  }
 :root[data-look="minimal"] [data-tiles="neon"] .tile:not(.t-sp) .tile-inner::before { background: none; }
 :root[data-look="paper"] { --font-display: var(--font-hand); --font-hud: var(--font-hand); --radius-tile: 8%; --accent: #c2410c; --accent-2: #9a3412; }
 :root[data-look="paper"], :root[data-look="paper"] body, :root[data-look="paper"] .bg-universe { background: #f6efe1 repeating-linear-gradient(0deg, transparent 0 27px, rgba(120, 95, 60, 0.12) 27px 28px); }
@@ -755,21 +741,6 @@ section, .grid > * { min-width: 0; }
 /* Minimal: stronger contrast so the board reads clearly on white */
 :root[data-look="minimal"] .board[data-skin="default"] { background: #cfd6e6; border: 1px solid #bcc5d9; }
 :root[data-look="minimal"] .board[data-skin="default"] .cell-slot { background: #e4e9f3; border: 0; box-shadow: none; }
-/* bright glass tiles: every value its own hue, neighbours alternate warm / cool */
-:root[data-look="minimal"] [data-tiles="neon"] .tile { box-shadow: 0 2px 6px rgba(40, 20, 70, 0.20) !important; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-2 { background: linear-gradient(150deg, #9d6bff, #7c3aed); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-4 { background: linear-gradient(150deg, #38bdf8, #0284c7); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-8 { background: linear-gradient(150deg, #ff6fb5, #ec4899); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-16 { background: linear-gradient(150deg, #ff9a3d, #f97316); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-32 { background: linear-gradient(150deg, #34d17a, #16a34a); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-64 { background: linear-gradient(150deg, #ff5a5a, #dc2626); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-128 { background: linear-gradient(150deg, #ffe066, #facc15); color: #3a2a00; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-256 { background: linear-gradient(150deg, #2dd4bf, #0d9488); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-512 { background: linear-gradient(150deg, #e879f9, #c026d3); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-1024 { background: linear-gradient(150deg, #3b5bdb, #1e3a8a); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-2048 { background: linear-gradient(150deg, #2a2a35, #0b0b12); color: #ffd23f; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-max { background: linear-gradient(150deg, #ff4fd8, #ff8a00); color: #ffffff; }
-:root[data-look="minimal"] [data-tiles="neon"] .t-128 .tile-num { text-shadow: 0 1px 0 rgba(255,255,255,.5); }
 :root[data-mode="light"] .board[data-skin="default"] { border-color: #c9c5e0; }
 
 /* visibility pass: locked levels, links and chips stay readable in every theme */
@@ -871,6 +842,58 @@ section, .grid > * { min-width: 0; }
 :root[data-perf="lite"] .claim-btn, :root[data-perf="lite"] .claim-btn::after, :root[data-perf="lite"] .claim-ring,
 :root[data-perf="lite"] .voice-on, :root[data-perf="lite"] .page-enter { animation: none !important; }
 :root[data-perf="lite"] .t-max, :root[data-perf="lite"] .t-bomb { box-shadow: none !important; }
+
+/* ═════════ JELLY TILES (Minimal + Candy themes) ═════════
+   Each value has a light (--jl), body (--jm) and deep (--jd) colour. The face is painted on .tile-inner,
+   so the whole candy squashes on a merge; .tile-glass holds the wet highlight. Static layers only. */
+:root[data-look="minimal"] [data-tiles="neon"] .t-2 { --jl: #c9a2ff; --jm: #8b45f5; --jd: #5b18c4; color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-4 { --jl: #7fd6ff; --jm: #1f9df0; --jd: #0a62b8; color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-8 { --jl: #ffa3d4; --jm: #fb4ba4; --jd: #bd1a70; color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-16 { --jl: #ffc37a; --jm: #ff8413; --jd: #c24e00; color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-32 { --jl: #8df0a0; --jm: #22b84f; --jd: #0b7a32; color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-64 { --jl: #ff9c8f; --jm: #f03434; --jd: #a80f1c; color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-128 { --jl: #fff3a0; --jm: #ffce1a; --jd: #d18f00; color: #4a2f00; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-256 { --jl: #7ff2df; --jm: #12b3a0; --jd: #067066; color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-512 { --jl: #f5a3ff; --jm: #cf34e6; --jd: #8a12a0; color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-1024 { --jl: #8ea6ff; --jm: #3350d8; --jd: #17257f; color: #ffffff; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-2048 { --jl: #77779a; --jm: #262634; --jd: #050509; color: #ffd23f; }
+:root[data-look="minimal"] [data-tiles="neon"] .t-max { --jl: #ffd07a; --jm: #ff4f9a; --jd: #b01570; color: #ffffff; }
+:root:is([data-look="minimal"], [data-look="candy"]) { --radius-tile: 28%; }
+:root[data-look="minimal"] [data-tiles="neon"] :is(.tile:not(.t-sp) > .tile-inner, .chain-tile) {
+  background: radial-gradient(78% 46% at 50% 100%, var(--jl), transparent), linear-gradient(180deg, var(--jm), color-mix(in srgb, var(--jm) 82%, var(--jd)));
+}
+:root[data-look="minimal"] [data-tiles="neon"] .tile:not(.t-sp) { background: none; animation: none; }
+:root:is([data-look="minimal"], [data-look="candy"]) [data-tiles="neon"] .tile:not(.t-sp) { contain: layout; }
+:root[data-look="candy"] [data-tiles="neon"] .tile:not(.t-sp) { --jl: #ffffff; --jd: color-mix(in srgb, currentColor 55%, transparent); }
+:root[data-look="candy"] [data-tiles="neon"] :is(.t-2048, .t-max).tile { --jd: rgba(176, 21, 122, .6); }
+:root:is([data-look="minimal"], [data-look="candy"]) [data-tiles="neon"] .tile-inner > .tile-glass {
+  background:
+    radial-gradient(46% 17% at 50% 17%, rgba(255,255,255,.88), rgba(255,255,255,.34) 88%, rgba(255,255,255,0) 100%),
+    radial-gradient(34% 7% at 50% 91%, rgba(255,255,255,.5), rgba(255,255,255,0));
+  box-shadow: inset 0 0 0 1px var(--jd), inset 0 -.16em .2em -.06em var(--jd), inset 0 0 .3em color-mix(in srgb, var(--jd) 55%, transparent), inset 0 .07em .06em rgba(255,255,255,.55);
+}
+/* the small wet dot, which still follows the phone's tilt */
+:root:is([data-look="minimal"], [data-look="candy"]) [data-tiles="neon"] .tile-inner > .tile-glass::before { left: 80%; top: 20%; width: 8%; height: 8%; background: rgba(255,255,255,.8); }
+/* chunky candy numbers with a deep-coloured edge */
+:root[data-look="minimal"] [data-tiles="neon"] :is(.tile-num, .chain-tile > span) { font-family: var(--font-bubbly); font-weight: 700; letter-spacing: -.01em; }
+:root[data-look="minimal"] [data-tiles="neon"] .tile-num { font-size: 1.18em; }
+:root[data-look="minimal"] [data-tiles="neon"] .tile-num { text-shadow: 0 .05em 0 var(--jd), .035em 0 0 var(--jd), -.035em 0 0 var(--jd), 0 -.03em 0 var(--jd), 0 .1em .12em rgba(0,0,0,.25); }
+:root[data-look="minimal"] [data-tiles="neon"] .t-128 .tile-num { text-shadow: 0 .04em 0 rgba(255,255,255,.65); }
+/* merge: squash, stretch, settle */
+:root:is([data-look="minimal"], [data-look="candy"]) [data-tiles="neon"] .tile-merged .tile-inner { animation: jelly 460ms cubic-bezier(.35,0,.4,1) 100ms both; }
+:root:is([data-look="minimal"], [data-look="candy"]) [data-tiles="neon"] .tile-new .tile-inner { animation: jelly-in 300ms cubic-bezier(.3,0,.4,1) 130ms both; }
+@keyframes jelly { 0% { transform: scale(.9); } 22% { transform: scale(1.16, .9); } 44% { transform: scale(.94, 1.1); } 64% { transform: scale(1.05, .96); } 82% { transform: scale(.985, 1.02); } 100% { transform: scale(1); } }
+@keyframes jelly-in { 0% { transform: scale(.2); opacity: 0; } 55% { transform: scale(1.1, .94); opacity: 1; } 78% { transform: scale(.96, 1.04); } 100% { transform: scale(1); opacity: 1; } }
+[data-motion="reduced"] .tile .tile-inner { animation: none !important; }
+/* Smooth mode keeps the highlight but none of the soft inner shadows */
+:root[data-perf="lite"]:is([data-look="minimal"], [data-look="candy"]) [data-tiles="neon"] .tile-inner > .tile-glass {
+  background: radial-gradient(46% 17% at 50% 17%, rgba(255,255,255,.8), rgba(255,255,255,.3) 88%, rgba(255,255,255,0) 100%) !important;
+  box-shadow: inset 0 0 0 1px var(--jd), inset 0 -3px 0 var(--jd) !important;
+}
+:root[data-perf="lite"][data-look="minimal"] [data-tiles="neon"] .tile:not(.t-128) .tile-num { text-shadow: 0 .05em 0 var(--jd) !important; }
+/* Chain tiles are single elements: the highlight sits on ::before */
+:root[data-look="minimal"] .chain-tile { position: relative; border-radius: 28%; border: 1px solid var(--jd); border-bottom-width: 3px; }
+:root[data-look="minimal"] .chain-tile::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(44% 15% at 50% 17%, rgba(255,255,255,.85), rgba(255,255,255,.32) 88%, rgba(255,255,255,0) 100%); }
 
 /* Locked modes on Play: dimmed art, gold price when it can be afforded */
 .mode-locked-art { filter: saturate(0.8) brightness(0.96); }
