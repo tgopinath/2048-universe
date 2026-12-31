@@ -10,7 +10,7 @@ export interface SlideMode extends ModeCard { locked: boolean; price: number; ha
 
 let lastIndex = 0; // come back to the card you left from; a fresh start opens on Classic
 
-/** One full-size mode card on screen; swipe left for the next. Classic is first. */
+/** One big mode card, with the next one peeking in from the right as the hint to swipe. Classic is first. */
 export function ModeSlider({ modes, onPick }: { modes: SlideMode[]; /** return true to handle the tap instead of following the link */ onPick: (m: SlideMode) => boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const cards = () => Array.from(track.current?.children ?? []) as HTMLElement[];
@@ -48,7 +48,7 @@ export function ModeSlider({ modes, onPick }: { modes: SlideMode[]; /** return t
               <div className="px-1.5 pt-3 pb-1">
                 <div className="text-[13px] leading-4 font-semibold text-mute tabular-nums truncate">{m.locked || !m.line ? m.tag : m.line}</div>
                 <div className="flex items-baseline gap-2 mt-0.5">
-                  <h2 className="font-display font-black text-[26px] leading-tight truncate">{m.name}</h2>
+                  <h2 className="font-display font-black text-[clamp(20px,calc(18vw-44px),24px)] leading-tight truncate">{m.name}</h2>
                   <span className="shrink-0 text-sm font-bold text-mute tabular-nums" aria-label={`Mode ${i + 1} of ${modes.length}`}>{i + 1}/{modes.length}</span>
                 </div>
                 <p className="text-sm text-sub mt-1 line-clamp-2 min-h-[40px]">{m.desc}</p>

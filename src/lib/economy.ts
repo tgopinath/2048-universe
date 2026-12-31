@@ -20,7 +20,7 @@ export const MODE_ITEMS: { id: string; name: string; desc: string; price: Price 
   { id: 'mode:time', name: 'Time Attack', desc: 'Hit the target before the clock runs out.', price: { coins: 1000 } },
   { id: 'mode:daily', name: 'Daily Challenge', desc: 'One board for the whole world, every day.', price: { coins: 1000 } },
   { id: 'mode:challenge', name: 'Friend Challenge', desc: 'Set a target and send it to a friend.', price: { coins: 1200 } },
-  { id: 'mode:size', name: 'Board Sizes', desc: 'Boards from 3×3 to 5×5.', price: { coins: 1500 } },
+  { id: 'mode:sizes', name: 'Board Sizes', desc: 'Boards from 3×3 to 5×5.', price: { coins: 1500 } },
   { id: 'mode:survival', name: 'Survival', desc: 'Last as long as you can.', price: { coins: 2000 } },
   { id: 'mode:ghost', name: 'Ghost Run', desc: 'Race your own best run.', price: { coins: 2000 } },
   { id: 'mode:custom', name: 'Custom Boards', desc: 'Design puzzles and share them.', price: { coins: 2500 } },
@@ -31,20 +31,20 @@ export const MODE_ITEMS: { id: string; name: string; desc: string; price: Price 
 
 /** The Shop item that opens a mode (mode-card id, or a game's own mode name), or null if it is free. */
 export function lockIdOf(mode: string): string | null {
-  const id = `mode:${mode === 'boss' ? 'level' : mode}`;
+  // Board Sizes has its own id: old saves hold a free 'mode:size' from before it was locked for everyone
+  const id = `mode:${mode === 'boss' ? 'level' : mode === 'size' ? 'sizes' : mode}`;
   return MODE_ITEMS.some((m) => m.id === id) ? id : null;
 }
 export const modeLocked = (d: PlayerData, mode: string) => { const id = lockIdOf(mode); return !!id && !d.inventory.includes(id); };
 
 /** Modes the player already used before coin locks existed. Playing needs the unlock, so having
-    results in a mode always means it was theirs. */
+    results in a mode always means it was theirs. Board Sizes is left out: everyone unlocks it with coins. */
 export function usedModes(d: PlayerData): string[] {
   const best = Object.keys(d.totals.bestByMode);
   const had = (m: string) => best.includes(m) || d.sessions.some((s) => s.mode === m);
   const out: string[] = [];
   if (Object.keys(d.levels).length || had('level')) out.push('mode:level');
   if (best.some((k) => k.startsWith('time-')) || had('time')) out.push('mode:time');
-  if (best.some((k) => k.startsWith('size-')) || had('size')) out.push('mode:size');
   if (best.some((k) => /^size-[678]$/.test(k))) out.push('mode:bigboards');
   for (const m of ['survival', 'daily', 'ai', 'ghost']) if (had(m)) out.push(`mode:${m}`);
   if (d.challengesSent > 0) out.push('mode:challenge');

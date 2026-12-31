@@ -62,7 +62,10 @@ describe('mode locks', () => {
   it('keeps modes used before locks existed', () => {
     const base = getData();
     const d = player({ levels: { 1: { stars: 3, best: 10 } }, totals: { ...base.totals, bestByMode: { classic: 5, 'time-30': 9, 'size-7': 4 } }, sessions: [game({ mode: 'level', config: levelConfig(1) })] });
-    expect(usedModes(d).sort()).toEqual(['mode:bigboards', 'mode:level', 'mode:size', 'mode:time']);
+    expect(usedModes(d).sort()).toEqual(['mode:bigboards', 'mode:level', 'mode:time']);
+    // Board Sizes is locked for everyone, even with old results or the old free unlock
+    expect(modeLocked({ ...d, inventory: ['mode:size', 'mode:bigboards'] }, 'size')).toBe(true);
+    expect(modeLocked({ ...d, inventory: ['mode:sizes'] }, 'size')).toBe(false);
     expect(usedModes(player())).toEqual([]);
   });
   it('never gives a mission for a locked mode', () => {
