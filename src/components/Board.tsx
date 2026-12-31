@@ -20,9 +20,6 @@ interface Props {
 }
 
 const TILE_COLORS: Record<number, string> = { 2: '#00F5FF', 4: '#00F5FF', 8: '#276BFF', 16: '#4a47ff', 32: '#9D4EDD', 64: '#C77DFF', 128: '#ff3bd4', 256: '#FF2E93', 512: '#FF8A00', 1024: '#FFD700', 2048: '#FFF3B0' };
-/** Body colours of the jelly tiles (keep in step with --jm in globals.css). */
-const JELLY: Record<number, string> = { 2: '#8b45f5', 4: '#1f9df0', 8: '#fb4ba4', 16: '#ff8413', 32: '#22b84f', 64: '#f03434', 128: '#ffce1a', 256: '#12b3a0', 512: '#cf34e6', 1024: '#3350d8', 2048: '#262634' };
-const jellyLook = () => ['minimal', 'candy'].includes(document.documentElement.dataset.look ?? '');
 export const tileColor = (v: number) => TILE_COLORS[v] ?? '#FF2E93';
 
 /** Tilt light: the phone's orientation moves the glass reflection on every board.
@@ -110,7 +107,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
   const sparks = useRef<{ x: number; y: number; vx: number; vy: number; life: number; color: string; r: number }[]>([]);
   const rings = useRef<{ x: number; y: number; r: number; max: number; life: number; color: string }[]>([]);
   // glass shards: small bright triangles that spin and fall
-  const shards = useRef<{ x: number; y: number; vx: number; vy: number; rot: number; vr: number; life: number; s: number; color: string; drop?: boolean }[]>([]);
+  const shards = useRef<{ x: number; y: number; vx: number; vy: number; rot: number; vr: number; life: number; s: number; color: string }[]>([]);
   const raf = useRef<number | null>(null);
   const tick = () => {
     const c = canvasRef.current;
@@ -144,14 +141,6 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
       ctx.save();
       ctx.translate(p.x * k, p.y * k); ctx.rotate(p.rot);
       const z = p.s * k;
-      if (p.drop) { // jelly: a round drop with a wet highlight
-        ctx.rotate(-p.rot);
-        ctx.globalAlpha = Math.min(1, a * 1.6); ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(0, 0, z * 0.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.75)';
-        ctx.beginPath(); ctx.arc(-z * 0.25, -z * 0.3, z * 0.22, 0, Math.PI * 2); ctx.fill();
-        ctx.restore(); continue;
-      }
       ctx.beginPath(); ctx.moveTo(0, -z); ctx.lineTo(z * 0.8, z * 0.7); ctx.lineTo(-z * 0.6, z * 0.5); ctx.closePath();
       ctx.globalAlpha = a * 0.55; ctx.fillStyle = p.color; ctx.fill();
       ctx.globalAlpha = a * 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8 * k; ctx.stroke();
@@ -185,15 +174,14 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
       const cxp = p.x + cell / 2, cyp = p.y + cell / 2;
       const count = isLite() ? (strong ? 6 : 2) : strong ? 14 : 5;
       const room = 220 - shards.current.length;
-      const drop = jellyLook();
-      const color = drop ? JELLY[value] ?? '#ff4f9a' : tileColor(value);
+      const color = tileColor(value);
       for (let i = 0; i < Math.min(count, room); i++) {
         const a = Math.random() * Math.PI * 2, sp = (strong ? 2.6 : 1.4) * (0.5 + Math.random());
         shards.current.push({
           x: cxp + Math.cos(a) * cell * 0.2, y: cyp + Math.sin(a) * cell * 0.2,
           vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (strong ? 1.6 : 0.8),
           rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, life: strong ? 1 : 0.6,
-          s: cell * (strong ? 0.07 + Math.random() * 0.07 : 0.04 + Math.random() * 0.04), color: drop || i % 3 === 0 ? color : '#e8f6ff', drop,
+          s: cell * (strong ? 0.07 + Math.random() * 0.07 : 0.04 + Math.random() * 0.04), color: i % 3 ? '#e8f6ff' : color,
         });
       }
       if (!raf.current) raf.current = requestAnimationFrame(tick);
