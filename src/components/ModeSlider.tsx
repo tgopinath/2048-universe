@@ -41,11 +41,11 @@ export function ModeSlider({ modes, onPick }: { modes: SlideMode[]; /** return t
           const inner = (
             <>
               <div className="relative flex-1 min-h-0">
-                <CardArt name={m.id} className={cx('!aspect-auto h-full', m.locked && 'mode-locked-art')} />
+                <CardArt name={m.id} className={cx('!aspect-auto h-full !rounded-none !border-0', m.locked && 'mode-locked-art')} />
                 {m.offline && <Chip color="#696987" className="absolute top-3 right-3">Offline</Chip>}
-                {m.locked && <span className="absolute top-1.5 right-1.5 w-9 h-9 rounded-full grid place-items-center bg-[#15151f] text-[#ffffff] ring-2 ring-[#ffffff]">{ready ? <LockOpen className="w-5 h-5" /> : <Lock className="w-5 h-5" />}</span>}
+                {m.locked && <span className="absolute top-3 right-3 w-9 h-9 rounded-full grid place-items-center bg-[#15151f] text-[#ffffff] ring-2 ring-[#ffffff]">{ready ? <LockOpen className="w-5 h-5" /> : <Lock className="w-5 h-5" />}</span>}
               </div>
-              <div className="px-1.5 pt-3 pb-1">
+              <div className="px-4 pt-3 pb-4">
                 <div className="text-[13px] leading-4 font-semibold text-mute tabular-nums truncate">{m.locked || !m.line ? m.tag : m.line}</div>
                 <div className="flex items-baseline gap-2 mt-0.5">
                   <h2 className="font-display font-black text-[clamp(20px,calc(18vw-44px),24px)] leading-tight truncate">{m.name}</h2>
@@ -66,7 +66,7 @@ export function ModeSlider({ modes, onPick }: { modes: SlideMode[]; /** return t
               </div>
             </>
           );
-          const cls = 'mode-slide glass rounded-[28px] p-3 text-left';
+          const cls = 'mode-slide glass rounded-[28px] overflow-hidden text-left';
           return m.locked
             ? <button key={m.id} type="button" onClick={() => onPick(m)} className={cls} aria-label={`${m.name}, locked, ${m.price} coins`}>{inner}</button>
             : <Link key={m.id} href={m.href} onClick={(e) => { if (onPick(m)) e.preventDefault(); }} className={cls} draggable={false}>{inner}</Link>;
