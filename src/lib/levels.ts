@@ -1,5 +1,5 @@
 /* Which levels are cleared and unlocked, for every mode that has levels. */
-import { SIZE_TIERS, SURVIVAL_LEVELS, TIME_OPTIONS, type GameConfig } from '@/engine';
+import { SIZE_TIERS, SURVIVAL_LEVELS, TIME_OPTIONS, boardKey, type GameConfig } from '@/engine';
 import type { PlayerData, Session } from './store';
 
 /** Stars (of 30) needed in a world before the next world opens. */
@@ -7,11 +7,11 @@ export const WORLD_STAR_GATE = 24;
 /** Worlds open as soon as the one before is done with enough stars — no waiting. Kept so callers stay simple. */
 export const worldOpensAt = (_d: PlayerData, _w: number) => 0;
 
-/** Stable id of a cleared level ("time-30", "size-5-2048", "survival-100"), or null for modes without levels. */
+/** Stable id of a cleared level ("time-30", "size-5-2048", "size-4x6-4096", "survival-100"), or null for modes without levels. */
 export function clearKey(s: { mode: string; config: GameConfig }): string | null {
   const c = s.config;
   if (s.mode === 'time' && c.timeLimit) return `time-${c.timeLimit}`;
-  if ((s.mode === 'size' || s.mode === 'classic') && c.objective.type === 'tile') return `size-${c.rules.size}-${c.objective.target}`;
+  if ((s.mode === 'size' || s.mode === 'classic') && c.objective.type === 'tile') return `size-${boardKey(c.rules)}-${c.objective.target}`;
   if (s.mode === 'survival' && c.objective.type === 'survive') return `survival-${c.objective.target}`;
   return null;
 }
@@ -22,8 +22,8 @@ export function isCleared(d: PlayerData, key: string): boolean {
 
 /** Time Attack: each level opens when the one before it is cleared. */
 export const timeUnlocked = (d: PlayerData, i: number) => i === 0 || isCleared(d, `time-${TIME_OPTIONS[i - 1].sec}`) || isCleared(d, `time-${TIME_OPTIONS[i].sec}`);
-/** Board sizes: the tiers of one board open in order; every board starts open. */
-export const sizeUnlocked = (d: PlayerData, n: number, t: number) => {
+/** Board sizes: the tiers of one board open in order; every board starts open. `n` is the board key ("5", "4x6"). */
+export const sizeUnlocked = (d: PlayerData, n: number | string, t: number) => {
   const tiers = SIZE_TIERS[n] ?? [];
   const i = tiers.indexOf(t);
   return i <= 0 || isCleared(d, `size-${n}-${tiers[i - 1]}`) || isCleared(d, `size-${n}-${t}`);

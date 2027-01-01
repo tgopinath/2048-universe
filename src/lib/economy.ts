@@ -4,7 +4,7 @@
    Coins unlock modes: only Classic is open at the start. Gems come from boss clears, login
    streaks and every third ad, and buy cosmetics.
    Packs are listed but do not charge until store products exist. */
-import { SIZE_TIERS, SURVIVAL_LEVELS, TIME_OPTIONS, todayKey } from '@/engine';
+import { SIZE_TIERS, SURVIVAL_LEVELS, TIME_OPTIONS, boardKey, colsOf, todayKey } from '@/engine';
 import { FEATURES } from './features';
 import { getData, update, type PlayerData, type Session } from './store';
 
@@ -20,12 +20,12 @@ export const MODE_ITEMS: { id: string; name: string; desc: string; price: Price 
   { id: 'mode:time', name: 'Time Attack', desc: 'Hit the target before the clock runs out.', price: { coins: 1000 } },
   { id: 'mode:daily', name: 'Daily Challenge', desc: 'One board for the whole world, every day.', price: { coins: 1000 } },
   { id: 'mode:challenge', name: 'Friend Challenge', desc: 'Set a target and send it to a friend.', price: { coins: 1200 } },
-  { id: 'mode:sizes', name: 'Board Sizes', desc: 'Boards from 3×3 to 5×5.', price: { coins: 1500 } },
+  { id: 'mode:sizes', name: 'Board Sizes', desc: 'Boards from 3×3 to 5×7, square and tall.', price: { coins: 1500 } },
   { id: 'mode:survival', name: 'Survival', desc: 'Last as long as you can.', price: { coins: 2000 } },
   { id: 'mode:ghost', name: 'Ghost Run', desc: 'Race your own best run.', price: { coins: 2000 } },
   { id: 'mode:custom', name: 'Custom Boards', desc: 'Design puzzles and share them.', price: { coins: 2500 } },
   { id: 'mode:ai', name: 'AI Rival', desc: 'Race a machine at 4 difficulty levels.', price: { coins: 3500 } },
-  { id: 'mode:bigboards', name: 'Big Boards', desc: 'The 6×6, 7×7 and 8×8 boards.', price: { coins: 5000 } },
+  { id: 'mode:bigboards', name: 'Big Boards', desc: 'The 6×6, 6×8, 7×7, 7×9 and 8×8 boards.', price: { coins: 5000 } },
   { id: 'mode:voice', name: 'Voice Control', desc: 'Control the whole app by voice: play, tap buttons, scroll and buy, hands-free.', price: { gems: 500 } },
 ].filter((m) => m.id !== 'mode:voice' || FEATURES.voice);
 
@@ -45,7 +45,7 @@ export function usedModes(d: PlayerData): string[] {
   const out: string[] = [];
   if (Object.keys(d.levels).length || had('level')) out.push('mode:level');
   if (best.some((k) => k.startsWith('time-')) || had('time')) out.push('mode:time');
-  if (best.some((k) => /^size-[678]$/.test(k))) out.push('mode:bigboards');
+  if (best.some((k) => /^size-([678]|6x8|7x9)$/.test(k))) out.push('mode:bigboards');
   for (const m of ['survival', 'daily', 'ai', 'ghost']) if (had(m)) out.push(`mode:${m}`);
   if (d.challengesSent > 0) out.push('mode:challenge');
   if (d.customBoards.length) out.push('mode:custom');
@@ -139,7 +139,9 @@ function winBonus(s: Omit<Session, 'id' | 'ts'>, firstClear: boolean): { coins: 
     case 'survival': return { coins: 15 + 4 * Math.max(0, SURVIVAL_LEVELS.indexOf(c.objective.type === 'survive' ? c.objective.target : 0)), gems: 0 };
     case 'size': {
       const t = c.objective.type === 'tile' ? c.objective.target : 0;
-      return { coins: 15 + 10 * Math.max(0, (SIZE_TIERS[c.rules.size] ?? []).indexOf(t)) + 5 * Math.max(0, c.rules.size - 3), gems: 0 };
+      // bigger boards pay more: 5 coins per step of the average side above 3 (squares unchanged)
+      const side = (c.rules.size + colsOf(c.rules)) / 2;
+      return { coins: 15 + 10 * Math.max(0, (SIZE_TIERS[boardKey(c.rules)] ?? []).indexOf(t)) + Math.round(5 * Math.max(0, side - 3)), gems: 0 };
     }
     case 'daily': return { coins: 40, gems: 0 };
     case 'ai': return { coins: 30 + 10 * Math.max(0, ['rookie', 'pilot', 'ace', 'legend'].indexOf(String(s.opponent?.name ?? '').toLowerCase())), gems: 0 };

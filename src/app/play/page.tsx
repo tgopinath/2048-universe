@@ -40,7 +40,7 @@ function progressLine(id: string, p: PlayerData): string | null {
       return s ? `Last: ${s.result === 'won' ? 'beat' : 'lost to'} ${s.opponent?.name ?? 'AI'}` : 'Not played yet';
     }
     case 'size': {
-      const all = SIZE_OPTIONS.flatMap((o) => SIZE_TIERS[o.n].map((t) => `size-${o.n}-${t}`));
+      const all = SIZE_OPTIONS.flatMap((o) => SIZE_TIERS[o.key].map((t) => `size-${o.key}-${t}`));
       return `${all.filter((k) => isCleared(p, k)).length}/${all.length} cleared`;
     }
     case 'ghost': return best.classic ? `Beat your ${fmt(best.classic)}` : 'Play Classic first';

@@ -1,7 +1,7 @@
 'use client';
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Bomb, Lock, Snowflake, Sparkles } from 'lucide-react';
-import type { Dir, GameState, MoveResult, Tile } from '@/engine';
+import { colsOf, type Dir, type GameState, type MoveResult, type Tile } from '@/engine';
 import { cx } from './ui';
 import { isLite, sampleMoveFrames } from '@/lib/perf';
 
@@ -63,7 +63,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
   const [expired, setExpired] = useState<MoveResult | null>(null);
   const prevTiles = useRef<Map<number, Tile>>(new Map());
   const [shaking, setShaking] = useState(false);
-  const n = state.size;
+  const n = colsOf(state), rows = state.size, square = n === rows;
 
   useEffect(() => { startTilt(); }, []);
   useLayoutEffect(() => {
@@ -97,6 +97,8 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
   const gapPct = compact ? 0.025 : 0.03;
   const gap = px * gapPct;
   const cell = n ? (px - gap * (n + 1)) / n : 0;
+  // rectangle boards: the height follows the width so every cell stays square
+  const hpx = square ? px : gap * (rows + 1) + cell * rows;
   const pos = (i: number) => ({ x: gap + (i % n) * (cell + gap), y: gap + Math.floor(i / n) * (cell + gap) });
 
   // ── particles (canvas, only animates while sparks are alive) ──
@@ -240,9 +242,10 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
   return (
     <div className={cx('relative w-full', shaking && 'shake')}>
       <div ref={boxRef} role="application" aria-label={label ?? `Game board, score ${state.score}`} data-skin={skin} data-tiles={tiles}
-        className={cx('board relative w-full aspect-square overflow-hidden', compact ? 'rounded-xl' : 'rounded-[22px]', dim && 'opacity-60')}
+        style={square ? undefined : { height: hpx || undefined, aspectRatio: px ? undefined : `${n} / ${rows}` }}
+        className={cx('board relative w-full overflow-hidden', square && 'aspect-square', compact ? 'rounded-xl' : 'rounded-[22px]', dim && 'opacity-60')}
         onPointerDown={onDown} onPointerMove={onMoveP} onPointerUp={(e) => finish(e.clientX, e.clientY)} onPointerCancel={() => (start.current = null)}>
-        {px > 0 && Array.from({ length: n * n }, (_, i) => {
+        {px > 0 && Array.from({ length: n * rows }, (_, i) => {
           const p = pos(i);
           return <div key={'s' + i} className="cell-slot absolute" style={{ width: cell, height: cell, transform: `translate(${p.x}px, ${p.y}px)` }} />;
         })}
@@ -250,7 +253,7 @@ export const Board = forwardRef<BoardHandle, Props>(function Board({ state, last
           ...ghosts.map((g) => renderTile(g.tile, g.to, true, g.shatter)),
           ...state.cells.map((t, i) => (t ? renderTile(t, i) : null)),
         ]}
-        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-10" width={Math.round(px * dpr)} height={Math.round(px * dpr)} />
+        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-10" width={Math.round(px * dpr)} height={Math.round(hpx * dpr)} />
         {HintIcon && (
           <div className="absolute inset-0 z-20 grid place-items-center pointer-events-none">
             <div className="rounded-full p-4 bg-black/50 border-2 border-[color:var(--accent)] glow-pulse" style={{ boxShadow: '0 0 30px var(--accent)' }}>

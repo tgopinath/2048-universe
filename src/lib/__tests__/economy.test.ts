@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { classicConfig, levelConfig } from '@/engine';
+import { classicConfig, levelConfig, sizeConfig } from '@/engine';
+import { clearKey } from '../levels';
+import { modeKey } from '../progression';
 import { MODE_ITEMS, WELCOME, lockIdOf, modeLocked, playCoins, rewardFor, usedModes } from '../economy';
 import { dailyMissions, recordSession, todaysSessions } from '../progression';
 import { getData, type PlayerData, type Session } from '../store';
@@ -75,5 +77,22 @@ describe('mode locks', () => {
       expect(new Set(ms.map((m) => m.id)).size).toBe(3);
       expect(ms.every((m) => !m.needs), day).toBe(true);
     }
+  });
+});
+
+describe('rectangle board keys', () => {
+  it('keep their own best, cleared-level and reward keys; squares are unchanged', () => {
+    const rect = sizeConfig(1, '4x6', 2048), square = sizeConfig(1, 5, 2048);
+    expect(modeKey({ mode: 'size', config: rect })).toBe('size-4x6');
+    expect(modeKey({ mode: 'size', config: square })).toBe('size-5');
+    expect(clearKey({ mode: 'size', config: rect })).toBe('size-4x6-2048');
+    expect(clearKey({ mode: 'size', config: square })).toBe('size-5-2048');
+    // squares pay as before: 15 + 10 per tier + 5 per side above 3
+    expect(rewardFor(game({ mode: 'size', result: 'won', config: square }), false).coins - rewardFor(game({ mode: 'size', config: square }), false).coins).toBe(15 + 10 + 10);
+    expect(rewardFor(game({ mode: 'size', result: 'won', config: rect }), false).coins - rewardFor(game({ mode: 'size', config: rect }), false).coins).toBe(15 + 10 + 10);
+  });
+  it('the tall big boards count as Big Boards for old saves', () => {
+    expect(usedModes(player({ totals: { ...getData().totals, bestByMode: { 'size-6x8': 100 } } }))).toContain('mode:bigboards');
+    expect(usedModes(player({ totals: { ...getData().totals, bestByMode: { 'size-5x7': 100 } } }))).not.toContain('mode:bigboards');
   });
 });
