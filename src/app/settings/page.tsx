@@ -38,6 +38,10 @@ export default function SettingsPage() {
         <CustomizeFolds />
       </section>
       <section>
+        <SectionTitle kicker="Display">Language</SectionTitle>
+        <Card className="p-4"><div data-lang-slot className="flex items-center justify-between gap-3 text-sm font-semibold"><span>Game language</span></div></Card>
+      </section>
+      <section>
         <SectionTitle kicker="Audio">Sound</SectionTitle>
         <Card className="p-4 grid gap-5">
           <Slider icon={Volume2} label="Sound effects" value={s.sfx} onChange={(v) => { update((d) => { d.settings.sfx = v; }); sfx.slide(); }} />

@@ -40,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-void text-ink antialiased">
         {/* apply the saved light/dark choice before first paint */}
         <script dangerouslySetInnerHTML={{ __html: "try{var s=(JSON.parse(localStorage.getItem('u2048:v1')||'{}').settings)||{};var l=s.look||'minimal';var d=document.documentElement;d.dataset.look=l;d.dataset.mode=['minimal','paper','candy','zen'].indexOf(l)>-1?'light':'dark'}catch(e){}" }} />
+        <script defer src="/lang/lang.js?v=ace2cdda" data-slot="[data-lang-slot]" data-wait="" />
         <script async id="btsdk" src="https://games.baniantreee.com/sdk/baniantree.js" />
         <ToastProvider>
           <Shell>{children}</Shell>
