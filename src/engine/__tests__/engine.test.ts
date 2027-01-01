@@ -228,19 +228,120 @@ describe('modes', () => {
 });
 
 describe('board sizes', () => {
-  it('builds 3×3 to 8×8 boards that play and replay', async () => {
+  it('builds every square and rectangle board, and they play and replay', async () => {
     const { sizeConfig, SIZE_OPTIONS } = await import('../index');
     for (const o of SIZE_OPTIONS) {
-      const cfg = sizeConfig(1234, o.n);
-      expect(cfg.rules.size).toBe(o.n);
+      const cfg = sizeConfig(1234, o.key);
+      expect(cfg.rules.size).toBe(o.h);
+      expect(cfg.rules.cols ?? cfg.rules.size).toBe(o.w);
       const s0 = newGame(cfg.rules, cfg.seed);
-      expect(s0.cells.length).toBe(o.n * o.n);
+      expect(s0.cells.length).toBe(o.w * o.h);
       expect(s0.cells.filter(Boolean).length).toBe(cfg.rules.startTiles);
       let s = s0; const dirs: Dir[] = [];
       for (let i = 0; i < 40 && !s.over; i++) { const d = (['left', 'up', 'right', 'down'] as Dir[])[i % 4]; const r = move(s, d, cfg.rules); if (r.moved) { s = r.state; dirs.push(d); } }
+      expect(s.cells.length).toBe(o.w * o.h);
       const rp = replay(cfg.rules, cfg.seed, dirs); expect(rp.valid).toBe(true); expect(rp.state.score).toBe(s.score);
     }
     expect(sizeConfig(1, 99).rules.size).toBe(4);
+    expect(sizeConfig(1, 5).rules.cols).toBeUndefined(); // squares stay exactly as before
+  });
+});
+
+/** Build a rectangle state from a row-major grid (width = row length, height = row count). */
+function rectBoard(grid: number[][]): GameState {
+  let id = 1;
+  const cells = grid.flat().map((v): Tile | null => (v ? { id: id++, v, k: 'n' } : null));
+  return { size: grid.length, cols: grid[0].length, cells, score: 0, moves: 0, merges: 0, maxTile: Math.max(...grid.flat()), locksBroken: 0, rng: 42, nextId: id, over: false };
+}
+const rvals = (s: GameState) => s.cells.map((c) => (c ? c.v : 0));
+const RR: Rules = { ...DEFAULT_RULES, spawnCount: 0, startTiles: 0 };
+
+describe('rectangle boards (width ≠ height)', () => {
+  // 3 wide × 4 tall
+  const tall = () => rectBoard([
+    [2, 2, 0],
+    [4, 0, 4],
+    [0, 8, 8],
+    [2, 0, 2],
+  ]);
+  it('slides and merges along 3-wide rows', () => {
+    const r = move(tall(), 'left', { ...RR, size: 4, cols: 3 });
+    expect(rvals(r.state)).toEqual([4, 0, 0, 8, 0, 0, 16, 0, 0, 4, 0, 0]);
+    expect(r.gain).toBe(4 + 8 + 16 + 4);
+    const rr = move(tall(), 'right', { ...RR, size: 4, cols: 3 });
+    expect(rvals(rr.state)).toEqual([0, 0, 4, 0, 0, 8, 0, 0, 16, 0, 0, 4]);
+  });
+  it('slides and merges along 4-tall columns', () => {
+    const up = move(tall(), 'up', { ...RR, size: 4, cols: 3 });
+    // column 0: 2,4,_,2 → 2,4,2 ; column 1: 2,_,8,_ → 2,8 ; column 2: _,4,8,2 → 4,8,2
+    expect(rvals(up.state)).toEqual([2, 2, 4, 4, 8, 8, 2, 0, 2, 0, 0, 0]);
+    const down = move(tall(), 'down', { ...RR, size: 4, cols: 3 });
+    expect(rvals(down.state)).toEqual([0, 0, 0, 2, 0, 4, 4, 2, 8, 2, 8, 2]);
+  });
+  it('merges a full column of four into two on a 2 wide × 4 tall board', () => {
+    const s = rectBoard([[2, 0], [2, 0], [2, 0], [2, 0]]);
+    const r = move(s, 'down', { ...RR, size: 4, cols: 2 });
+    expect(rvals(r.state)).toEqual([0, 0, 0, 0, 4, 0, 4, 0]);
+    expect(r.state.merges).toBe(2);
+  });
+  it('works on wide boards too (4 wide × 2 tall) and keeps motions inside the board', () => {
+    const s = rectBoard([[2, 2, 2, 2], [0, 4, 0, 4]]);
+    const r = move(s, 'right', { ...RR, size: 2, cols: 4 });
+    expect(rvals(r.state)).toEqual([0, 0, 4, 4, 0, 0, 0, 8]);
+    for (const m of r.motions) { expect(m.to).toBeGreaterThanOrEqual(0); expect(m.to).toBeLessThan(8); }
+  });
+  it('spawns only inside the rectangle', () => {
+    const rules: Rules = { ...DEFAULT_RULES, size: 6, cols: 4 };
+    let s = newGame(rules, 7);
+    expect(s.cells.length).toBe(24);
+    expect(s.cols).toBe(4);
+    for (let i = 0; i < 30 && !s.over; i++) { const r = move(s, (['left', 'down', 'right', 'up'] as Dir[])[i % 4], rules); if (r.moved) s = r.state; }
+    expect(s.cells.length).toBe(24);
+  });
+  it('detects game over on a full rectangle with no merges, not before', () => {
+    const rules = { ...RR, size: 4, cols: 3 };
+    const stuck = rectBoard([[2, 4, 2], [4, 2, 4], [2, 4, 2], [4, 2, 4]]);
+    expect(canMove(stuck, rules)).toBe(false);
+    expect(legalMoves(stuck, rules)).toEqual([]);
+    // a vertical pair in the last row/column pair only exists because the board is 4 tall
+    const open = rectBoard([[2, 4, 2], [4, 2, 4], [2, 4, 2], [2, 8, 16]]);
+    expect(canMove(open, rules)).toBe(true);
+    expect(legalMoves(open, rules).sort()).toEqual(['down', 'up']);
+  });
+  it('a move that fills the last cell ends the game', () => {
+    // 3×4 with one gap; after sliding left the spawn fills it and nothing can merge
+    const rules: Rules = { ...DEFAULT_RULES, size: 4, cols: 3, spawn4: 0, spawnCount: 1, startTiles: 0 };
+    const s = rectBoard([[0, 2, 4], [4, 2, 4], [2, 4, 2], [4, 2, 4]]);
+    const r = move(s, 'left', rules);
+    expect(r.moved).toBe(true);
+    expect(r.state.cells.filter(Boolean).length).toBe(12);
+    expect(r.state.over).toBe(true);
+  });
+  it('the AI and hints pick legal moves on rectangles', () => {
+    const rules = { ...RR, size: 4, cols: 3 };
+    const s = tall();
+    const hint = bestMove(s, rules, 2).dir;
+    expect(hint && legalMoves(s, rules).includes(hint)).toBe(true);
+    const ai = aiPick(s, rules, 'legend', 9).dir;
+    expect(ai && legalMoves(s, rules).includes(ai)).toBe(true);
+  });
+  it('round-trips through challenge links with its width', () => {
+    const rules: Rules = { ...DEFAULT_RULES, size: 8, cols: 6 };
+    const p = decodeChallenge(encodeChallenge({ v: 1, by: 'Me', base: 'classic', seed: 5, target: 4096, rules, exp: Date.now() + 1e6 }));
+    expect(p?.rules?.cols).toBe(6);
+    expect(newGame(p!.rules!, 5).cells.length).toBe(48);
+  });
+  it('gives rectangles their own keys and labels', async () => {
+    const { boardKey, boardLabel, sizeConfig, SIZE_TIERS, isBigBoard, sizeOption } = await import('../index');
+    const c = sizeConfig(1, '4x6');
+    expect(boardKey(c.rules)).toBe('4x6');
+    expect(boardLabel(c.rules)).toBe('4×6');
+    expect(c.title).toBe('4×6 · Level 3');
+    expect(boardKey(sizeConfig(1, 5).rules)).toBe('5');
+    expect(SIZE_TIERS['6x8']).toEqual([4096, 8192, 16384]);
+    expect(isBigBoard(sizeOption('6x8')!)).toBe(true);
+    expect(isBigBoard(sizeOption('5x7')!)).toBe(false);
+    expect(sizeConfig(1, '4x6', 1024).title).toBe('4×6 · Level 1');
   });
 });
 

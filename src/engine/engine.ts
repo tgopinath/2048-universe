@@ -1,6 +1,6 @@
 import { nextRandom } from './rng';
 import type { Cell, Dir, GameState, Motion, MoveResult, Rules, Tile } from './types';
-import { DIRS } from './types';
+import { DIRS, colsOf } from './types';
 
 const REVERSE: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
@@ -17,17 +17,20 @@ function rand(s: GameState): number {
 export const isFixed = (t: Tile) => t.k === 'lock' || t.k === 'ice';
 export const isNumber = (t: Tile) => t.k === 'n';
 
-/** Flat indices of each line, ordered from the wall the tiles slide towards. */
-export function lines(size: number, dir: Dir): number[][] {
+/** Flat indices of each line, ordered from the wall the tiles slide towards.
+ *  `rows` × `cols` board (cols defaults to rows: square), cells stored row by row. */
+export function lines(rows: number, dir: Dir, cols = rows): number[][] {
   const out: number[][] = [];
-  for (let a = 0; a < size; a++) {
+  const horizontal = dir === 'left' || dir === 'right';
+  const count = horizontal ? rows : cols, len = horizontal ? cols : rows;
+  for (let a = 0; a < count; a++) {
     const line: number[] = [];
-    for (let b = 0; b < size; b++) {
+    for (let b = 0; b < len; b++) {
       const i =
-        dir === 'left' ? a * size + b
-        : dir === 'right' ? a * size + (size - 1 - b)
-        : dir === 'up' ? b * size + a
-        : (size - 1 - b) * size + a;
+        dir === 'left' ? a * cols + b
+        : dir === 'right' ? a * cols + (cols - 1 - b)
+        : dir === 'up' ? b * cols + a
+        : (rows - 1 - b) * cols + a;
       line.push(i);
     }
     out.push(line);
@@ -65,12 +68,11 @@ interface SlideOut {
 
 /** Slide every line toward `dir`. With allowMerge=false it only compacts (gravity). */
 function slide(state: GameState, dir: Dir, allowMerge: boolean): SlideOut {
-  const size = state.size;
   const cells: Cell[] = state.cells.slice();
   const out: SlideOut = {
     cells, moved: false, gain: 0, merges: 0, mergedIds: [], consumed: new Map(), blastAt: [], bestMerge: 0,
   };
-  for (const line of lines(size, dir)) {
+  for (const line of lines(state.size, dir, colsOf(state))) {
     // split the line into segments separated by fixed tiles
     let seg: number[] = [];
     const segments: number[][] = [];
@@ -123,12 +125,12 @@ function slide(state: GameState, dir: Dir, allowMerge: boolean): SlideOut {
   return out;
 }
 
-function neighbours(size: number, i: number): number[] {
-  const r = Math.floor(i / size), c = i % size, n: number[] = [];
-  if (r > 0) n.push(i - size);
-  if (r < size - 1) n.push(i + size);
+function neighbours(rows: number, cols: number, i: number): number[] {
+  const r = Math.floor(i / cols), c = i % cols, n: number[] = [];
+  if (r > 0) n.push(i - cols);
+  if (r < rows - 1) n.push(i + cols);
   if (c > 0) n.push(i - 1);
-  if (c < size - 1) n.push(i + 1);
+  if (c < cols - 1) n.push(i + 1);
   return n;
 }
 
@@ -174,9 +176,9 @@ export function spawnTile(s: GameState, rules: Rules, forceKind?: 'lock'): numbe
 }
 
 export function newGame(rules: Rules, seed: number): GameState {
-  const size = rules.size;
+  const size = rules.size, cols = colsOf(rules);
   const s: GameState = {
-    size, cells: Array(size * size).fill(null), score: 0, moves: 0, merges: 0, maxTile: 0,
+    size, ...(cols !== size ? { cols } : {}), cells: Array(size * cols).fill(null), score: 0, moves: 0, merges: 0, maxTile: 0,
     locksBroken: 0, rng: seed >>> 0, nextId: 1, over: false,
   };
   for (const [i, t] of rules.preset ?? []) {
@@ -252,7 +254,7 @@ export function move(prev: GameState, input: Dir, rules: Rules): MoveResult {
   s.cells.forEach((c, i) => { if (c && r.mergedIds.includes(c.id)) hits.push(i); });
   let broken = 0;
   for (const h of hits) {
-    for (const n of neighbours(s.size, h)) {
+    for (const n of neighbours(s.size, colsOf(s), h)) {
       const t = s.cells[n];
       if (t && t.k === 'lock') {
         t.c = (t.c ?? 1) - 1;
