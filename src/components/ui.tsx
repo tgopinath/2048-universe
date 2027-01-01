@@ -269,16 +269,16 @@ const ART_BACKDROP: Record<string, Backdrop> = {
 };
 
 /** Bump when the pictures change, so browsers don't keep showing the old ones. */
-const ART_V = 5;
+const ART_V = 6;
 
 /** One faint number tile of the backdrop pattern. */
 function PatternTile({ x, y, children }: { x: number; y: number; children: ReactNode }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <rect y="3" width="52" height="52" rx="13" fill="#000" opacity=".1" />
-      <rect width="52" height="52" rx="13" fill="#fff" opacity=".13" />
-      <rect x="1" y="1" width="50" height="50" rx="12" fill="none" stroke="#fff" strokeWidth="2" opacity=".1" />
-      <g opacity=".3">{children}</g>
+      <rect y="3" width="52" height="52" rx="13" fill="#000" opacity=".03" />
+      <rect width="52" height="52" rx="13" fill="#fff" opacity=".05" />
+      <rect x="1" y="1" width="50" height="50" rx="12" fill="none" stroke="#fff" strokeWidth="1.5" opacity=".05" />
+      <g opacity=".11">{children}</g>
     </g>
   );
 }
