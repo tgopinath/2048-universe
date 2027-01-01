@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import {
   move, newGame, bestMove, objectiveMet, aiPick, AI_LEVELS, replay, objectiveProgress, status as gameStatus, stars as calcStars, timeBonus,
-  encodeMoves, decodeMoves, fmtSec, levelWorld, encodeChallenge, todayKey, DAILY_ATTEMPTS,
+  encodeMoves, decodeMoves, boardLabel, fmtSec, levelWorld, encodeChallenge, todayKey, DAILY_ATTEMPTS,
   type AiLevel, type Dir, type GameConfig, type GameState, type MoveResult,
 } from '@/engine';
 import { Board, type BoardHandle } from './Board';
@@ -378,7 +378,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-[560px] px-4 min-h-[100dvh] flex flex-col" style={{ paddingTop: 'calc(10px + var(--safe-top))', paddingBottom: 'calc(24px + var(--safe-bottom))' }}>
+    <div className="game-shell mx-auto w-full max-w-[560px] px-4 min-h-[100dvh] flex flex-col" style={{ paddingTop: 'calc(10px + var(--safe-top))', paddingBottom: 'calc(24px + var(--safe-bottom))' }}>
       {/* top bar: back · pause */}
       <div className="flex items-center gap-2 h-12">
         <button aria-label="Back" onClick={() => { if (started.current && !finished.current) setPhase('paused'); else router.push(backHref); }} className="play-btn w-11 h-11 grid place-items-center rounded-full"><ArrowLeft className="w-5 h-5" /></button>
@@ -422,7 +422,7 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
       </div>
 
       {/* board (centred in the free height on tall phones) */}
-      <div className="my-auto">
+      <div className="game-board-col my-auto" style={{ ['--board-ratio' as string]: (cfg.rules.cols ?? cfg.rules.size) / cfg.rules.size }}>
         {/* controls sit right on top of the board: Restart left, Undo · Hint right */}
         <div className="flex items-center mt-4 mb-2">
           <TextCtl icon={RotateCcw} label="Restart" onClick={restart} />
@@ -431,7 +431,8 @@ export function GameScreen({ config, opponent, backHref = '/play/', onNext, next
             <TextCtl icon={Undo2} label="Undo" count={undoLeft} onClick={undo} disabled={!undoLeft || !history.length || phase !== 'playing'} />
           </div>
         </div>
-        <div className="relative">
+        {/* rectangle boards are taller than wide: the width is capped so the whole board fits the screen height */}
+        <div className={cx('game-board-fit relative mx-auto', (cfg.rules.cols ?? cfg.rules.size) !== cfg.rules.size && 'is-rect')}>
         <Board ref={boardRef} state={state} last={last} onMove={requestMove} hint={hint} skin={skin} tiles={tiles} dim={phase === 'paused'} />
         <AnimatePresence>
           {phase === 'countdown' && !tutorialOpen && !briefOpen && (
@@ -608,7 +609,7 @@ function modeSubtitle(cfg: GameConfig) {
   if (cfg.mode === 'time') return 'Beat the clock';
   if (cfg.mode === 'challenge') return 'Same seed as your rival';
   if (cfg.mode === 'ai') return 'Versus machine';
-  return `${cfg.rules.size}×${cfg.rules.size} grid`;
+  return `${boardLabel(cfg.rules)} grid`;
 }
 
 function Hud({ label, value, children, danger, icon: Icon, tone }: { label: string; value: string; children?: React.ReactNode; danger?: boolean; icon?: typeof Timer; tone?: string }) {

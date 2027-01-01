@@ -106,6 +106,20 @@ input, select, textarea, button { font-size: 16px; } /* no focus zoom on iOS */
   background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
 }
 
+/* ── game screen: boards scaled to fit the screen ──
+   Rectangle boards (4×6, 6×8…) are taller than wide, so in portrait their width is capped by the
+   height left under the top bar, scores and controls (about 250px) times width/height.
+   On short landscape screens (phones turned sideways) the header moves to a left column and the
+   board takes the full height on the right, for square and rectangle boards alike. */
+.game-board-fit.is-rect { max-width: max(240px, calc((100dvh - 250px - var(--safe-top) - var(--safe-bottom)) * var(--board-ratio, 1))); }
+@media (orientation: landscape) and (max-height: 540px) {
+  .game-shell { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: min-content; column-gap: 20px; max-width: 980px; align-content: start; }
+  .game-shell > * { grid-column: 1; }
+  .game-shell > .game-board-col { grid-column: 2; grid-row: 1 / span 8; margin: 0; width: max(300px, calc((100dvh - 86px - var(--safe-top) - var(--safe-bottom)) * var(--board-ratio, 1))); }
+  .game-shell > .game-board-col > div:first-child { margin-top: 0; }
+  .game-board-fit, .game-board-fit.is-rect { width: calc((100dvh - 86px - var(--safe-top) - var(--safe-bottom)) * var(--board-ratio, 1)); max-width: 100%; }
+}
+
 /* ── board + tiles ── */
 .board {
   background: linear-gradient(145deg, #0d0d26, #080818);
@@ -884,3 +898,9 @@ section, .grid > * { min-width: 0; }
 .mode-cta { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; margin-top: 12px; border-radius: 18px; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .mode-cta-ready { background: #ffc83d; color: #3a2600; }
 .mode-cta-locked { background: rgba(140, 140, 180, 0.14); font-size: 14px; }
+
+/* Card pictures: the cut-out object always fits whole, over a themed tile pattern that fills any card shape. */
+.card-art-light { position: absolute; inset: 0; background:
+  radial-gradient(75% 55% at 50% 46%, rgba(255,255,255,.34), rgba(255,255,255,0) 72%),
+  linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(0,0,20,.22)); }
+.card-art > img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }

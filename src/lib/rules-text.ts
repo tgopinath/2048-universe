@@ -1,6 +1,6 @@
 /* Plain-language goal, limits, twists and end reason for any game, so the
    player always knows what they must do, what can end the game, and why it ended. */
-import { fmtSec, objectiveProgress, type GameConfig, type GameState } from '@/engine';
+import { boardLabel, colsOf, fmtSec, objectiveProgress, type GameConfig, type GameState } from '@/engine';
 
 const n = (v: number) => v.toLocaleString();
 
@@ -28,7 +28,7 @@ export function limitText(cfg: GameConfig): string {
 /** Rules that make this board different from plain 2048. */
 export function twistText(cfg: GameConfig): string[] {
   const r = cfg.rules, out: string[] = [];
-  if (r.size !== 4) out.push(`${r.size}×${r.size} board`);
+  if (r.size !== 4 || colsOf(r) !== 4) out.push(`${boardLabel(r)} board`);
   if (r.lockEvery) out.push(`Lock every ${r.lockEvery} moves`);
   if (r.rampEvery) out.push('More tiles over time');
   if (r.special?.ice) out.push('Frozen tiles');

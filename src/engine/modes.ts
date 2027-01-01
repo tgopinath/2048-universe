@@ -75,27 +75,55 @@ export function classicConfig(seed: number): GameConfig {
   return { mode: 'classic', title: 'Classic', rules: { ...DEFAULT_RULES }, objective: { type: 'tile', target: 2048 }, seed, undo: 3, hints: 3, continueAfterWin: true };
 }
 
-/** Classic on other board sizes. Targets grow with the board; you can keep playing after them. */
-/** Three target levels per board size, easiest first. */
-export const SIZE_TIERS: Record<number, number[]> = {
-  3: [64, 128, 256], 4: [512, 1024, 2048], 5: [1024, 2048, 4096], 6: [2048, 4096, 8192], 7: [4096, 8192, 16384], 8: [8192, 16384, 32768],
-};
-export const SIZE_OPTIONS = [
-  { n: 3, target: 256, note: 'Tiny and tense' },
-  { n: 4, target: 2048, note: 'The original' },
-  { n: 5, target: 4096, note: 'Room to plan' },
-  { n: 6, target: 8192, note: 'Long game' },
-  { n: 7, target: 16384, note: 'Marathon' },
-  { n: 8, target: 32768, note: 'Huge board' },
+/** Classic on other board sizes, square and rectangle. Targets grow with the board; you can keep playing after them. */
+export interface SizeOption {
+  /** "5" for 5×5, "4x6" for 4 wide × 6 tall — used in links, bests and cleared levels */
+  key: string;
+  /** columns (width) */
+  w: number;
+  /** rows (height) */
+  h: number;
+  target: number;
+  note: string;
+}
+const sq = (n: number, target: number, note: string): SizeOption => ({ key: String(n), w: n, h: n, target, note });
+const rect = (w: number, h: number, target: number, note: string): SizeOption => ({ key: `${w}x${h}`, w, h, target, note });
+/** Smallest board first (by cell count); squares and rectangles mixed. */
+export const SIZE_OPTIONS: SizeOption[] = [
+  sq(3, 256, 'Tiny and tense'),
+  rect(3, 4, 512, 'One row more'),
+  sq(4, 2048, 'The original'),
+  rect(4, 5, 2048, 'A little taller'),
+  rect(4, 6, 4096, 'Tall and narrow'),
+  sq(5, 4096, 'Room to plan'),
+  rect(5, 6, 8192, 'Wide lanes'),
+  rect(5, 7, 8192, 'Tower'),
+  sq(6, 8192, 'Long game'),
+  rect(6, 8, 16384, 'Big tower'),
+  sq(7, 16384, 'Marathon'),
+  rect(7, 9, 32768, 'Giant tower'),
+  sq(8, 32768, 'Huge board'),
 ];
+/** Three target levels per board, easiest first. Keyed by board key ("5", "4x6"). */
+export const SIZE_TIERS: Record<string, number[]> = {
+  3: [64, 128, 256], '3x4': [128, 256, 512], 4: [512, 1024, 2048], '4x5': [512, 1024, 2048], '4x6': [1024, 2048, 4096],
+  5: [1024, 2048, 4096], '5x6': [2048, 4096, 8192], '5x7': [2048, 4096, 8192], 6: [2048, 4096, 8192], '6x8': [4096, 8192, 16384],
+  7: [4096, 8192, 16384], '7x9': [8192, 16384, 32768], 8: [8192, 16384, 32768],
+};
+/** The board option for a key ("5", "4x6"), or null. */
+export const sizeOption = (key: string | number) => SIZE_OPTIONS.find((o) => o.key === String(key).toLowerCase().replace('×', 'x')) ?? null;
+/** Big Boards (bought separately): 36 cells and up — 6×6, 6×8, 7×7, 7×9, 8×8. */
+export const isBigBoard = (o: { w: number; h: number }) => o.w * o.h >= 36;
 
-export function sizeConfig(seed: number, n: number, target?: number): GameConfig {
-  const opt = SIZE_OPTIONS.find((o) => o.n === n) ?? SIZE_OPTIONS[1];
-  const tiers = SIZE_TIERS[opt.n];
+export function sizeConfig(seed: number, key: number | string, target?: number): GameConfig {
+  const opt = sizeOption(key) ?? sizeOption(4)!;
+  const tiers = SIZE_TIERS[opt.key];
   const goal = target && tiers.includes(target) ? target : opt.target;
+  const cells = opt.w * opt.h;
   return {
-    mode: 'size', title: `${opt.n}×${opt.n} · Level ${tiers.indexOf(goal) + 1}`, rules: { ...DEFAULT_RULES, size: opt.n, startTiles: opt.n >= 6 ? 3 : 2 },
-    objective: { type: 'tile', target: goal }, seed, undo: 3, hints: opt.n <= 5 ? 3 : 0, continueAfterWin: true,
+    mode: 'size', title: `${opt.w}×${opt.h} · Level ${tiers.indexOf(goal) + 1}`,
+    rules: { ...DEFAULT_RULES, size: opt.h, ...(opt.w !== opt.h ? { cols: opt.w } : {}), startTiles: cells >= 36 ? 3 : 2 },
+    objective: { type: 'tile', target: goal }, seed, undo: 3, hints: cells <= 30 ? 3 : 0, continueAfterWin: true,
   };
 }
 

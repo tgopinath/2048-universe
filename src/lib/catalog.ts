@@ -1,7 +1,7 @@
 import { Grid3x3, Link2, Infinity as Inf, Timer, Map, Swords, Users, ShieldAlert, CalendarDays, Crown, Ghost, Bot, Puzzle, GraduationCap, type LucideIcon } from 'lucide-react';
 import {
   classicConfig, sizeConfig, timeAttackConfig, survivalConfig, dailyConfig, levelConfig, randomSeed, decodeBoard, decodeMoves,
-  AI_LEVELS, LEVEL_COUNT, DEFAULT_RULES, TIME_OPTIONS, SIZE_OPTIONS, SIZE_TIERS, SURVIVAL_LEVELS, fmtSec, type AiLevel, type GameConfig,
+  AI_LEVELS, LEVEL_COUNT, DEFAULT_RULES, TIME_OPTIONS, SIZE_OPTIONS, SIZE_TIERS, SURVIVAL_LEVELS, fmtSec, boardKey, boardLabel, isBigBoard, colsOf, type AiLevel, type GameConfig,
 } from '@/engine';
 import type { Opponent } from '@/components/GameScreen';
 import { getData } from './store';
@@ -25,7 +25,7 @@ export const MODES: ModeCard[] = [
 export const EXTRAS: ModeCard[] = [
   { id: 'ai', name: 'AI Rival', tag: '4 levels', desc: 'Race a machine on the same board.', icon: Bot, color: '#FF2E93', href: '/play/#ai' },
   { id: 'chain', name: 'Chain', tag: 'Draw to merge', desc: 'Drag a line through matching numbers to join them into one big tile.', icon: Link2, color: '#22C55E', href: '/chain/' },
-  { id: 'size', name: 'Board Sizes', tag: '18 levels', desc: 'Classic on a tiny 3×3 up to a huge 8×8.', icon: Grid3x3, color: '#FFD700', href: '/play/sizes/' },
+  { id: 'size', name: 'Board Sizes', tag: `${SIZE_OPTIONS.length * 3} levels`, desc: 'Classic on a tiny 3×3 up to a huge 8×8, plus tall boards like 4×6 and 6×8.', icon: Grid3x3, color: '#FFD700', href: '/play/sizes/' },
   { id: 'ghost', name: 'Ghost Run', tag: 'Your best', desc: 'Replay your best seed against your own ghost.', icon: Ghost, color: '#A5A5C7', href: '/game/?m=ghost' },
   { id: 'custom', name: 'Custom Boards', tag: 'Create & share', desc: 'Design a puzzle and send it to friends.', icon: Puzzle, color: '#39FF14', href: '/editor/' },
   { id: 'academy', name: 'Training Academy', tag: 'Learn', desc: 'Interactive lessons and a coached game.', icon: GraduationCap, color: '#00F5FF', href: '/academy/' },
@@ -47,14 +47,14 @@ export function buildGame(q: URLSearchParams): Built {
       return { config: timeAttackConfig(randomSeed(), t), backHref: '/play/time/', next: nx ? `/game/?m=time&t=${nx.sec}` : '/play/survival/', nextLabel: nx ? `Next: level ${i + 2} · ${nx.target} in ${fmtSec(nx.sec)}` : 'Next: Survival' };
     }
     case 'size': {
-      const n = Number(q.get('n') ?? 5);
-      const cfg = sizeConfig(randomSeed(), n, Number(q.get('g')) || undefined);
-      const tiers = SIZE_TIERS[cfg.rules.size], t = cfg.objective.type === 'tile' ? cfg.objective.target : 0, ti = tiers.indexOf(t);
-      if (cfg.rules.size >= 6 && modeLocked(getData(), 'bigboards')) return { config: cfg, backHref: '/play/sizes/', locked: 'bigboards' };
-      if (!sizeUnlocked(getData(), cfg.rules.size, t)) return { config: cfg, backHref: '/play/sizes/', error: `Make a ${tiers[ti - 1].toLocaleString()} tile on the ${n}×${n} board first.` };
-      const nxT = tiers[ti + 1], nxN = SIZE_OPTIONS.find((o) => o.n === cfg.rules.size + 1);
-      const next = nxT ? `/game/?m=size&n=${cfg.rules.size}&g=${nxT}` : nxN ? `/game/?m=size&n=${nxN.n}&g=${SIZE_TIERS[nxN.n][0]}` : '/play/survival/';
-      const nextLabel = nxT ? `Next: ${nxT.toLocaleString()} on ${n}×${n}` : nxN ? `Next: ${nxN.n}×${nxN.n} board` : 'Next: Survival';
+      const cfg = sizeConfig(randomSeed(), q.get('n') ?? 5, Number(q.get('g')) || undefined);
+      const key = boardKey(cfg.rules), label = boardLabel(cfg.rules);
+      const tiers = SIZE_TIERS[key], t = cfg.objective.type === 'tile' ? cfg.objective.target : 0, ti = tiers.indexOf(t);
+      if (isBigBoard({ w: colsOf(cfg.rules), h: cfg.rules.size }) && modeLocked(getData(), 'bigboards')) return { config: cfg, backHref: '/play/sizes/', locked: 'bigboards' };
+      if (!sizeUnlocked(getData(), key, t)) return { config: cfg, backHref: '/play/sizes/', error: `Make a ${tiers[ti - 1].toLocaleString()} tile on the ${label} board first.` };
+      const nxT = tiers[ti + 1], nxN = SIZE_OPTIONS[SIZE_OPTIONS.findIndex((o) => o.key === key) + 1];
+      const next = nxT ? `/game/?m=size&n=${key}&g=${nxT}` : nxN ? `/game/?m=size&n=${nxN.key}&g=${SIZE_TIERS[nxN.key][0]}` : '/play/survival/';
+      const nextLabel = nxT ? `Next: ${nxT.toLocaleString()} on ${label}` : nxN ? `Next: ${nxN.w}×${nxN.h} board` : 'Next: Survival';
       return { config: cfg, backHref: '/play/sizes/', next, nextLabel };
     }
     case 'survival': {

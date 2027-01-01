@@ -1,5 +1,5 @@
 'use client';
-import { hashSeed, todayKey } from '@/engine';
+import { boardKey, hashSeed, todayKey } from '@/engine';
 import { grant, rewardFor, modeLocked } from './economy';
 import { clearKey } from './levels';
 import { getData, update, pushNotice, uid, type PlayerData, type Session } from './store';
@@ -244,7 +244,7 @@ export function recordSession(input: Omit<Session, 'id' | 'ts'>): { session: Ses
 
 export function modeKey(s: Pick<Session, 'mode' | 'config'>) {
   if (s.mode === 'time') return `time-${s.config.timeLimit}`;
-  if (s.mode === 'size') return `size-${s.config.rules.size}`;
+  if (s.mode === 'size') return `size-${boardKey(s.config.rules)}`;
   if (s.mode === 'level' || s.mode === 'boss') return 'level';
   return s.mode;
 }

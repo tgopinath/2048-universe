@@ -1,7 +1,7 @@
 // Expectimax AI — powers hints, the AI opponent and the Training Academy coach.
 import { legalMoves, slideOnly, emptyCells, cloneState } from './engine';
 import type { Dir, GameState, Rules } from './types';
-import { DIRS } from './types';
+import { DIRS, colsOf } from './types';
 import { nextRandom } from './rng';
 
 export type AiLevel = 'rookie' | 'pilot' | 'ace' | 'legend';
@@ -21,15 +21,15 @@ function value(s: GameState, i: number): number {
 
 /** Board heuristic: open space, monotonic rows/cols, smoothness, big tile in a corner. */
 export function evaluate(s: GameState): number {
-  const n = s.size;
+  const rows = s.size, n = colsOf(s);
   const empty = emptyCells(s).length;
   let mono = 0, smooth = 0, maxV = 0, maxAt = 0;
-  for (let i = 0; i < n * n; i++) {
+  for (let i = 0; i < rows * n; i++) {
     const v = value(s, i);
     if (v > maxV) { maxV = v; maxAt = i; }
   }
   const lg = (v: number) => (v ? Math.log2(v) : 0);
-  for (let r = 0; r < n; r++) {
+  for (let r = 0; r < rows; r++) {
     let inc = 0, dec = 0;
     for (let c = 0; c < n - 1; c++) {
       const a = lg(value(s, r * n + c)), b = lg(value(s, r * n + c + 1));
@@ -40,14 +40,14 @@ export function evaluate(s: GameState): number {
   }
   for (let c = 0; c < n; c++) {
     let inc = 0, dec = 0;
-    for (let r = 0; r < n - 1; r++) {
+    for (let r = 0; r < rows - 1; r++) {
       const a = lg(value(s, r * n + c)), b = lg(value(s, (r + 1) * n + c));
       if (a > b) dec += a - b; else inc += b - a;
       if (a && b) smooth -= Math.abs(a - b);
     }
     mono -= Math.min(inc, dec);
   }
-  const corners = [0, n - 1, n * (n - 1), n * n - 1];
+  const corners = [0, n - 1, n * (rows - 1), n * rows - 1];
   const corner = corners.includes(maxAt) ? lg(maxV) * 2 : 0;
   const locks = s.cells.filter((c) => c?.k === 'lock').length;
   return empty * 2.7 + mono * 1.0 + smooth * 0.1 + corner + lg(maxV) * 0.5 - locks * 1.5;

@@ -28,7 +28,10 @@ export type Cell = Tile | null;
 export type SpecialKind = 'lock' | 'ice' | 'bomb' | 'wild' | 'mystery' | 'x2';
 
 export interface Rules {
+  /** rows (the board height); also the width unless `cols` is set */
   size: number;
+  /** columns (the board width) for rectangle boards; defaults to `size` (square) */
+  cols?: number;
   /** chance a spawned number is a 4 */
   spawn4: number;
   /** tiles spawned after each move */
@@ -53,7 +56,10 @@ export interface Rules {
 }
 
 export interface GameState {
+  /** rows (board height) */
   size: number;
+  /** columns (board width); missing on square boards and saves from before rectangles */
+  cols?: number;
   cells: Cell[];
   score: number;
   moves: number;
@@ -90,6 +96,13 @@ export interface MoveResult {
   /** clear-out this move: the removed tiles (where they ended up) and their value */
   swept?: { tiles: Array<{ id: number; v: number; at: number }>; value: number };
 }
+
+/** Board width (columns) of a state or rules: `cols`, or `size` on square boards. */
+export const colsOf = (b: { size: number; cols?: number }) => b.cols ?? b.size;
+/** Board-size key: "5" for a 5×5 board, "4x6" for 4 wide × 6 tall. Keys bests, levels and links. */
+export const boardKey = (b: { size: number; cols?: number }) => (colsOf(b) === b.size ? String(b.size) : `${colsOf(b)}x${b.size}`);
+/** "5×5", "4×6" (width × height) */
+export const boardLabel = (b: { size: number; cols?: number }) => `${colsOf(b)}×${b.size}`;
 
 export const DEFAULT_RULES: Rules = { size: 4, spawn4: 0.1, spawnCount: 1, startTiles: 2 };
 /** clear-out threshold, used only in Classic and the 4×4-and-bigger board-size levels */

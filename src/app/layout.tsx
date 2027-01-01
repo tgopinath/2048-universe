@@ -16,11 +16,11 @@ const rajdhani = localFont({
   variable: '--font-rajdhani', display: 'swap',
 });
 const inter = localFont({ src: '../fonts/inter-latin-var.woff2', weight: '100 900', variable: '--font-inter', display: 'swap' });
-// fonts for the extra looks (themes)
-const pixel = localFont({ src: '../fonts/press-start-2p-latin-400-normal.woff2', weight: '400', variable: '--font-pixel', display: 'swap' });
-const bubbly = localFont({ src: [{ path: '../fonts/fredoka-latin-600-normal.woff2', weight: '600' }, { path: '../fonts/fredoka-latin-700-normal.woff2', weight: '700' }], variable: '--font-bubbly', display: 'swap' });
-const hand = localFont({ src: '../fonts/patrick-hand-latin-400-normal.woff2', weight: '400', variable: '--font-hand', display: 'swap' });
-const round = localFont({ src: [{ path: '../fonts/nunito-latin-600-normal.woff2', weight: '600' }, { path: '../fonts/nunito-latin-800-normal.woff2', weight: '800' }], variable: '--font-round', display: 'swap' });
+// fonts for the extra looks (themes): not preloaded, so only players who pick that look download them
+const pixel = localFont({ src: '../fonts/press-start-2p-latin-400-normal.woff2', weight: '400', variable: '--font-pixel', display: 'swap', preload: false });
+const bubbly = localFont({ src: [{ path: '../fonts/fredoka-latin-600-normal.woff2', weight: '600' }, { path: '../fonts/fredoka-latin-700-normal.woff2', weight: '700' }], variable: '--font-bubbly', display: 'swap', preload: false });
+const hand = localFont({ src: '../fonts/patrick-hand-latin-400-normal.woff2', weight: '400', variable: '--font-hand', display: 'swap', preload: false });
+const round = localFont({ src: [{ path: '../fonts/nunito-latin-600-normal.woff2', weight: '600' }, { path: '../fonts/nunito-latin-800-normal.woff2', weight: '800' }], variable: '--font-round', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   title: '2048 Universe — Merge. Compete. Conquer.',
