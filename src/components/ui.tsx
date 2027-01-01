@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Sun, Moon, Check, Circle, ChevronRight, ChevronDown, Piano, GlassWater, Music2, Music4, AudioWaveform, Bell, Guitar, Wind, type LucideIcon } from 'lucide-react';
+import { X, Sun, Moon, Check, Circle, ChevronRight, ChevronDown, Piano, GlassWater, Music2, Music4, AudioWaveform, Bell, Guitar, Wind, Crown, Sparkles, Swords, Zap, Timer, Star, Flag, Shield, Heart, CalendarDays, Flame, Send, Smartphone, Trophy, Medal, Link2, Plus, Grid2x2, Grid3x3, Ghost, Pencil, Bomb, GraduationCap, Bot, Cpu, Plane, Gem, Gift, Key, Lock, Eye, Radio, Users, History, type LucideIcon } from 'lucide-react';
 import { usePlayer, update } from '@/lib/store';
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { sfx, SOUND_STYLES, type SoundStyle } from '@/lib/sound';
@@ -238,21 +238,79 @@ export function Modal({ open, onClose, children, title, wide, dismissable = true
   );
 }
 
-/** Where to crop a tall painting when the card is short, so faces and level 1 stay visible (default: middle). */
-const ART_FOCUS: Record<string, string> = { 'ai-legend': '50% 4%', 'ai-ace': '50% 22%', academy: '50% 35%', level: '50% 78%' };
+/** Each picture's backdrop: its colour, its own symbols and the numbers on the faint tiles behind it. */
+type Backdrop = [bg: string, icons: [LucideIcon, LucideIcon], nums: [string, string]];
+const ART_BACKDROP: Record<string, Backdrop> = {
+  classic: ['#2b5cff', [Crown, Sparkles], ['2', '4']],
+  battle: ['#e11d74', [Swords, Zap], ['4', '8']],
+  time: ['#ff7a0a', [Timer, Zap], ['32', '64']],
+  level: ['#8430f2', [Star, Flag], ['1', '2']],
+  survival: ['#0c8a45', [Shield, Heart], ['8', '16']],
+  daily: ['#f9ab00', [CalendarDays, Flame], ['2', '7']],
+  challenge: ['#1766f5', [Send, Smartphone], ['8', '64']],
+  tournament: ['#9530ea', [Trophy, Medal], ['512', '1']],
+  chain: ['#0aa548', [Link2, Plus], ['2', '4']],
+  size: ['#f79a05', [Grid2x2, Grid3x3], ['3', '8']],
+  ghost: ['#5160ab', [Ghost, Flag], ['64', '2']],
+  custom: ['#62a006', [Pencil, Bomb], ['2', '32']],
+  academy: ['#0697b4', [GraduationCap, Plus], ['2', '4']],
+  'ai-rookie': ['#06b3a4', [Bot, Cpu], ['2', '4']],
+  'ai-pilot': ['#0a9fe8', [Bot, Plane], ['256', '8']],
+  'ai-ace': ['#bb1a20', [Swords, Bot], ['1', '512']],
+  'ai-legend': ['#4c0d86', [Crown, Gem], ['2', '8']],
+  shop: ['#2b5cff', [Gem, Star], ['2', '4']],
+  rewards: ['#e11d74', [Gift, Star], ['2', '4']],
+  'online-quick': ['#e11d74', [Zap, Swords], ['64', '4']],
+  'online-room': ['#9530ea', [Key, Lock], ['2', '4']],
+  'online-live': ['#0697b4', [Eye, Radio], ['8', '16']],
+  'empty-friends': ['#1766f5', [Users, Heart], ['2', '4']],
+  'empty-history': ['#8430f2', [History, Star], ['2', '4']],
+  'empty-leaderboard': ['#f79a05', [Trophy, Medal], ['1', '2']],
+};
 
 /** Bump when the pictures change, so browsers don't keep showing the old ones. */
-const ART_V = 3;
+const ART_V = 5;
 
-/** Hand-painted card illustration (public/art). */
-export function CardArt({ name, className }: { name: string; className?: string }) {
-  return <img src={`/art/${name}.jpg?v=${ART_V}`} alt="" loading="lazy" draggable={false} style={{ objectPosition: ART_FOCUS[name] }} className={cx('card-art block w-full aspect-[4/3] rounded-xl object-cover select-none', className)} />;
+/** One faint number tile of the backdrop pattern. */
+function PatternTile({ x, y, children }: { x: number; y: number; children: ReactNode }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect y="3" width="52" height="52" rx="13" fill="#000" opacity=".1" />
+      <rect width="52" height="52" rx="13" fill="#fff" opacity=".13" />
+      <rect x="1" y="1" width="50" height="50" rx="12" fill="none" stroke="#fff" strokeWidth="2" opacity=".1" />
+      <g opacity=".3">{children}</g>
+    </g>
+  );
+}
+
+/** Card illustration (public/art): a cut-out object over a tone-on-tone pattern of game tiles and the mode's own symbols. */
+export function CardArt({ name, className, zoom = 1 }: { name: string; className?: string; /** pattern scale: smaller for thumbnails */ zoom?: number }) {
+  const id = useId();
+  const [bg, [A, B], [n1, n2]] = ART_BACKDROP[name] ?? ART_BACKDROP.classic;
+  const num = (t: string) => <text x="26" y="27" textAnchor="middle" dominantBaseline="central" fill="#fff" fontWeight="800" fontSize={t.length > 2 ? 20 : 27}>{t}</text>;
+  return (
+    <div className={cx('card-art relative w-full aspect-[4/3] rounded-xl overflow-hidden', className)} style={{ backgroundColor: bg }}>
+      <svg aria-hidden className="absolute inset-0 w-full h-full">
+        <defs>
+          <pattern id={id} width="136" height="136" patternUnits="userSpaceOnUse" patternTransform={`rotate(-14) scale(${zoom})`}>
+            <PatternTile x={8} y={8}>{num(n1)}</PatternTile>
+            <PatternTile x={76} y={8}><A x={12} y={12} width={28} height={28} color="#fff" strokeWidth={2.5} /></PatternTile>
+            <PatternTile x={8} y={76}><B x={12} y={12} width={28} height={28} color="#fff" strokeWidth={2.5} /></PatternTile>
+            <PatternTile x={76} y={76}>{num(n2)}</PatternTile>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${id})`} />
+      </svg>
+      <div aria-hidden className="card-art-light" />
+      <img src={`/art/${name}.webp?v=${ART_V}`} alt="" loading="lazy" draggable={false} className="select-none" />
+    </div>
+  );
 }
 
 export function Empty({ icon: Icon, title, body, action, art }: { icon: LucideIcon; title: string; body?: ReactNode; action?: ReactNode; art?: string }) {
   return (
     <div className="text-center py-10 px-4">
-      {art ? <img src={`/art/${art}.jpg?v=${ART_V}`} alt="" loading="lazy" className="mx-auto w-40 h-40 rounded-2xl object-cover mb-3" />
+      {art ? <CardArt name={art} zoom={0.6} className="!w-40 !aspect-square mx-auto !rounded-2xl mb-3" />
         : <div className="mx-auto w-14 h-14 rounded-2xl grid place-items-center border border-white/10 bg-white/5 mb-3"><Icon className="w-6 h-6 text-[color:var(--accent)]" /></div>}
       <div className="font-display font-bold tracking-wide">{title}</div>
       {body && <div className="text-sm text-sub mt-1 max-w-sm mx-auto">{body}</div>}

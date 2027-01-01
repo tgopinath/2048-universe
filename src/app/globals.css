@@ -884,3 +884,9 @@ section, .grid > * { min-width: 0; }
 .mode-cta { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; margin-top: 12px; border-radius: 18px; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .mode-cta-ready { background: #ffc83d; color: #3a2600; }
 .mode-cta-locked { background: rgba(140, 140, 180, 0.14); font-size: 14px; }
+
+/* Card pictures: the cut-out object always fits whole, over a themed tile pattern that fills any card shape. */
+.card-art-light { position: absolute; inset: 0; background:
+  radial-gradient(75% 55% at 50% 46%, rgba(255,255,255,.34), rgba(255,255,255,0) 72%),
+  linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(0,0,20,.22)); }
+.card-art > img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }
